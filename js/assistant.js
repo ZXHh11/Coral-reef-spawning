@@ -260,7 +260,6 @@ const Assistant = (() => {
           <span class="as-avatar">🪸</span>
           <div>
             <b>${t('实验室助教', 'Reef assistant')}</b>
-            <i>${t('离线知识库 · 随时提问', 'Offline knowledge base · ask anytime')}</i>
           </div>
         </div>
         <button class="as-close" aria-label="关闭">×</button>
@@ -454,7 +453,6 @@ const Assistant = (() => {
     const send = $('.as-send', panel);
     if (send) send.textContent = t('发送', 'Send');
     if (panel) $('.as-head b', panel).textContent = t('实验室助教', 'Reef assistant');
-    if (panel) $('.as-head i', panel).textContent = t('离线知识库 · 随时提问', 'Offline knowledge base · ask anytime');
     if (inputEl) inputEl.placeholder = t('把你想到的问题写在这里…', 'Type your question here…');
     if (logEl) welcome();
   }

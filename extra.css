@@ -333,7 +333,6 @@ body.lang-en .card p,body.lang-en .panel p{line-height:1.75}
   background:rgba(95,224,208,.12);border:1px solid rgba(95,224,208,.3);
 }
 .as-title b{display:block;font-size:13px;color:#eaf6fc}
-.as-title i{display:block;font-size:10px;font-style:normal;color:var(--muted-2);margin-top:2px}
 .as-close{font-size:20px;line-height:1;color:var(--muted);padding:4px 8px;border-radius:8px}
 .as-close:hover{color:#fff;background:rgba(255,255,255,.06)}
 .as-log{
