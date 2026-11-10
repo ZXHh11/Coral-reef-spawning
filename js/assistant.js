@@ -306,8 +306,8 @@ const Assistant = (() => {
   function welcome() {
     logEl.innerHTML = '';
     bubble(t(
-      '我是这片礁区的助教。产卵、精子卵子、白化、防晒霜……<b>想到什么都可以直接问</b>。<br><span class="as-note">我跑在本地知识库里，没联网也能答；答不上来会坦白告诉你。</span>',
-      'I look after this reef. Spawning, sperm and eggs, bleaching, sunscreen — <b>ask me anything</b>.<br><span class="as-note">I run on a local knowledge base, so I work offline. If I do not know, I will say so.</span>'
+      '我是这片礁区的助教。产卵、精子卵子、白化、防晒霜……<b>想到什么都可以直接问</b>。',
+      'I look after this reef. Spawning, sperm and eggs, bleaching, sunscreen — <b>ask me anything</b>.'
     ), 'bot');
     renderChips();
   }

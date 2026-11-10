@@ -353,7 +353,6 @@ body.lang-en .card p,body.lang-en .panel p{line-height:1.75}
   color:#ffe2e9;border-bottom-right-radius:5px;
 }
 .as-msg b{color:#fff}
-.as-note{display:inline-block;margin-top:6px;font-size:10.5px;color:var(--muted-2);line-height:1.6}
 .as-foot{margin-top:8px;font-size:10.5px;color:var(--gold)}
 .as-msg.typing{padding:12px 14px}
 .as-dots{display:flex;gap:4px}
