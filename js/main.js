@@ -21,6 +21,7 @@ function showFinal() {
 
 (function boot() {
   loadState();
+  initLang();
   initBubbles();
   bindGlobal();
   renderHud();
@@ -85,6 +86,9 @@ function showFinal() {
   if (params.get('hint')) {
     setTimeout(lockedHint, 300);
   }
+
+  if (langIsEn()) applyLang();
+  if (typeof Assistant !== 'undefined') Assistant.init();
 
   // 键盘：Esc 已在 core 绑定
   window.addEventListener('keydown', e => {

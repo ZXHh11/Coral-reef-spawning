@@ -353,9 +353,9 @@ const MAP = {
       $$('#reefList button', root).forEach(b => b.classList.toggle('on', b.dataset.id === id));
 
       info.innerHTML = `
-        <p class="kicker">${r.peak} · 大产卵</p>
+        <p class="kicker">${langIsEn() ? tr(r.peak) : r.peak}${pick(' · 大产卵', ' · mass spawning')}</p>
         <h3>${r.name}</h3>
-        <p class="sub">${r.months.map(m => m + '月').join(' · ')}</p>
+        <p class="sub">${r.months.map(m => langIsEn() ? monthName(m) : m + '月').join(' · ')}</p>
         <p>${r.note}</p>
         <div class="note" style="margin-top:12px">${r.fact}</div>`;
 

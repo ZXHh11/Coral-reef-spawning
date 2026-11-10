@@ -303,118 +303,341 @@ const MOON = {
 };
 
 /* ============================================================
-   板块 7：防晒霜与珊瑚
+   板块 7：防晒霜与珊瑚 —— 压力模拟（不是答题）
    ============================================================ */
-const MYTHS = [
-  {
-    q: '防晒霜是珊瑚白化的主要原因。',
-    truth: false,
-    why: '白化的主因是<b>海水变暖</b>。防晒霜是局部压力，在游客密集的海湾会更明显，但它不是全球白化的主因。把责任全推给防晒霜，会掩盖真正的问题。'
-  },
-  {
-    q: '氧苯酮（oxybenzone）等成分会伤害珊瑚幼虫。',
-    truth: true,
-    why: '实验显示，这类化学防晒成分可造成珊瑚白化、DNA 损伤、内分泌干扰，以及幼虫畸形。在旅游区海水中确实能检测到。'
-  },
-  {
-    q: '只要涂了防晒霜下水，珊瑚就一定会死。',
-    truth: false,
-    why: '要看成分、浓度、停留时间和水体交换。不需要恐慌，但可以选更友好的方式：物理遮挡、矿物防晒。'
-  },
-  {
-    q: '穿防晒衣、选礁石友好防晒，比什么都不涂更保护珊瑚。',
-    truth: true,
-    why: '物理遮挡最稳。矿物防晒（非纳米氧化锌、二氧化钛）通常被认为更友好。所谓"reef-safe"标签各国监管不一，仍要看成分。'
-  }
-];
+const PREPS = {
+  shirt:    { zh: '穿防晒衣', en: 'Rash guard',  sun: 0 },
+  mineral:  { zh: '矿物防晒', en: 'Mineral SPF', sun: 0.45 },
+  chemical: { zh: '化学防晒', en: 'Chemical SPF', sun: 1 },
+  none:     { zh: '不涂',     en: 'Nothing',     sun: 0 }
+};
+
+function sunReefSVG() {
+  return `<svg class="sun-reef" viewBox="0 0 420 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sunSea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d4a68"/>
+        <stop offset="100%" stop-color="#04121e"/>
+      </linearGradient>
+    </defs>
+    <rect width="420" height="260" fill="url(#sunSea)"/>
+    <g class="sun-rays" stroke="#bfe9ff" stroke-width="10" opacity=".06">
+      <line x1="70" y1="0" x2="110" y2="260"/>
+      <line x1="190" y1="0" x2="214" y2="260"/>
+      <line x1="300" y1="0" x2="330" y2="260"/>
+    </g>
+    <path d="M0 218 Q60 200 122 212 T244 204 T420 214 L420 260 L0 260Z" fill="#0a2131"/>
+    <g class="sun-coral c-a" stroke-linecap="round" fill="none">
+      <path d="M98 216 C94 178 72 166 62 138" stroke-width="12"/>
+      <path d="M68 170 C58 160 50 154 42 144" stroke-width="8"/>
+      <path d="M114 218 C120 180 138 168 136 136" stroke-width="11"/>
+      <path d="M130 216 C142 190 160 182 170 160" stroke-width="9"/>
+      <path d="M138 176 C148 170 156 168 164 166" stroke-width="6"/>
+    </g>
+    <g class="sun-coral c-b" stroke-linecap="round" fill="none">
+      <path d="M236 220 C232 182 210 172 200 146" stroke-width="11"/>
+      <path d="M202 178 C192 168 186 162 180 152" stroke-width="7"/>
+      <path d="M252 220 C258 184 276 172 274 142" stroke-width="10"/>
+      <path d="M266 218 C278 194 296 186 306 166" stroke-width="8"/>
+    </g>
+    <g class="sun-coral c-c" stroke-linecap="round" fill="none">
+      <path d="M344 220 L344 176" stroke-width="10"/>
+      <path d="M344 186 C330 172 322 162 316 148" stroke-width="6"/>
+      <path d="M344 182 C346 164 344 150 342 138" stroke-width="6"/>
+      <path d="M344 186 C358 172 366 162 372 148" stroke-width="6"/>
+    </g>
+    <g class="sun-fish" fill="#8ee0ee" opacity=".5">
+      <path d="M64 78 q11 -7 22 0 q-11 7 -22 0z"/>
+      <path d="M86 78 l8 -5 v10z"/>
+      <path d="M330 96 q9 -6 18 0 q-9 6 -18 0z"/>
+      <path d="M348 96 l7 -4 v8z"/>
+    </g>
+  </svg>`;
+}
 
 const SUNSCREEN = {
   icon: '🧴',
-  kicker: '板块 7 · 真相',
+  kicker: '板块 7 · 压力实验',
   title: '防晒霜与珊瑚：真相还是误会？',
-  desc: '哪些说法是真的，哪些只是把责任推给了游客？',
+  desc: '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。',
 
   render() {
     return `
-    <div class="myth-list" id="mythList">
-      ${MYTHS.map((m, i) => `<div class="myth" data-i="${i}">
-        <div class="myth-head">
-          <span class="q">Q${i + 1}</span>
-          <h4>${m.q}</h4>
+    <div class="sun-layout">
+      <div class="sun-stage">
+        <div class="sun-scene healthy" id="sunScene">
+          <div class="sun-people" id="sunPeople"></div>
+          ${sunReefSVG()}
+          <div class="sun-gauge">
+            <b id="sunHealth">100</b><span>%</span>
+            <i>珊瑚健康度</i>
+          </div>
+          <div class="sun-state" id="sunState">礁区状态良好</div>
         </div>
-        <div class="myth-btns">
-          <button data-v="1">真相</button>
-          <button data-v="0">误会</button>
+
+        <div class="sun-meters">
+          <div class="sun-meter warm"><span>海水升温</span><div class="sun-meter-bar"><i id="mWarm"></i></div><b id="vWarm">0</b></div>
+          <div class="sun-meter vis"><span>游客压力</span><div class="sun-meter-bar"><i id="mVis"></i></div><b id="vVis">0</b></div>
+          <div class="sun-meter sun"><span>防晒霜</span><div class="sun-meter-bar"><i id="mSun"></i></div><b id="vSun">0</b></div>
         </div>
-        <div class="myth-fb"></div>
-      </div>`).join('')}
+        <p class="sun-tip">三条加起来就是总压力值（0–100，示意）。</p>
+      </div>
+
+      <div class="panel sun-panel">
+        <h3>你来安排这一年</h3>
+        <p>同一片礁区，只调三个变量。松开手，看看珊瑚还剩多少。</p>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><label>① 海水升温</label><span id="sunTempVal">+0.0°C</span></div>
+          <input type="range" id="sunTemp" min="0" max="4" step="0.5" value="0">
+          <div class="range-ends"><span>+0°C</span><span>+4°C</span></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><label>② 每天下水的游客</label><span id="sunVisVal">0 人</span></div>
+          <input type="range" id="sunVis" min="0" max="1200" step="50" value="0">
+          <div class="range-ends"><span>0 人</span><span>1200 人</span></div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><label>③ 他们用什么防晒</label><span id="sunPrepVal">穿防晒衣</span></div>
+          <div class="sun-prep" id="sunPrep">
+            ${Object.keys(PREPS).map(k =>
+              `<button data-p="${k}" class="${k === 'shirt' ? 'on' : ''}">${PREPS[k].zh}</button>`).join('')}
+          </div>
+        </div>
+
+        <button class="btn primary" id="btnSim" style="width:100%;margin-top:6px">模拟这一年 →</button>
+
+        <div class="sun-verdict" id="sunVerdict">
+          <b>还没有数据。</b>把温度、游客数拨一拨，再点「模拟这一年」。
+        </div>
+      </div>
     </div>
 
-    <div class="card" style="margin-top:20px">
-      <p class="kicker">换你选</p>
-      <h3>明天去浮潜，你怎么办？</h3>
-      <p style="margin-top:6px">选一个方案，看看它对珊瑚和皮肤分别意味着什么。</p>
-      <div class="choice-grid" id="choiceGrid">
-        <button class="choice" data-c="0"><b>穿长袖防晒衣 + 帽子</b>物理遮挡，不下水也晒不到。</button>
-        <button class="choice" data-c="1"><b>涂非纳米氧化锌防晒</b>矿物防晒，相对更友好。</button>
-        <button class="choice" data-c="2"><b>涂含氧苯酮的化学防晒</b>清爽好推，但成分有争议。</button>
-        <button class="choice" data-c="3"><b>什么都不涂</b>觉得"不涂最环保"。晒伤警告。</button>
+    <div class="sun-recap">
+      <div class="sun-recap-head">
+        <p class="kicker">结论卡</p>
+        <h3>三句话带走</h3>
       </div>
-      <div class="note" id="choiceNote" style="display:none"></div>
-    </div>
-    ${quizCTA('sunscreen', '真相分清了？来答题')}`;
+      <div class="sun-recap-grid">
+        <div class="sun-card">
+          <span class="sun-num">1</span>
+          <h4>全球尺度：热水才是主犯</h4>
+          <p>珊瑚白化的主因是海水变暖。把责任全推给防晒霜，反而会让真正的问题被放过。</p>
+        </div>
+        <div class="sun-card">
+          <span class="sun-num">2</span>
+          <h4>局部尺度：它确实是帮凶</h4>
+          <p>在半封闭的旅游海湾，游客太多、水换得慢，防晒成分会累积。氧苯酮等化学滤光剂与珊瑚幼虫畸形、白化有关。</p>
+        </div>
+        <div class="sun-card">
+          <span class="sun-num">3</span>
+          <h4>所以：不是不涂，是涂对</h4>
+          <p>穿防晒衣、选非纳米矿物防晒、别踩珊瑚。帕劳、夏威夷部分地区已限制含氧苯酮的防晒霜。</p>
+        </div>
+        <div class="sun-card ask">
+          <span class="sun-num">?</span>
+          <h4>还有想不通的？</h4>
+          <p>比如「为什么稀释了还会有影响」「矿物防晒真的更好吗」——直接问助教。</p>
+          <button class="btn" id="btnAskSun">💬 问问助教</button>
+        </div>
+      </div>
+    </div>`;
   },
 
   init(root) {
-    let answered = 0;
+    const scene = $('#sunScene', root);
+    const healthEl = $('#sunHealth', root);
+    const stateEl = $('#sunState', root);
+    const verdictEl = $('#sunVerdict', root);
+    const peopleEl = $('#sunPeople', root);
+    const btn = $('#btnSim', root);
+    const st = { temp: 0, vis: 0, prep: 'shirt' };
+    let shown = 100;
+    let anim = null;
 
-    function answer(card, idx, val) {
-      if (card.classList.contains('answered')) return;
-      const m = MYTHS[idx];
-      const ok = (val === 1) === m.truth;
-      card.classList.add('answered', ok ? 'right' : 'wrong');
-      card.querySelector('.myth-fb').innerHTML =
-        `<b style="color:${ok ? '#6ee7a8' : '#ff8fa3'}">${ok ? '判断正确' : '再想想'}</b> · ${m.why}
-         <div style="margin-top:6px;color:#ffd166">正确答案：${m.truth ? '真相' : '误会'}</div>`;
-      if (!card.dataset.done) {
-        card.dataset.done = '1';
-        answered++;
-        addMoney(200);
-        if (ok) toast('✅ 判断正确 · +200亿');
-      }
-      if (answered === MYTHS.length) {
-        markDone('sunscreen');
-        discover('sunscreen-all', '分清主次', '气候变化才是珊瑚白化的主因，防晒霜是局部压力。', 100);
-      }
+    const bars = { warm: $('#mWarm', root), vis: $('#mVis', root), sun: $('#mSun', root) };
+    const vals = { warm: $('#vWarm', root), vis: $('#vVis', root), sun: $('#vSun', root) };
+
+    function stress() {
+      const warm = st.temp * 17;
+      const vis = (st.vis / 1200) * 18;
+      const sun = (st.vis / 1200) * 14 * PREPS[st.prep].sun;
+      return { warm, vis, sun, total: warm + vis + sun };
     }
 
-    $$('.myth', root).forEach(card => {
-      const idx = Number(card.dataset.i);
-      $$('.myth-btns button', card).forEach(b => {
-        b.addEventListener('click', () => answer(card, idx, Number(b.dataset.v)));
+    function paintBars() {
+      const s = stress();
+      Object.keys(bars).forEach(k => {
+        bars[k].style.width = Math.min(100, s[k]) + '%';
+        vals[k].textContent = Math.round(s[k]);
       });
+      const n = st.vis === 0 ? 0 : Math.min(10, Math.max(1, Math.round(st.vis / 120)));
+      peopleEl.innerHTML = Array.from({ length: n }, (_, i) =>
+        `<i style="left:${8 + (i % 5) * 19 + (i > 4 ? 7 : 0)}%;top:${i > 4 ? 20 : 9}%;animation-delay:${-i * 0.4}s">🤿</i>`).join('');
+    }
+
+    function paintHealth(v) {
+      shown = v;
+      healthEl.textContent = Math.round(v);
+      scene.classList.toggle('pale', v < 78 && v >= 48);
+      scene.classList.toggle('bleached', v < 48);
+      scene.classList.toggle('healthy', v >= 78);
+      stateEl.textContent = v < 48
+        ? pick('大面积白化', 'Widespread bleaching')
+        : v < 78
+          ? pick('颜色变淡，压力累积', 'Paling — pressure building')
+          : pick('礁区状态良好', 'Reef in good shape');
+    }
+
+    function animateTo(target) {
+      if (anim) cancelAnimationFrame(anim);
+      const from = shown;
+      const t0 = performance.now();
+      const dur = 1200;
+      (function step(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        paintHealth(from + (target - from) * e);
+        if (p < 1) anim = requestAnimationFrame(step);
+      })(performance.now());
+    }
+
+    function verdict(s) {
+      const h = Math.round(100 - s.total);
+      const prepZh = PREPS[st.prep].zh;
+      const prepEn = PREPS[st.prep].en;
+      const T = Math.round(s.total), W = Math.round(s.warm), V = Math.round(s.vis), S = Math.round(s.sun);
+
+      if (s.total < 8) {
+        verdictEl.className = 'sun-verdict';
+        verdictEl.innerHTML = `<b>风平浪静的一年。</b>` + pick(
+          '三个变量都太低了，珊瑚一点压力都没有。把温度或游客数拨高，再来一次。',
+          'All three variables are too low — zero pressure. Raise the temperature or the visitor count and run it again.');
+        return;
+      }
+
+      let cls = 'sun-verdict';
+      let title = '', body = '';
+
+      if (st.temp >= 3) {
+        cls += ' hot';
+        title = pick('主犯很明确：热水', 'The main suspect is clear: hot water');
+        if (st.prep === 'chemical' && st.vis >= 500) {
+          body = pick(
+            `总压力 ${T} 里，海水升温占 ${W}，防晒霜只有 ${S}。可防晒霜是唯一看得见、摸得着的东西——这就是误会从哪来的。`,
+            `Of ${T} pressure points, warming accounts for ${W} and sunscreen for just ${S}. But sunscreen is the only one you can see and touch — that is exactly where the misunderstanding comes from.`);
+        } else {
+          body = pick(
+            `总压力 ${T}，其中 ${W} 来自 +${st.temp.toFixed(1)}°C 的海水。这一轮不管游客用什么防晒，珊瑚都会白。`,
+            `${T} pressure points, ${W} of them from +${st.temp.toFixed(1)}°C water. Whatever the visitors use, the coral bleaches anyway.`);
+        }
+      } else if (st.temp <= 1 && st.vis >= 600 && st.prep === 'chemical') {
+        cls += ' local';
+        title = pick('没升温，也会受伤——但只伤这一小片', 'No warming, still hurt — but only right here');
+        body = pick(
+          `总压力 ${T}：游客 ${V}，防晒霜 ${S}，海水几乎没有升温。海湾水换得慢，${st.vis} 人/天的防晒成分被浓缩在浅水里，局部确实会伤到幼虫。放回整个海洋，这点量很快被稀释——所以它不是全球白化的主因。`,
+          `${T} points: visitors ${V}, sunscreen ${S}, warming almost zero. A semi-enclosed bay flushes slowly, so sunscreen from ${st.vis} people a day concentrates in the shallows and does harm larvae — locally. Spread through the whole ocean, it dilutes fast, so it is not the global cause.`);
+      } else if (st.prep === 'shirt' || st.prep === 'mineral') {
+        cls += ' good';
+        title = pick('你少了一项压力', 'You removed one pressure');
+        body = pick(
+          `用的是${prepZh}，防晒霜这一项是 0。总压力 ${T}，健康度 ${h}%。物理遮挡是唯一“完全不往水里加东西”的方案。`,
+          `With a ${prepEn.toLowerCase()}, the sunscreen term is 0. ${T} pressure points, health ${h}%. Covering up is the only option that adds nothing to the water.`);
+      } else if (st.prep === 'none') {
+        cls += ' warn';
+        title = pick('不涂，也不等于保护珊瑚', 'No sunscreen is not coral protection');
+        body = pick(
+          `总压力 ${T}，珊瑚这一侧确实没增加。可你会晒伤——晒伤之后，人往往更不想穿紧身防晒衣，反而更容易踩到珊瑚。`,
+          `${T} pressure points — nothing added for the coral. But you get burned, and burned skin makes a rash guard feel unbearable, which makes stepping on coral more likely.`);
+      } else {
+        title = pick('压力在叠加', 'Pressures stack');
+        body = pick(
+          `总压力 ${T}：升温 ${W}，游客 ${V}，防晒霜 ${S}，健康度 ${h}%。每一样单看都不致命，叠在一起就不一样了。`,
+          `${T} points: warming ${W}, visitors ${V}, sunscreen ${S}; health ${h}%. None is fatal alone — together they are.`);
+      }
+
+      verdictEl.className = cls;
+      verdictEl.innerHTML = `<b>${title}</b><p>${body}</p>`;
+    }
+
+    function simulate() {
+      const s = stress();
+      lastStress = s;
+      if (s.total < 1) { verdict(s); return; }
+      animateTo(Math.max(0, 100 - s.total));
+      verdict(s);
+
+      if (s.total >= 8) {
+        collect('sun-run1', 300, pick('第一次压力模拟', 'First pressure run'));
+        State.parts['sun-runs'] = (State.parts['sun-runs'] || 0) + 1;
+        saveState();
+      }
+      if (st.temp >= 3) {
+        discover('sun-warming', pick('主犯是热水', 'Hot water is the main cause'),
+          pick('+3°C 以上的海水足以让珊瑚白化，与防晒霜无关。',
+            'Water 3°C above normal bleaches coral with or without sunscreen.'), 150);
+      }
+      if (st.temp <= 1 && st.vis >= 600 && st.prep === 'chemical') {
+        discover('sun-local', pick('局部放大', 'A local amplifier'),
+          pick('半封闭海湾里，防晒成分会累积到伤到幼虫的浓度。',
+            'In a semi-enclosed bay, sunscreen ingredients build up to levels that harm larvae.'), 150);
+      }
+      if (s.total >= 8 && (st.prep === 'shirt' || st.prep === 'mineral') && !State.parts['sun-good']) {
+        State.parts['sun-good'] = true;
+        saveState();
+        discover('sun-ready', pick('不下水的防晒', 'Sun protection that stays out of the water'),
+          pick('物理遮挡不给海水增加任何东西，是礁区最友好的方案。',
+            'Covering up adds nothing to the water — the reef-friendliest option.'), 150);
+      }
+      if ((State.parts['sun-runs'] || 0) >= 2 && !State.modules.sunscreen) markDone('sunscreen');
+    }
+
+    const temp = $('#sunTemp', root);
+    const vis = $('#sunVis', root);
+    const prepVal = $('#sunPrepVal', root);
+
+    function sync() {
+      $('#sunTempVal', root).textContent = '+' + st.temp.toFixed(1) + '°C';
+      $('#sunVisVal', root).textContent = st.vis + pick(' 人', ' people');
+      prepVal.textContent = pick(PREPS[st.prep].zh, PREPS[st.prep].en);
+      $$('#sunPrep button', root).forEach(b => b.classList.toggle('on', b.dataset.p === st.prep));
+      paintBars();
+    }
+
+    temp.addEventListener('input', e => { st.temp = Number(e.target.value); sync(); });
+    vis.addEventListener('input', e => { st.vis = Number(e.target.value); sync(); });
+    $$('#sunPrep button', root).forEach(b => b.addEventListener('click', () => {
+      st.prep = b.dataset.p;
+      sync();
+    }));
+    btn.addEventListener('click', simulate);
+
+    let lastStress = null;
+    document.addEventListener('lang:change', () => {
+      if (!document.body.contains(scene)) return;
+      sync();
+      paintHealth(shown);
+      if (lastStress) {
+        verdict(lastStress);
+      } else {
+        verdictEl.className = 'sun-verdict';
+        verdictEl.innerHTML = '<b>' + pick('还没有数据。', 'No data yet.') + '</b>' +
+          pick('把温度、游客数拨一拨，再点「模拟这一年」。', 'Move the temperature and visitor sliders, then hit "Simulate the year".');
+      }
     });
 
-    const outcomes = [
-      { t: '最佳选择', d: '不往水里加任何东西，也保护了自己。防晒衣是珊瑚礁最友好的"防晒霜"。', cls: 'good' },
-      { t: '不错的选择', d: '矿物防晒对珊瑚相对友好。注意选"非纳米"配方，减少颗粒被摄取的可能。', cls: 'good' },
-      { t: '有风险', d: '氧苯酮在旅游区海水中被检出，与珊瑚白化、幼虫畸形有关。能换就换。', cls: 'bad' },
-      { t: '不推荐', d: '不涂会晒伤。晒伤脱皮之后，你可能更不想下水——但对珊瑚来说，这不算保护。', cls: 'bad' }
-    ];
-
-    $$('.choice', root).forEach(btn => {
-      btn.addEventListener('click', () => {
-        $$('.choice', root).forEach(b => b.classList.remove('pick', 'good', 'bad'));
-        const o = outcomes[Number(btn.dataset.c)];
-        btn.classList.add('pick', o.cls);
-        const note = $('#choiceNote', root);
-        note.style.display = 'block';
-        note.innerHTML = `<b>${o.t}：</b>${o.d}`;
-        discover('sunscreen-choice', '你的选择', '物理遮挡 + 礁石友好防晒，是更稳妥的组合。', 100);
-      });
+    const ask = $('#btnAskSun', root);
+    if (ask) ask.addEventListener('click', () => {
+      if (typeof openAssistant === 'function') openAssistant('sunscreen');
     });
+
+    paintHealth(100);
+    sync();
   }
 };
+
 
 /* ============================================================
    题库
@@ -583,27 +806,6 @@ const QUIZZES = {
       answer: [1],
       why: '珊瑚体内的光敏蛋白（如隐花色素）能感知月光强弱的变化，用来对表。'
     }]
-  },
-
-  sunscreen: {
-    easy: [{
-      q: '珊瑚白化的主要原因是？',
-      options: ['防晒霜', '海水变暖', '游客触摸', '海浪'],
-      answer: [1],
-      why: '气候变化导致的海水变暖，是珊瑚白化的主因。'
-    }],
-    medium: [{
-      q: '哪种防晒成分被研究认为对珊瑚有害？',
-      options: ['氧化锌', '氧苯酮', '二氧化钛', '甘油'],
-      answer: [1],
-      why: '氧苯酮等化学滤光剂与珊瑚白化、DNA 损伤、幼虫畸形有关。'
-    }],
-    hard: [{
-      q: '去珊瑚礁浮潜，最推荐的做法是？',
-      options: ['不涂任何防晒', '涂含氧苯酮的防晒', '穿防晒衣 + 礁石友好防晒', '中午暴晒'],
-      answer: [2],
-      why: '物理遮挡最稳，再配合非纳米矿物防晒，既保护皮肤也减少对珊瑚的压力。'
-    }]
   }
 };
 
@@ -615,8 +817,7 @@ const QUIZ_REWARDS = {
   map: { easy: 2500, medium: 5000, hard: 10000 },
   journey: { easy: 2500, medium: 5000, hard: 10000 },
   depth: { easy: 2500, medium: 5000, hard: 10000 },
-  moon: { easy: 2500, medium: 5000, hard: 10000 },
-  sunscreen: { easy: 2500, medium: 5000, hard: 10000 }
+  moon: { easy: 2500, medium: 5000, hard: 10000 }
 };
 
 const MODULES = {

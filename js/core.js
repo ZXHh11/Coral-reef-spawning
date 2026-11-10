@@ -55,7 +55,9 @@ function renderHud() {
     card.classList.toggle('done', done);
     card.classList.toggle('locked', locked);
     const st = card.querySelector('.mc-state');
-    if (st) st.textContent = locked ? '🔒 完成主实验后解锁' : (done ? '✓ 已探索' : '未探索');
+    if (st) st.textContent = locked
+      ? pick('🔒 完成主实验后解锁', '🔒 Finish the main lab')
+      : (done ? pick('✓ 已探索', '✓ Explored') : pick('未探索', 'Not yet'));
   });
 }
 
@@ -70,7 +72,7 @@ function floatMoney(n) {
   const r = anchor.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'float-money';
-  el.textContent = (n > 0 ? '+' : '') + fmt(n) + '亿';
+  el.textContent = (n > 0 ? '+' : '') + M(n);
   el.style.left = (r.left + 12) + 'px';
   el.style.top = (r.bottom + 2) + 'px';
   document.body.appendChild(el);
@@ -155,7 +157,7 @@ function showEggCard(name, desc, reward) {
   card.innerHTML = `
     <div class="egg-card-head">
       <span class="egg-tag">🏅 新发现</span>
-      <span class="egg-reward">+${fmt(reward)}亿</span>
+      <span class="egg-reward">+${M(reward)}</span>
     </div>
     <h4>${name}</h4>
     <p>${desc}</p>
@@ -218,9 +220,10 @@ function openModule(id) {
   const mod = MODULES[id];
   if (!mod) return;
   closeModal();
+  if (typeof closeAssistant === 'function') closeAssistant();
   currentModule = id;
-  $('#modKicker').textContent = mod.kicker || '';
-  $('#modTitle').textContent = mod.title || '';
+  $('#modKicker').textContent = langIsEn() ? tr(mod.kicker || '') : (mod.kicker || '');
+  $('#modTitle').textContent = langIsEn() ? tr(mod.title || '') : (mod.title || '');
   const body = $('#moduleBody');
   body.innerHTML = mod.render();
   showScreen('module');
@@ -266,7 +269,9 @@ function markDone(id) {
   const bonus = id === 'lab' ? 5000 : 2000;
   addMoney(bonus);
   renderHud();
-  toast('✅ ' + MODULES[id].title + ' 探索完成 · <b style="color:#ffd166">+' + fmt(bonus) + '亿</b>', 3400);
+  const title = langIsEn() ? tr(MODULES[id].title) : MODULES[id].title;
+  toast('✅ ' + title + pick(' 探索完成 · ', ' complete · ') +
+    '<b style="color:#ffd166">+' + M(bonus) + '</b>', 3400);
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();

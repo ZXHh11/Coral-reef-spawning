@@ -6,7 +6,7 @@
 function quizCTA(id, text) {
   return `<div class="quiz-cta">
     <div>
-      <h4>🎓 ${text || '学完了？来答题'}</h4>
+      <h4>🎓 ${langIsEn() ? tr(text || '学完了？来答题') : (text || '学完了？来答题')}</h4>
       <p>答对全部题目，把这组精卵束存进银行。</p>
     </div>
     <button class="btn primary" data-quiz="${id}">开始答题</button>
@@ -19,7 +19,7 @@ function collect(key, reward, label) {
   State.parts[key] = true;
   saveState();
   addMoney(reward);
-  toast('＋' + fmt(reward) + '亿 · ' + label);
+  toast(pick('＋', '+') + M(reward) + ' · ' + (langIsEn() ? tr(label) : label));
   return true;
 }
 
@@ -270,8 +270,16 @@ const LAB = {
     const overlay = $('#bundleOverlay', root);
     const slick = $('#slick', root);
 
-    const names = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
-    const timeNames = { day: '白天', dusk: '黄昏', night: '夜晚', deep: '深夜' };
+    const names = {
+      spring: ['春', 'Spring'], summer: ['夏', 'Summer'],
+      autumn: ['秋', 'Autumn'], winter: ['冬', 'Winter']
+    };
+    const timeNames = {
+      day: ['白天', 'Daytime'], dusk: ['黄昏', 'Dusk'],
+      night: ['夜晚', 'Night'], deep: ['深夜', 'Late night']
+    };
+    const nm = k => pick(names[k][0], names[k][1]);
+    const nmT = k => pick(timeNames[k][0], timeNames[k][1]);
 
     const seasonPool = ['spring', 'summer', 'autumn', 'winter'];
     const st = {
@@ -317,8 +325,8 @@ const LAB = {
     function paint() {
       $$('#seasonSeg button', root).forEach(b => b.classList.toggle('on', b.dataset.v === st.season));
       $$('#timeSeg button', root).forEach(b => b.classList.toggle('on', b.dataset.v === st.time));
-      $('#seasonVal', root).textContent = names[st.season];
-      $('#timeVal', root).textContent = timeNames[st.time];
+      $('#seasonVal', root).textContent = nm(st.season);
+      $('#timeVal', root).textContent = nmT(st.time);
       $('#tempVal', root).textContent = st.temp.toFixed(1).replace('.0', '') + '°C';
       $('#moonVal', root).textContent = moonLabel();
       $('#moonFace', root).innerHTML = moonSVG(st.moon);
@@ -338,7 +346,7 @@ const LAB = {
 
       badge.textContent =
         (st.season === 'summer' ? '☀️ ' : st.season === 'winter' ? '❄️ ' : '🌤 ') +
-        names[st.season] + ' · ' + timeNames[st.time] + ' · ' + st.temp.toFixed(1).replace('.0', '') + '°C';
+        nm(st.season) + ' · ' + nmT(st.time) + ' · ' + st.temp.toFixed(1).replace('.0', '') + '°C';
 
       if (st.temp >= 30) triggerBleach();
     }
@@ -346,24 +354,24 @@ const LAB = {
     /* ---- 下潜观察：只说看到什么，不判对错 ---- */
     function observeText() {
       const parts = [];
-      if (st.season === 'winter') parts.push('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。');
-      else if (st.season === 'spring') parts.push('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。');
+      if (st.season === 'winter') parts.push(pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'));
+      else if (st.season === 'spring') parts.push(pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'));
 
-      if (st.temp >= 30) parts.push('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。');
-      else if (st.temp >= 26) parts.push('口道下面的组织鼓起来了，隔着半透明的体壁能看到密密的小颗粒，一团一团挤在一起。');
-      else if (st.temp >= 24) parts.push('组织里只有零星几粒淡色的东西，聚不成团。');
-      else parts.push('体壁很薄，什么颗粒都看不到。');
+      if (st.temp >= 30) parts.push(pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'));
+      else if (st.temp >= 26) parts.push(pick('口道下面的组织鼓起来了，隔着半透明的体壁能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent body wall you can see dense granules clumped together.'));
+      else if (st.temp >= 24) parts.push(pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'));
+      else parts.push(pick('体壁很薄，什么颗粒都看不到。', 'The body wall is thin; no granules at all.'));
 
-      if (st.moon === 0) parts.push('海面被满月照得发亮，水里的影子很清楚。');
-      else if (st.moon <= 6) parts.push('月亮已经缺了一角，夜里比前几天暗。');
-      else parts.push('月亮缺了大半，但海面还是亮。');
+      if (st.moon === 0) parts.push(pick('海面被满月照得发亮，水里的影子很清楚。', 'The full moon lights the surface; shadows in the water are sharp.'));
+      else if (st.moon <= 6) parts.push(pick('月亮已经缺了一角，夜里比前几天暗。', 'The moon has lost a corner; nights are darker than a few days ago.'));
+      else parts.push(pick('月亮缺了大半，但海面还是亮。', 'The moon is more than half gone, but the surface still glows.'));
 
-      if (st.time === 'day') parts.push('阳光直射，珊瑚虫都缩着，鱼在头顶成群地转。');
-      if (st.time === 'dusk') parts.push('光正在退，几条鱼开始往礁缝里钻。');
-      if (st.time === 'night') parts.push('手电一关就全黑了，浮游小虫在光柱里乱撞。');
-      if (st.time === 'deep') parts.push('水下很冷，能见度变差，礁区安静得反常。');
+      if (st.time === 'day') parts.push(pick('阳光直射，珊瑚虫都缩着，鱼在头顶成群地转。', 'Direct sun; polyps stay closed and fish circle overhead.'));
+      if (st.time === 'dusk') parts.push(pick('光正在退，几条鱼开始往礁缝里钻。', 'Light is fading; a few fish slip into crevices.'));
+      if (st.time === 'night') parts.push(pick('手电一关就全黑了，浮游小虫在光柱里乱撞。', 'Switch the torch off and it is pitch black; tiny plankton bump through the beam.'));
+      if (st.time === 'deep') parts.push(pick('水下很冷，能见度变差，礁区安静得反常。', 'The water is cold, visibility poor, the reef unnaturally quiet.'));
 
-      return parts.join('');
+      return parts.join(langIsEn() ? ' ' : '');
     }
 
     function observe() {
@@ -437,21 +445,25 @@ const LAB = {
       saveState();
       const capped = runs >= 3;
       const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
-      note.textContent = `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${fmt(reward)}亿` +
-        (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : '');
+      note.textContent = pick(
+        `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
+          (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : ''),
+        `The whole reef lets go in the same minute. Bundles rise like snow falling upwards. +${M(reward)}` +
+          (capped ? ' (this reef\'s spawn is fully recorded — other sections have more)' : '')
+      );
 
       addMoney(reward);
       if (runs > 0) {
-        toast(capped
-          ? '🪸 第 ' + (runs + 1) + ' 次大产卵 · <b style="color:#ffd166">+' + fmt(reward) + '亿</b> · 记录已满'
-          : '🪸 第 ' + (runs + 1) + ' 次大产卵 · <b style="color:#ffd166">+' + fmt(reward) + '亿</b>', 3200);
+        toast((langIsEn() ? '🪸 Spawn run #' : '🪸 第 ') + (runs + 1) + pick(' 次大产卵 · ', ' · ') +
+          '<b style="color:#ffd166">+' + M(reward) + '</b>' +
+          (capped ? pick(' · 记录已满', ' · record full') : ''), 3200);
       }
 
       if (first) {
         markDone('lab');
         setTimeout(() => {
           openModal(`
-            <p class="kicker">你守到了 · +${fmt(reward)}亿</p>
+            <p class="kicker">${pick('你守到了 · +', 'You made it · +')}${M(reward)}</p>
             <h2>整片礁区，同一夜</h2>
             <p>成千上万个珊瑚虫在同一时刻释放精卵束。它们向上升，像一场倒着下的雪。</p>
             <p>到海面后束膜破裂，精卵混合，形成一条粉褐色的<b>卵带</b>，可以长达几公里——卫星都拍得到。</p>
@@ -564,7 +576,7 @@ const LAB = {
     });
 
     if (!State.modules.lab) {
-      setTimeout(() => toast('没有提示。先「下潜观察」，再「守候今晚」试试', 4200), 900);
+      setTimeout(() => toast('先「下潜观察」，再「守候今晚」试试', 4200), 900);
     }
 
     paint();
@@ -640,6 +652,7 @@ const BUNDLE = {
     const info = $('#bundleInfo', root);
     const opened = new Set();
     let cut = false;
+    let raceTimer = null;
 
     // 生成卵环
     const ring = $('#eggRing', root);
@@ -819,44 +832,115 @@ const BUNDLE = {
     }
 
     function raceEgg() {
-      const spermers = [0, 1, 2, 3, 4].map(i => {
-        const d = document.createElement('div');
-        d.className = 'race-sperm';
-        d.style.top = (26 + i * 34) + 'px';
-        d.style.opacity = i === 0 ? 1 : .7;
-        return d;
-      });
+      stopRace();
       openModal(`
         <p class="kicker">彩蛋 · 趋化</p>
         <h2>精子游泳比赛</h2>
-        <p>释放时它们不动。被海水稀释后，才开始绕圈、然后突然直线冲向卵子。</p>
+        <p>卵子会往水里释放化学引诱物，浓度从卵向四周递减。<br>精子一开始只是乱转，闻到味道后才会调头，顺着浓度梯度直线冲刺。</p>
         <div class="race-track" id="raceTrack">
-          <div class="race-flag">起点</div>
-          <div class="race-egg"></div>
+          <div class="race-grad" aria-hidden="true"></div>
+          <span class="race-flag">起点 · 浓度低</span>
+          <span class="race-flag right">卵子 · 浓度最高</span>
+          <div class="race-egg" id="raceEgg"></div>
         </div>
         <div class="race-result" id="raceResult">准备……</div>
         <div class="modal-actions"><button class="btn primary" id="raceGo">开始比赛</button></div>
       `);
       const track = $('#raceTrack');
-      spermers.forEach(s => track.appendChild(s));
-      $('#raceGo').addEventListener('click', () => {
-        const speeds = spermers.map(() => 0.8 + Math.random() * 0.9);
+      const eggEl = $('#raceEgg');
+      const go = $('#raceGo');
+      const out = $('#raceResult');
+      if (!track || !go || !out) return;
+
+      const spermers = [];
+      for (let i = 0; i < 5; i++) {
+        const el = document.createElement('div');
+        el.className = 'race-sperm';
+        el.style.top = (26 + i * 34) + 'px';
+        el.innerHTML = `<svg viewBox="0 0 44 18" aria-hidden="true">
+          <path class="tail" d="M1 9 q6 -8 11 0 q5 8 11 0"/>
+          <ellipse class="head" cx="30" cy="9" rx="6.4" ry="5"/>
+        </svg>`;
+        track.appendChild(el);
+        spermers.push({
+          el,
+          phase: Math.random() * Math.PI * 2,
+          wob: 12 + Math.random() * 10,
+          delay: -(Math.random() * 0.4)
+        });
+        el.querySelector('.tail').style.animationDelay = (-Math.random() * 0.4) + 's';
+      }
+
+      let ended = false;
+      let running = false;
+
+      go.addEventListener('click', () => {
+        if (running) return;                // 正在比赛中（计时器结束后仍在摆动，不能只看 timer）
+        if (ended) { raceEgg(); return; }   // 已结束 → 重开一局
+        running = true;
+        go.disabled = true;
+        go.textContent = '比赛中……';
+        out.textContent = '它们先原地绕圈，试着找方向……';
+
+        const W = track.clientWidth;
+        const targetX = Math.max(120, W - 104);
+        const winner = Math.floor(Math.random() * spermers.length);
+        const finish = 3400 + Math.random() * 500;
+        const fins = spermers.map((_, i) =>
+          i === winner ? finish : finish * (1.14 + Math.random() * 0.3)
+        );
         const start = performance.now();
-        $('#raceResult').textContent = '它们在找同种卵子的化学信号……';
-        const timer = setInterval(() => {
-          const t = (performance.now() - start) / 1000;
-          spermers.forEach((s, i) => {
-            const x = Math.min(250, 10 + t * 60 * speeds[i] + Math.sin(t * 6 + i) * 6);
-            s.style.left = x + 'px';
-          });
-          if (t > 4.2) {
-            clearInterval(timer);
-            $('#raceResult').textContent = '只有一条先到达——但真实海面里，是成千上万条一起冲。';
-            addMoney(200);
-            discover('bundle-race', '精子比赛', '精子靠化学趋化找到卵子，不是随机乱游。', 0);
+        let arrived = false;
+
+        raceTimer = setInterval(() => {
+          const modal = document.getElementById('modal');
+          if (!modal || !modal.classList.contains('open') || !document.body.contains(track)) {
+            stopRace();
+            return;
           }
-        }, 40);
+          const t = performance.now() - start;
+
+          spermers.forEach((s, i) => {
+            const ratio = Math.min(1, t / fins[i]);
+            // 先慢后快：前期绕圈探路，后期直线冲刺
+            const p = Math.pow(ratio, 2.3);
+            const x = arrived ? (s.lastX || 0) : p * targetX;
+            s.lastX = x;
+            // 到达后其余精子仍在原地小幅摆动，表示“还在找方向”
+            const amp = arrived ? 5 : s.wob * (1 - p);
+            const y = Math.sin(t / 240 + s.phase) * amp;
+            s.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          });
+
+          if (!arrived) {
+            if (t > 900 && t < 1700) out.textContent = '有一条闻到了味道，正在调头……';
+            else if (t >= 1700) out.textContent = '它锁定方向，开始直线冲刺——';
+          }
+
+          if (!arrived && t >= finish) {
+            arrived = true;
+            ended = true;
+            running = false;
+            const w = spermers[winner];
+            w.el.classList.add('win');
+            if (eggEl) eggEl.classList.add('hit');
+            out.innerHTML = langIsEn()
+              ? `🏁 <b>Sperm #${winner + 1}</b> arrives first (${(finish / 1000).toFixed(1)} s) — the others are still circling, no scent.<br>
+              <span style="color:#8fb3c4">On a real reef it is not one sperm but thousands, all at once.</span>`
+              : `🏁 <b>第 ${winner + 1} 条</b>先抵达（${(finish / 1000).toFixed(1)} 秒）——其余的还在原地打转，没闻到。<br>
+              <span style="color:#8fb3c4">真实海面里不是一条，是成千上万条一起冲。</span>`;
+            discover('bundle-race', '精子比赛', '精子靠化学趋化找到卵子，不是随机乱游。', 200);
+            if (document.body.contains(go)) {
+              go.disabled = false;
+              go.textContent = '再赛一次';
+            }
+          }
+        }, 33);
       });
+    }
+
+    function stopRace() {
+      if (raceTimer) { clearInterval(raceTimer); raceTimer = null; }
     }
 
     function checkDone() {
