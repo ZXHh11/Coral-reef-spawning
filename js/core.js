@@ -39,7 +39,9 @@ function unit(n) {
 /* ---------------- HUD ---------------- */
 function renderHud() {
   const money = $('#moneyText');
-  if (money) money.textContent = fmt(State.money);
+  if (money) money.textContent = M(State.money);
+  const goal = $('.bank-goal');
+  if (goal) goal.textContent = '/ ' + M(GOAL);
   const bar = $('#moneyBar');
   if (bar) bar.style.width = Math.min(100, State.money / GOAL * 100) + '%';
   const dex = $('#dexCount');
@@ -98,7 +100,14 @@ function addMoney(n, silent) {
   if (State.money >= GOAL && !State.finalSeen) {
     State.finalSeen = true;
     saveState();
-    setTimeout(showFinal, 1100);
+    // 首次大产卵可能正好顶到目标：等庆祝弹窗关掉再切结算页，别把它顶掉
+    let tries = 0;
+    const go = () => {
+      const m = $('#modal');
+      if (m && m.classList.contains('open') && tries++ < 240) return setTimeout(go, 700);
+      showFinal();
+    };
+    setTimeout(go, 3000);
   }
 }
 

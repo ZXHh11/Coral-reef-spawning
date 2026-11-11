@@ -18,9 +18,14 @@ function enMoney(n) {
   if (v >= 1e6) return f(v / 1e6) + ' M';
   return String(Math.round(v));
 }
-/* 统一的金额文本：中文「5,000亿」/ 英文「500 B」 */
+/* 统一的金额文本：中文「5,000亿」/「15 万亿」，英文「500 B」/「15 T」 */
 function M(n) {
-  return langIsEn() ? enMoney(n) : fmt(n) + '亿';
+  if (langIsEn()) return enMoney(n);
+  if (Math.abs(n) >= 10000) {
+    const v = n / 10000;
+    return (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2)) + ' 万亿';
+  }
+  return fmt(n) + '亿';
 }
 
 /* ---------------- 词典 ---------------- */

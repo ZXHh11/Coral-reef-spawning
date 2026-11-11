@@ -13,6 +13,9 @@ function showFinal() {
       : '八个板块全部走完了。';
   }
   showScreen('final');
+  // 结算页是高潮，别让还没收的彩蛋卡压在按钮上（它们都在档案里）
+  const eggHost = document.getElementById('eggCardHost');
+  if (eggHost) eggHost.innerHTML = '';
   FX.storm(16000);
   setTimeout(() => {
     if ($('#screen-final').classList.contains('active')) FX.storm(6000);
@@ -26,6 +29,8 @@ function showFinal() {
   bindGlobal();
   renderHud();
   renderHome();
+  // 银行数字自己按语言渲染（M()），切语言要重画一次
+  document.addEventListener('lang:change', () => renderHud());
   const introBg = $('#introBg');
   if (introBg && typeof reefSVG === 'function') introBg.innerHTML = reefSVG();
   showScreen('intro');

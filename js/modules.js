@@ -439,12 +439,14 @@ const LAB = {
       const r = scene.getBoundingClientRect();
       FX.burst(r.left + r.width / 2, r.top + r.height / 2, 40);
 
-      // 前三次规模递增：5,000 → 7,500 → 11,250；之后只算练习（1,200），把玩家推向其他板块
+      // 首次大产卵直接给 15 万亿；之后规模递减：5,000 → 7,500 → 11,250；再往后只算练习（1,200）
       const runs = State.spawnRuns || 0;
       State.spawnRuns = runs + 1;
       saveState();
       const capped = runs >= 3;
-      const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
+      const reward = runs === 0
+        ? 150000
+        : (capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100);
       note.textContent = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
           (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : ''),
