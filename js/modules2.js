@@ -211,10 +211,10 @@ const EGG = {
         collect('egg-' + key, 200, p.name);
       }
       if (key === 'lipid') {
-        discover('egg-float', '浮力从哪来', '卵里的蜡酯脂滴比水轻，把卵托到海面。', 100);
+        discover('egg-float', '浮力从哪来', '卵里的蜡酯脂滴比水轻，把卵托到海面。', 50);
       }
       if (key === 'algae') {
-        discover('egg-algae', '自带太阳能板', '少数珊瑚把共生藻直接放进卵里，叫垂直传递。', 100);
+        discover('egg-algae', '自带太阳能板', '少数珊瑚把共生藻直接放进卵里，叫垂直传递。', 50);
       }
       if (seen.size >= 7 && !State.parts['egg-all']) {
         State.parts['egg-all'] = true;
@@ -234,7 +234,7 @@ const EGG = {
         <p>所以：<b>没有健康的共生藻，就没有防晒好的卵。</b>白化，不只是颜色问题。</p>
         <div class="modal-actions"><button class="btn primary" data-close>明白了</button></div>
       `);
-      discover('egg-supply', '防晒供应链', 'MAA 只能由共生藻合成，再由母体转运进卵。', 100);
+      discover('egg-supply', '防晒供应链', 'MAA 只能由共生藻合成，再由母体转运进卵。', 50);
     });
 
     $$('.transfer-card', root).forEach(card => {

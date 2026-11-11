@@ -262,9 +262,9 @@ const MOON = {
         note.innerHTML = '第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。';
       }
 
-      if (day === 3) discover('moon-delay', '为什么不选满月当天', '满月当天潮差最大、水流最急，精卵束容易被冲散。', 100);
-      if (day === 7) discover('moon-neap', '小潮', '满月后约一周是下弦，潮差最小、水流最缓。', 100);
-      if (day === 9) discover('moon-edge', '窗口边缘', '满月后 9 天左右，产卵窗口逐渐关闭。', 100);
+      if (day === 3) discover('moon-delay', '为什么不选满月当天', '满月当天潮差最大、水流最急，精卵束容易被冲散。', 50);
+      if (day === 7) discover('moon-neap', '小潮', '满月后约一周是下弦，潮差最小、水流最缓。', 50);
+      if (day === 9) discover('moon-edge', '窗口边缘', '满月后 9 天左右，产卵窗口逐渐关闭。', 50);
       if (['moon-delay', 'moon-neap', 'moon-edge'].every(k => State.eggs[k]) && !State.parts['moon-all']) {
         State.parts['moon-all'] = true;
         saveState();
@@ -295,7 +295,7 @@ const MOON = {
         <p>原因之一是：满月前那段逐渐变亮的月光，是更稳定的同步信号。所有珊瑚都能"看见"它。</p>
         <div class="modal-actions"><button class="btn primary" data-close>明白了</button></div>
       `);
-      discover('moon-new', '新月的例外', '少数珊瑚在新月产卵，但大爆发通常在满月后。', 100);
+      discover('moon-new', '新月的例外', '少数珊瑚在新月产卵，但大爆发通常在满月后。', 50);
     });
 
     paint();
@@ -577,19 +577,19 @@ const SUNSCREEN = {
       if (st.temp >= 3) {
         discover('sun-warming', pick('主犯是热水', 'Hot water is the main cause'),
           pick('+3°C 以上的海水足以让珊瑚白化，与防晒霜无关。',
-            'Water 3°C above normal bleaches coral with or without sunscreen.'), 150);
+            'Water 3°C above normal bleaches coral with or without sunscreen.'), 100);
       }
       if (st.temp <= 1 && st.vis >= 600 && st.prep === 'chemical') {
         discover('sun-local', pick('局部放大', 'A local amplifier'),
           pick('半封闭海湾里，防晒成分会累积到伤到幼虫的浓度。',
-            'In a semi-enclosed bay, sunscreen ingredients build up to levels that harm larvae.'), 150);
+            'In a semi-enclosed bay, sunscreen ingredients build up to levels that harm larvae.'), 200);
       }
       if (s.total >= 8 && (st.prep === 'shirt' || st.prep === 'mineral') && !State.parts['sun-good']) {
         State.parts['sun-good'] = true;
         saveState();
         discover('sun-ready', pick('不下水的防晒', 'Sun protection that stays out of the water'),
           pick('物理遮挡不给海水增加任何东西，是礁区最友好的方案。',
-            'Covering up adds nothing to the water — the reef-friendliest option.'), 150);
+            'Covering up adds nothing to the water — the reef-friendliest option.'), 200);
       }
       if ((State.parts['sun-runs'] || 0) >= 2 && !State.modules.sunscreen) markDone('sunscreen');
     }

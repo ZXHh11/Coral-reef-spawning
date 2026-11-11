@@ -378,7 +378,7 @@ const LAB = {
       note.textContent = observeText();
       const rect = scene.getBoundingClientRect();
       FX.burst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.55, 10);
-      if (st.temp >= 30) discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 100);
+      if (st.temp >= 30) discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 50);
     }
 
     /* ---- 守候今晚 ---- */
@@ -443,10 +443,9 @@ const LAB = {
       const runs = State.spawnRuns || 0;
       State.spawnRuns = runs + 1;
       saveState();
+      // 前三次规模递增：5,000 → 7,500 → 11,250；之后只算练习（1,200），把玩家推向其他板块
       const capped = runs >= 3;
-      const reward = runs === 0
-        ? 150000
-        : (capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100);
+      const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
       note.textContent = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
           (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : ''),
@@ -478,7 +477,7 @@ const LAB = {
             </div>
           `);
         }, 2400);
-        discover('lab-spawn', '大产卵现场', '整片珊瑚礁在同一晚释放精卵束，海面形成卵带。', 5000);
+        discover('lab-spawn', '大产卵现场', '整片珊瑚礁在同一晚释放精卵束，海面形成卵带。', 100);
       } else {
         discover('lab-spawn-again', '又一次守到', '条件对了，礁区就会再来一次——规模会比上一晚更大。', 50);
       }
@@ -501,13 +500,13 @@ const LAB = {
     }
 
     function triggerBleach() {
-      discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 100);
+      discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 50);
     }
     function triggerWinter() {
-      discover('winter', '冬天的珊瑚', '水温不够，精卵束还没成熟，珊瑚只能继续等。', 100);
+      discover('winter', '冬天的珊瑚', '水温不够，精卵束还没成熟，珊瑚只能继续等。', 50);
     }
     function triggerLate() {
-      discover('late', '关上的窗', '产卵窗口只有日落后那一小段，错过就要等下一次。', 100);
+      discover('late', '关上的窗', '产卵窗口只有日落后那一小段，错过就要等下一次。', 50);
     }
 
     /* ---- 礁区档案 ---- */
@@ -536,7 +535,7 @@ const LAB = {
       `, { wide: true });
       if (!archiveSeen) {
         archiveSeen = true;
-        discover('archive', '观测员的手记', '九条来自不同礁区的记录，比任何一条规则都好用。', 100);
+        discover('archive', '观测员的手记', '九条来自不同礁区的记录，比任何一条规则都好用。', 50);
       }
     }
 
@@ -561,7 +560,7 @@ const LAB = {
       p.addEventListener('click', e => {
         e.stopPropagation();
         const got = discover('inside', '珊瑚虫的产房',
-          '精卵束在珊瑚虫体内要准备约半年，卵巢和精囊长在不同的隔膜上。', 100);
+          '精卵束在珊瑚虫体内要准备约半年，卵巢和精囊长在不同的隔膜上。', 50);
         if (!got) return;
         openModal(`
           <p class="kicker">透视模式</p>
@@ -806,7 +805,7 @@ const BUNDLE = {
         <p>精子做得便宜：结构简单、数量巨大、寿命只有几小时。珊瑚的策略是用数量堆出受精率。</p>
         <div class="modal-actions"><button class="btn primary" data-close>哇</button></div>
       `);
-      discover('bundle-count', '精子数量', '一个精卵束里可以有成百上千个精子。', 200);
+      discover('bundle-count', '精子数量', '一个精卵束里可以有成百上千个精子。', 50);
     }
 
     function sizeEgg() {
@@ -830,7 +829,7 @@ const BUNDLE = {
         <p class="small muted">按比例夸张示意。真实的精卵束只有一粒芝麻那么大。</p>
         <div class="modal-actions"><button class="btn primary" data-close>继续</button></div>
       `, { wide: true });
-      discover('bundle-size', '尺度对比', '精子约 0.012 毫米，精卵束约 1 毫米。', 200);
+      discover('bundle-size', '尺度对比', '精子约 0.012 毫米，精卵束约 1 毫米。', 50);
     }
 
     function raceEgg() {
@@ -931,7 +930,7 @@ const BUNDLE = {
               <span style="color:#8fb3c4">On a real reef it is not one sperm but thousands, all at once.</span>`
               : `🏁 <b>第 ${winner + 1} 条</b>先抵达（${(finish / 1000).toFixed(1)} 秒）——其余的还在原地打转，没闻到。<br>
               <span style="color:#8fb3c4">真实海面里不是一条，是成千上万条一起冲。</span>`;
-            discover('bundle-race', '精子比赛', '精子靠化学趋化找到卵子，不是随机乱游。', 200);
+            discover('bundle-race', '精子比赛', '精子靠化学趋化找到卵子，不是随机乱游。', 100);
             if (document.body.contains(go)) {
               go.disabled = false;
               go.textContent = '再赛一次';
