@@ -417,3 +417,124 @@ body.lang-en .intro-desc br{display:none}
 
 /* 开场标签压在珊瑚上，加一层底保证可读 */
 .intro-chips span{background:rgba(4,18,30,.62);backdrop-filter:blur(6px)}
+
+/* ===== 引导提示（板块一）放大版 ===== */
+.scene-note{
+  margin-top:14px;
+  padding:16px 18px 15px;
+  border-radius:16px;
+  border:1px solid var(--line-strong);
+  background:linear-gradient(180deg,rgba(255,143,163,.09),rgba(10,32,48,.5));
+  min-height:0;
+}
+.scene-note.flash{animation:snFlash .9s ease}
+@keyframes snFlash{
+  0%{box-shadow:0 0 0 0 rgba(255,143,163,.35)}
+  60%{box-shadow:0 0 0 8px rgba(255,143,163,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,143,163,0)}
+}
+.sn-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sn-badge{
+  flex:none;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  color:#04121e;background:var(--gold);border-radius:999px;padding:3px 10px;
+}
+.sn-lead{font-size:12.5px;color:var(--gold);letter-spacing:.02em}
+.sn-text{font-size:15px;line-height:1.75;color:#dcecf5;font-weight:500}
+.scene-note b{color:var(--pink)}
+.sn-next{display:block;margin-top:8px;font-size:13px;color:var(--muted);font-weight:400}
+
+/* 目标按钮呼吸圈 */
+.btn.attention{position:relative;box-shadow:0 0 0 2px rgba(255,209,102,.55),0 0 22px rgba(255,209,102,.28)}
+.btn.attention::after{
+  content:"";position:absolute;inset:-6px;border-radius:inherit;
+  border:1.5px solid rgba(255,209,102,.5);animation:attnPulse 1.9s ease-out infinite;
+}
+@keyframes attnPulse{
+  0%{transform:scale(.96);opacity:.85}
+  70%{transform:scale(1.06);opacity:0}
+  100%{opacity:0}
+}
+
+/* ===== 水温分区条 ===== */
+.temp-zones{display:flex;gap:2px;height:7px;margin:9px 0 4px;border-radius:4px;overflow:hidden}
+.temp-zones i{display:block;height:100%}
+.temp-zones .z-cold{background:#4b6b80}
+.temp-zones .z-young{background:#6f8fa3}
+.temp-zones .z-good{background:#5fe0d0}
+.temp-zones .z-hot{background:#ff8fa3}
+.zone-labels{position:relative;height:13px;margin-top:3px;font-size:9.5px;color:var(--muted-2)}
+.zone-labels span{position:absolute;top:0;transform:translateX(-50%)}
+.zone-labels span:first-child{transform:none}
+.zone-labels span:last-child{transform:translateX(-100%)}
+.zone-hint{font-size:10.5px;color:var(--muted-2);margin:6px 0 0;line-height:1.5}
+.why-link{
+  margin-top:6px;background:none;border:0;padding:2px 0;cursor:pointer;
+  font:inherit;font-size:11.5px;color:var(--cyan);opacity:.9;
+}
+.why-link:hover{opacity:1;text-decoration:underline}
+
+/* ===== 潮差小卡 ===== */
+.tide-chip{
+  display:flex;align-items:center;gap:4px;width:100%;white-space:nowrap;
+  overflow:hidden;max-width:100%;box-sizing:border-box;
+  margin-top:4px;padding:9px 12px;border-radius:12px;cursor:pointer;
+  font:inherit;font-size:11.5px;color:#dcecf5;text-align:left;
+  background:rgba(95,224,208,.08);border:1px solid rgba(95,224,208,.3);
+  transition:background .2s ease,border-color .2s ease;
+}
+.tide-chip:hover{background:rgba(95,224,208,.16);border-color:rgba(95,224,208,.5)}
+.tc-go{margin-left:auto;color:var(--cyan);font-size:11px;flex:none}
+
+/* ===== 弹窗内：温度表 / 潮汐图 ===== */
+.temp-table{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.temp-table>div{
+  display:grid;grid-template-columns:104px 1fr;gap:12px;
+  padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);
+}
+.temp-table b{font-size:12.5px;color:var(--gold);font-weight:600}
+.temp-table span{font-size:12.5px;color:var(--muted);line-height:1.65}
+
+.tide-facts{display:flex;gap:10px;margin:16px 0 14px}
+.tide-facts>div{
+  flex:1;padding:12px;border-radius:12px;text-align:center;
+  background:rgba(95,224,208,.07);border:1px solid rgba(95,224,208,.22);
+}
+.tide-facts b{display:block;font-size:18px;color:#eafcff;margin-bottom:4px}
+.tide-facts span{font-size:10.5px;color:var(--muted-2);line-height:1.5}
+
+.tide-chart{display:flex;align-items:flex-end;gap:3px;height:110px;padding:0 2px}
+.tide-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.tide-col i{display:block;width:100%;border-radius:3px 3px 0 0;background:rgba(95,224,208,.35)}
+.tide-col.on i{background:var(--cyan);box-shadow:0 0 12px rgba(95,224,208,.55)}
+.tide-col span{font-size:9px;color:var(--muted-2)}
+.tide-col.on span{color:var(--cyan)}
+
+@media (max-width:720px){
+  .sn-text{font-size:14px}
+  .tide-facts{flex-direction:column}
+  .temp-table>div{grid-template-columns:1fr;gap:2px}
+}
+
+/* ===== 助教：在线模式 ===== */
+.as-gear{
+  margin-left:auto;margin-right:4px;width:28px;height:28px;border-radius:8px;
+  display:grid;place-items:center;font-size:14px;cursor:pointer;
+  color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+}
+.as-gear:hover{color:#eaf6fc;border-color:var(--line-strong)}
+.as-gear.on{color:var(--cyan);border-color:rgba(95,224,208,.55);background:rgba(95,224,208,.12)}
+.as-head .as-title{margin-right:0}
+
+.ai-form{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ai-form label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted)}
+.ai-form input{
+  width:100%;padding:10px 12px;border-radius:10px;font:inherit;font-size:12.5px;
+  color:#eaf6fc;background:rgba(4,18,30,.7);border:1px solid var(--line-strong);
+  outline:none;transition:border-color .2s ease;
+}
+.ai-form input:focus{border-color:var(--cyan)}
+.ai-form input::placeholder{color:var(--muted-2)}
+
+.as-msg.as-sys-note{font-size:11px;color:var(--muted-2);background:rgba(255,255,255,.03);border-style:dashed}

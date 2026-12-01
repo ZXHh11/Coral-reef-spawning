@@ -208,8 +208,7 @@ Object.assign(I18N_EN, {
   '深水 · 24 米': 'Deep · 24 m',
   'MAA 高': 'MAA high',
   'MAA 低': 'MAA low',
-  '防晒物质 MAA高': 'Sunscreen MAA<b>high</b>',
-  '防晒物质 MAA低': 'Sunscreen MAA<b>low</b>',
+  '防晒物质 MAA': 'Sunscreen MAA',
   '紫外线实验': 'UV experiment',
   '把两批卵同时放到海面，接受同样的紫外线。看看谁撑得住。':
     'Put both batches at the surface under the same UV. See who holds up.',
@@ -436,4 +435,18 @@ Object.assign(I18N_EN, {
   '第 12 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 12</b>: the window has closed. The next chance is the next full moon.',
   '第 13 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 13</b>: the window has closed. The next chance is the next full moon.',
   '第 14 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 14</b>: the window has closed. The next chance is the next full moon.',
+});
+
+/* ================= 主实验：引导 / 温度分区 / 潮汐卡 ================= */
+Object.assign(I18N_EN, {
+  '18–24 太冷': '18–24 too cold',
+  '26–29 合适': '26–29 ideal',
+  '29–34 过热': '29–34 overheating',
+  '为什么只能在这个范围？›': 'Why this range? ›',
+  '先看看珊瑚': 'Look first',
+  '第 1 步': 'Step 1',
+  '海面很平静。按面板底部的「🔦 下潜观察」，先看看珊瑚现在是什么样子。':
+    'The surface is calm. Press "Dive and look" at the bottom of the panel first.',
+  '潮差 3.1 m · 看潮汐 ›': 'Range 3.1 m · tides ›',
+  '26–29°C 最合适 · 30°C 以上开始白化': '26–29°C is ideal · bleaching starts above 30°C',
 });

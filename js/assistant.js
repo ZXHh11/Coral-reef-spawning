@@ -262,6 +262,7 @@ const Assistant = (() => {
             <b>${t('实验室助教', 'Reef assistant')}</b>
           </div>
         </div>
+        <button class="as-gear" title="${t('接入在线模型', 'Connect a live model')}" aria-label="${t('设置', 'Settings')}">⚙</button>
         <button class="as-close" aria-label="关闭">×</button>
       </header>
       <div class="as-log" id="asLog"></div>
@@ -278,6 +279,7 @@ const Assistant = (() => {
     inputEl = $('#asInput', panel);
 
     $('.as-close', panel).addEventListener('click', close);
+    $('.as-gear', panel).addEventListener('click', settings);
     $('#asForm', panel).addEventListener('submit', e => {
       e.preventDefault();
       const v = inputEl.value.trim();
@@ -379,47 +381,175 @@ const Assistant = (() => {
     }, 14);
   }
 
+  function offlineAnswer(text, note) {
+    const e = match(text);
+    if (!e) {
+      bubble(t(
+        '这个我还没学到。换个问法试试，或者点下面的问题——也可以去「实验室」里动手试一次，比听我讲有用。',
+        'I have not learned that one yet. Try rephrasing, tap a suggestion below, or go run the experiment yourself — that beats listening to me.'
+      ), 'bot');
+    } else {
+      const el = bubble('', 'bot');
+      let html = answerOf(e);
+      if (e.gate && !State.modules.lab) {
+        html += `<div class="as-foot">${t('主实验通关后，我可以把答案讲全。', 'Finish the main lab and I can give you the full answer.')}</div>`;
+      }
+      typeOut(el, html);
+      if (e.mod) {
+        const btn = document.createElement('button');
+        btn.className = 'as-go';
+        btn.dataset.module = e.mod;
+        const modTitle = langIsEn() ? tr(MODULES[e.mod].title) : MODULES[e.mod].title;
+        btn.textContent = t('去「' + modTitle + '」板块', 'Open: ' + modTitle);
+        logEl.appendChild(btn);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+    if (note) {
+      const n = bubble(escapeHtml(note), 'bot sys');
+      n.classList.add('as-sys-note');
+    }
+    if (!State.parts) State.parts = {};
+    collect('assistant-first', 100, t('第一次提问', 'First question'));
+  }
+
   function send(text) {
     bubble(escapeHtml(text), 'me');
     busy = true;
     inputEl.disabled = true;
     const typing = bubble('<span class="as-dots"><i></i><i></i><i></i></span>', 'bot typing');
 
-    setTimeout(() => {
-      typing.remove();
-      const e = match(text);
-      if (!e) {
-        bubble(t(
-          '这个我还没学到。换个问法试试，或者点下面的问题——也可以去「实验室」里动手试一次，比听我讲有用。',
-          'I have not learned that one yet. Try rephrasing, tap a suggestion below, or go run the experiment yourself — that beats listening to me.'
-        ), 'bot');
-      } else {
-        const el = bubble('', 'bot');
-        let html = answerOf(e);
-        if (e.gate && !State.modules.lab) {
-          html += `<div class="as-foot">${t('主实验通关后，我可以把答案讲全。', 'Finish the main lab and I can give you the full answer.')}</div>`;
-        }
-        typeOut(el, html);
-        if (e.mod) {
-          const btn = document.createElement('button');
-          btn.className = 'as-go';
-          btn.dataset.module = e.mod;
-          const modTitle = langIsEn() ? tr(MODULES[e.mod].title) : MODULES[e.mod].title;
-          btn.textContent = t('去「' + modTitle + '」板块', 'Open: ' + modTitle);
-          logEl.appendChild(btn);
-          logEl.scrollTop = logEl.scrollHeight;
-        }
-      }
+    const done = () => {
       busy = false;
       inputEl.disabled = false;
       inputEl.focus();
-      if (!State.parts) State.parts = {};
-      collect('assistant-first', 100, t('第一次提问', 'First question'));
+    };
+
+    if (AI.on()) {
+      typing.remove();
+      askOnline(text).finally(done);
+      return;
+    }
+    setTimeout(() => {
+      typing.remove();
+      offlineAnswer(text);
+      done();
     }, 520);
   }
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* ================= 在线模式（OpenAI 兼容接口） ================= */
+  const AI_KEY = 'coral-lab-ai';
+  const AI = {
+    cfg() {
+      try { return JSON.parse(localStorage.getItem(AI_KEY) || '{}') || {}; } catch (e) { return {}; }
+    },
+    save(c) {
+      try { localStorage.setItem(AI_KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+    },
+    on() {
+      const c = AI.cfg();
+      return !!(c.base && c.key && c.model);
+    }
+  };
+  let history = [];
+
+  function systemPrompt() {
+    const stage = State.modules.lab ? '玩家已完成主实验。' : '玩家还没完成主实验：不要直接说出四个条件的完整答案，只给线索和提示。';
+    return [
+      '你是「珊瑚礁产卵实验室」的助教，服务对象是小学高年级到初中生。',
+      stage,
+      '规则：回答控制在 120 字以内；先给一句结论，再补一到两句解释；可以用生活类比；不要用 Markdown 标题或长列表。',
+      langIsEn() ? '这个问题是用英文问的，请用英文回答。' : '请用简体中文回答。',
+      '不确定的事直接说不知道，不要编造数字。'
+    ].join('\n');
+  }
+
+  function settings() {
+    const c = AI.cfg();
+    const esc = v => String(v || '').replace(/"/g, '&quot;');
+    openModal(`
+      <p class="kicker">${t('助教设置', 'Assistant settings')}</p>
+      <h2>${t('接入在线模型', 'Connect a live model')}</h2>
+      <p class="small muted">${t('填好下面三项就切换到在线模式，回答会由你指定的模型生成；留空则继续用内置知识库。密钥只存在这台设备的浏览器里。',
+        'Fill in these three fields to switch to live mode. Leave them empty to keep using the built-in knowledge base. The key stays in this browser only.')}</p>
+      <div class="ai-form">
+        <label>${t('接口地址', 'Base URL')}
+          <input id="aiBase" type="text" placeholder="https://api.deepseek.com/v1" value="${esc(c.base)}">
+        </label>
+        <label>${t('模型名', 'Model')}
+          <input id="aiModel" type="text" placeholder="deepseek-chat" value="${esc(c.model)}">
+        </label>
+        <label>Key
+          <input id="aiKey" type="password" placeholder="sk-..." value="${esc(c.key)}">
+        </label>
+      </div>
+      <p class="small muted" style="margin-top:10px">${t('用 file:// 直接打开时，多数服务会因为跨域拒绝请求；把页面放到 https（例如 GitHub Pages）下再试，或改用自己搭的代理地址。',
+        'Opened as file://, most services reject the cross-origin request. Serve the page over https (e.g. GitHub Pages) or point the base URL at your own proxy.')}</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="aiSave">${t('保存并启用', 'Save and enable')}</button>
+        <button class="btn ghost" id="aiOff">${t('改回离线', 'Back to offline')}</button>
+      </div>
+    `);
+    const card = $('#modalCard');
+    $('#aiSave', card).addEventListener('click', () => {
+      const base = $('#aiBase', card).value.trim();
+      const model = $('#aiModel', card).value.trim();
+      const key = $('#aiKey', card).value.trim();
+      if (!base || !model || !key) {
+        toast(t('三项都要填', 'All three fields are required'), 2400);
+        return;
+      }
+      AI.save({ base: base, model: model, key: key });
+      history = [];
+      closeModal();
+      markMode();
+      bubble(t('已切到在线模式，可以问点更细的问题了。', 'Live mode on — ask away.'), 'bot');
+    });
+    $('#aiOff', card).addEventListener('click', () => {
+      AI.save({});
+      history = [];
+      closeModal();
+      markMode();
+      bubble(t('好的，回到内置知识库。', 'Back to the built-in knowledge base.'), 'bot');
+    });
+  }
+
+  function markMode() {
+    const b = $('.as-gear', panel);
+    if (b) b.classList.toggle('on', AI.on());
+  }
+
+  async function askOnline(text) {
+    const cfg = AI.cfg();
+    const el = bubble('', 'bot');
+    try {
+      const res = await fetch(cfg.base.replace(/\/+$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+        body: JSON.stringify({
+          model: cfg.model,
+          temperature: 0.6,
+          max_tokens: 500,
+          messages: [{ role: 'system', content: systemPrompt() }]
+            .concat(history.slice(-6))
+            .concat([{ role: 'user', content: text }])
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const ans = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+      if (!ans) throw new Error('empty');
+      history.push({ role: 'user', content: text }, { role: 'assistant', content: ans });
+      typeOut(el, escapeHtml(ans).replace(/\n/g, '<br>'));
+    } catch (err) {
+      el.remove();
+      offlineAnswer(text, t('在线模式没连上（', 'Live mode failed (') + String(err.message || err) +
+        t('），先用内置知识库回答。', '). Falling back to the built-in knowledge base.'));
+    }
   }
 
   function open(nextTopic) {
@@ -459,6 +589,7 @@ const Assistant = (() => {
 
   function init() {
     build();
+    markMode();
     document.addEventListener('lang:change', relabel);
     if (langIsEn()) relabel();
   }

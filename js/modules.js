@@ -209,7 +209,11 @@ const LAB = {
           <div class="scene-badge" id="sceneBadge">☀️ 白天 · 24°C</div>
         </div>
         <div class="scene-note" id="labNote">
-          海面很平静。先按「下潜观察」，看看珊瑚现在的样子。
+          <div class="sn-head">
+            <span class="sn-badge" id="labNoteBadge">第 1 步</span>
+            <span class="sn-lead" id="labNoteLead">先看看珊瑚</span>
+          </div>
+          <p class="sn-text" id="labNoteText">海面很平静。按面板底部的「🔦 下潜观察」，先看看珊瑚现在是什么样子。</p>
         </div>
       </div>
 
@@ -227,9 +231,23 @@ const LAB = {
 
         <div class="ctrl">
           <div class="ctrl-head"><label>② 水温</label><span id="tempVal">24°C</span></div>
-          <input type="range" id="tempRange" min="20" max="32" step="0.5" value="24">
-          <div class="range-ends"><span>20°C</span><span>32°C</span></div>
+          <input type="range" id="tempRange" min="18" max="34" step="0.5" value="24">
+          <div class="temp-zones" aria-hidden="true">
+            <i class="z-cold" style="flex:6"></i>
+            <i class="z-young" style="flex:2"></i>
+            <i class="z-good" style="flex:3"></i>
+            <i class="z-hot" style="flex:5"></i>
+          </div>
+          <div class="zone-labels">
+            <span style="left:0">18</span>
+            <span style="left:37.5%">24</span>
+            <span style="left:50%">26</span>
+            <span style="left:68.75%">29</span>
+            <span style="left:100%">34</span>
+          </div>
+          <p class="zone-hint">26–29°C 最合适 · 30°C 以上开始白化</p>
           <p class="readout" id="tempRead">水温计：24.0°C</p>
+          <button class="why-link" id="btnTempWhy">为什么只能在这个范围？›</button>
         </div>
 
         <div class="ctrl">
@@ -239,7 +257,7 @@ const LAB = {
             <input type="range" id="moonRange" min="0" max="12" step="1" value="0">
           </div>
           <div class="range-ends"><span>满月</span><span></span><span>第 12 晚</span></div>
-          <p class="readout" id="moonRead">潮差：3.1 m</p>
+          <button class="tide-chip" id="moonRead">潮差 3.1 m · 看潮汐 ›</button>
         </div>
 
         <div class="ctrl">
@@ -266,9 +284,35 @@ const LAB = {
   init(root) {
     const scene = $('#labScene', root);
     const note = $('#labNote', root);
+    const noteText = $('#labNoteText', root);
+    const noteBadge = $('#labNoteBadge', root);
+    const noteLead = $('#labNoteLead', root);
     const badge = $('#sceneBadge', root);
     const overlay = $('#bundleOverlay', root);
     const slick = $('#slick', root);
+
+    /* ---- 引导：每一步都明确告诉玩家现在该按什么 ---- */
+    function setNote(html, step, lead) {
+      noteText.innerHTML = html;
+      if (step) {
+        noteBadge.hidden = false;
+        noteBadge.textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+        note.classList.remove('is-done');
+      } else {
+        noteBadge.hidden = true;
+      }
+      noteLead.textContent = lead || '';
+      noteLead.hidden = !lead;
+      note.classList.remove('flash');
+      void note.offsetWidth;
+      note.classList.add('flash');
+    }
+    function attn(which) {
+      ['btnObserve', 'btnSpawn'].forEach(k => {
+        const b = $('#' + k, root);
+        if (b) b.classList.toggle('attention', k === which);
+      });
+    }
 
     const names = {
       spring: ['春', 'Spring'], summer: ['夏', 'Summer'],
@@ -322,6 +366,31 @@ const LAB = {
       return st.moon === 0 ? '满月当天' : '满月后第 ' + st.moon + ' 晚';
     }
 
+    function tideType() {
+      const v = TIDE[st.moon];
+      if (v >= 2.6) return pick('大潮', 'spring tide');
+      if (v >= 1.6) return pick('中潮', 'mid tide');
+      return pick('小潮', 'neap tide');
+    }
+
+    function tideLine() {
+      const cm = Math.round(TIDE[st.moon] * 100);
+      return pick(`潮差 ${cm} cm · ${tideType()}`, `Range ${cm} cm · ${tideType()}`) +
+        ' <span class="tc-go">' + pick('明细 ›', 'details ›') + '</span>';
+    }
+
+    function tempLine() {
+      const t = st.temp.toFixed(1);
+      const zone = st.temp >= 33 ? pick('远超耐受上限', 'far past the limit')
+        : st.temp >= 30 ? pick('再持续就白化', 'bleaching if it lasts')
+        : st.temp >= 29 ? pick('偏高', 'warm side')
+        : st.temp >= 26 ? pick('成熟最快', 'ripening fast')
+        : st.temp >= 24 ? pick('还在升温', 'still warming')
+        : pick('偏冷，几乎不发育', 'too cold to develop');
+      return pick(`水温计：${t}°C（已持续 30 天）· ${zone}`,
+        `Thermometer: ${t}°C (30 days) · ${zone}`);
+    }
+
     function paint() {
       $$('#seasonSeg button', root).forEach(b => b.classList.toggle('on', b.dataset.v === st.season));
       $$('#timeSeg button', root).forEach(b => b.classList.toggle('on', b.dataset.v === st.time));
@@ -335,8 +404,8 @@ const LAB = {
 
       $('#seasonRead', root).textContent =
         `日照 ${SEASON_DATA[st.season].sun} · 水温 ${SEASON_DATA[st.season].trend}`;
-      $('#tempRead', root).textContent = `水温计：${st.temp.toFixed(1)}°C（已持续 30 天）`;
-      $('#moonRead', root).textContent = `潮差：${TIDE[st.moon].toFixed(1)} m`;
+      $('#tempRead', root).textContent = tempLine();
+      $('#moonRead', root).innerHTML = tideLine();
       $('#timeRead', root).textContent = timeRead[st.time];
 
       scene.className = 'scene t-' + st.time;
@@ -357,7 +426,8 @@ const LAB = {
       if (st.season === 'winter') parts.push(pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'));
       else if (st.season === 'spring') parts.push(pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'));
 
-      if (st.temp >= 30) parts.push(pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'));
+      if (st.temp >= 33) parts.push(pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'));
+      else if (st.temp >= 30) parts.push(pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'));
       else if (st.temp >= 26) parts.push(pick('口道下面的组织鼓起来了，隔着半透明的体壁能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent body wall you can see dense granules clumped together.'));
       else if (st.temp >= 24) parts.push(pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'));
       else parts.push(pick('体壁很薄，什么颗粒都看不到。', 'The body wall is thin; no granules at all.'));
@@ -375,7 +445,11 @@ const LAB = {
     }
 
     function observe() {
-      note.textContent = observeText();
+      setNote(observeText() + '<span class="sn-next">' +
+        pick('看清楚了吗？现在调左边四个条件，调好按「🌙 守候今晚」。',
+          'Now adjust the four conditions, then press "Wait out the night".') + '</span>', 2,
+        pick('调条件 · 守一夜', 'Set the dials · wait it out'));
+      attn('btnSpawn');
       const rect = scene.getBoundingClientRect();
       FX.burst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.55, 10);
       if (st.temp >= 30) discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 50);
@@ -384,13 +458,21 @@ const LAB = {
     /* ---- 守候今晚 ---- */
     function attempt() {
       attemptCount++;
-      note.textContent = '你关掉手电，坐在礁石边等。';
+      setNote(pick('你关掉手电，坐在礁石边等。', 'You switch off the torch and wait by the rock.'), 3,
+        pick('守一夜', 'Wait it out'));
+      attn(null);
       setTimeout(() => {
         if (ripe() && okTime() && st.time !== 'deep') {
           spawn();
           return;
         }
-        note.textContent = failText();
+        const hint = attemptCount >= 2
+          ? '<span class="sn-next">' + pick('还是不对。点「📓 礁区档案」，看别的礁区是怎么记录的。',
+            'Still nothing. Open the reef archive and see how other reefs recorded it.') + '</span>'
+          : '<span class="sn-next">' + pick('没等到。换个条件再试一次——先「下潜观察」看珊瑚的状态。',
+            'Nothing. Change a condition and try again — dive and look first.') + '</span>';
+        setNote(failText() + hint, 3, pick('换个条件再守', 'Change one thing, wait again'));
+        if (!archiveSeen) attn('btnObserve');
         if (st.season === 'winter' && okTemp() && okMoon() && okTime()) {
           triggerWinter();
         } else if (okSeason() && okTemp() && okMoon() && st.time === 'deep') {
@@ -405,6 +487,8 @@ const LAB = {
       if (st.time === 'day') return '太阳还没落。你在礁边坐到下午，珊瑚虫全缩着，海面什么也没有。';
       if (st.time === 'dusk') return '天刚擦黑，你守到完全暗下来。海面只有几条鱼翻起的水花。';
       if (st.time === 'deep') return '你来的时候已经很晚。守到天亮，海面一直很安静。';
+      if (st.temp >= 33) return '海水烫手，像泡在热水里。这片珊瑚已经死了——守了一夜，只等到一层白色的骨架。';
+      if (st.temp < 20) return '水冷得刺骨。珊瑚虫整夜缩在骨骼杯里，组织几乎没有动过。';
       if (st.moon === 0) return '月亮很圆，海面反着光。守了一夜，没有任何动静。';
       if (st.moon > 6) return '月亮缺得多了。守到后半夜，礁区安静得像没人住。';
       if (!okSeason()) {
@@ -446,12 +530,13 @@ const LAB = {
       // 前三次规模递增：5,000 → 7,500 → 11,250；之后只算练习（1,200），把玩家推向其他板块
       const capped = runs >= 3;
       const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
-      note.textContent = pick(
+      const spawnMsg = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
           (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : ''),
         `The whole reef lets go in the same minute. Bundles rise like snow falling upwards. +${M(reward)}` +
           (capped ? ' (this reef\'s spawn is fully recorded — other sections have more)' : '')
       );
+      setNote(spawnMsg, 0, pick('守到了', 'You got it'));
 
       addMoney(reward);
       if (runs > 0) {
@@ -539,6 +624,58 @@ const LAB = {
       }
     }
 
+    /* ---- 温度范围解释 ---- */
+    function tempModal() {
+      const rows = [
+        [pick('低于 18°C', 'below 18°C'), pick('多数造礁珊瑚停止生长，持续低温直接冻死', 'Most reef-building corals stop growing; prolonged cold kills them')],
+        [pick('18–24°C', '18–24°C'), pick('活着，但精卵发育很慢，组织薄，攒不起精卵束', 'Alive but slow — gonads barely develop')],
+        [pick('26–29°C', '26–29°C'), pick('精卵成熟最快，产卵多发生在这个区间', 'Gonads ripen fastest; most spawning happens here')],
+        [pick('30°C 以上', 'above 30°C'), pick('共生藻离开，珊瑚白化；持续两周以上会饿死', 'Symbionts leave — bleaching; two weeks of it can starve the coral')],
+        [pick('34°C 以上', 'above 34°C'), pick('蛋白质变性，几小时内死亡。这时已经不是「偏高」，是致死', 'Proteins denature, death within hours — lethal, not just warm')]
+      ];
+      openModal(`
+        <p class="kicker">${pick('范围 · 依据', 'Range · why')}</p>
+        <h2>${pick('18–34°C：珊瑚礁真实会遇到的温度', '18–34°C: what a reef really experiences')}</h2>
+        <p>${pick('造礁珊瑚只分布在热带、亚热带的浅海，全年水温大致就在这个区间里。滑杆不是随便定的，它模拟的是真实礁区可能出现的海水温度——再往外，研究对象就不是珊瑚礁了。',
+          'Reef-building corals live only in warm shallow seas, and this is roughly the range they see all year. The slider mirrors real reef water — go further out and it is no longer a reef.')}</p>
+        <div class="temp-table">
+          ${rows.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}
+        </div>
+        <p class="small muted" style="margin-top:12px">${pick('想验证一下？把滑杆拉到 33°C 以上，再「下潜观察」看看海底变成了什么颜色。',
+          'Want proof? Drag past 33°C and dive again — look at what colour the reef turns.')}</p>
+        <div class="modal-actions"><button class="btn primary" data-close>${pick('明白了', 'Got it')}</button></div>
+      `, { wide: true });
+    }
+
+    /* ---- 潮差明细 ---- */
+    function tideModal() {
+      const v = TIDE[st.moon];
+      const flow = Math.round(v * 8);
+      const bars = TIDE.map((x, i) =>
+        `<div class="tide-col${i === st.moon ? ' on' : ''}"><i style="height:${Math.round(16 + (x / 3.3) * 88)}px"></i><span>${i}</span></div>`
+      ).join('');
+      openModal(`
+        <p class="kicker">${pick('潮汐 · 读数', 'Tides · readout')}</p>
+        <h2>${pick('满月后第 ' + st.moon + ' 晚：潮差 ' + Math.round(v * 100) + ' cm',
+          'Night ' + st.moon + ' after full moon: range ' + Math.round(v * 100) + ' cm')}</h2>
+        <div class="tide-facts">
+          <div><b>${Math.round(v * 100)} cm</b><span>${pick('高潮与低潮的水位差', 'high minus low water')}</span></div>
+          <div><b>${flow} cm/s</b><span>${pick('表层流速（估算）', 'surface flow (est.)')}</span></div>
+          <div><b>${tideType()}</b><span>${pick('今天的潮型', 'tide type today')}</span></div>
+        </div>
+        <div class="tide-chart">${bars}</div>
+        <p class="small muted" style="text-align:center;margin:-4px 0 0">${pick('横轴：满月后第几天，柱高＝当天潮差', 'x: nights after full moon; bar height = range')}</p>
+        <p style="margin-top:14px">${pick('潮差每天都不一样。满月和新月时，太阳、月亮和地球排成一条线，两股引力叠加，涨落最大，叫<b>大潮</b>；到了上弦、下弦，两者互相抵消，涨落最小，叫<b>小潮</b>——大约在满月后第 7 天。',
+          'The range changes daily. At full and new moon the sun and moon pull in line, adding up to the biggest <b>spring tides</b>. At the quarters they partly cancel — the smallest <b>neap tides</b>, about 7 nights after full moon.')}</p>
+        <p>${pick('产卵偏偏挑小潮：水流慢，精卵束能在海面停留几十分钟，而不是一升上去就被冲散。卵带能连成一片，受精率才高。所以「满月后」不是看月亮好看，是等潮水安静下来。',
+          'Spawning waits for neap tides: slow water lets bundles linger on the surface for tens of minutes instead of being swept apart at once — that is how a slick forms and fertilisation succeeds.')}</p>
+        <div class="modal-actions"><button class="btn primary" data-close>${pick('知道了', 'Got it')}</button></div>
+      `, { wide: true });
+      discover('tide-cycle', pick('潮汐的节奏', 'The tidal rhythm'),
+        pick('满月后第 7 天左右潮差最小、水流最缓，正是产卵窗口。',
+          'Around 7 nights after full moon the range is smallest and the water calmest.'), 50);
+    }
+
     /* ---- 事件 ---- */
     $$('#seasonSeg button', root).forEach(b => b.addEventListener('click', () => {
       st.season = b.dataset.v; paint();
@@ -555,6 +692,8 @@ const LAB = {
     $('#btnObserve', root).addEventListener('click', observe);
     $('#btnSpawn', root).addEventListener('click', attempt);
     $('#btnArchive', root).addEventListener('click', openArchive);
+    $('#btnTempWhy', root).addEventListener('click', tempModal);
+    $('#moonRead', root).addEventListener('click', tideModal);
 
     $$('.polyp', scene).forEach(p => {
       p.addEventListener('click', e => {
@@ -576,11 +715,20 @@ const LAB = {
       });
     });
 
-    if (!State.modules.lab) {
-      setTimeout(() => toast('先「下潜观察」，再「守候今晚」试试', 4200), 900);
+    function resetHint() {
+      setNote(pick('海面很平静。按面板底部的「🔦 下潜观察」，先看看珊瑚现在是什么样子。',
+        'The surface is calm. Press "Dive and look" at the bottom of the panel first.'), 1,
+        pick('先看看珊瑚', 'Look first'));
+      attn('btnObserve');
     }
 
+    resetHint();
     paint();
+
+    document.addEventListener('lang:change', () => {
+      paint();
+      if (!attemptCount) resetHint();
+    });
   }
 };
 

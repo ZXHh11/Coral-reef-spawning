@@ -153,7 +153,13 @@ function discover(id, name, desc, reward = 100) {
 }
 
 /* 彩蛋卡：触发即弹到屏幕上，不藏进档案 */
-function showEggCard(name, desc, reward) {
+function showEggCard(name, desc, reward, tries) {
+  // 有弹窗挡着就先排队，等弹窗关掉再冒出来，免得压在正文上
+  const m = document.getElementById('modal');
+  if (m && m.classList.contains('open')) {
+    tries = (tries || 0) + 1;
+    if (tries < 25) return setTimeout(() => showEggCard(name, desc, reward, tries), 700);
+  }
   let host = document.getElementById('eggCardHost');
   if (!host) {
     host = document.createElement('div');
