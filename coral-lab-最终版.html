@@ -292,12 +292,28 @@ a{color:var(--cyan)}
   border:1px solid var(--line);aspect-ratio:16/10.5;background:#04121e;
   box-shadow:var(--shadow);
 }
-.scene svg.reef-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene svg.reef-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .6s ease}
+/* 四个时段：水色用 time-tint 染（在珊瑚下面），整体亮度小幅微调 */
 .scene .time-tint{transition:fill .7s ease}
-.scene.t-day .time-tint{fill:rgba(120,220,255,.03)}
-.scene.t-dusk .time-tint{fill:rgba(255,120,70,.20)}
-.scene.t-night .time-tint{fill:rgba(10,26,60,.34)}
-.scene.t-deepnight .time-tint{fill:rgba(4,10,28,.55)}
+.scene.t-day .time-tint{fill:rgba(46,140,188,.42)}
+.scene.t-dusk .time-tint{fill:rgba(255,150,110,.11)}
+.scene.t-night .time-tint{fill:rgba(8,20,52,.42)}
+.scene.t-deep .time-tint{fill:rgba(2,6,18,.68)}
+.scene .sun-beam{transition:opacity .7s ease}
+.scene.t-day .sun-beam{opacity:.62}
+.scene.t-dusk .sun-beam{opacity:.22}
+.scene svg.reef-svg{filter:saturate(1.04)}
+.scene.t-day svg.reef-svg{filter:brightness(1.06) saturate(1.05)}
+.scene.t-dusk svg.reef-svg{filter:brightness(.92) saturate(1.02)}
+.scene.t-night svg.reef-svg{filter:brightness(.8) saturate(.92)}
+.scene.t-deep svg.reef-svg{filter:brightness(.5) saturate(.8)}
+/* 白天：一层自上而下的天光，别太浓，免得把珊瑚冲白 */
+.scene::after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  opacity:0;transition:opacity .6s ease;
+  background:linear-gradient(180deg,rgba(150,220,245,.11) 0%,rgba(130,200,235,.04) 42%,rgba(110,190,225,0) 76%);
+}
+.scene.t-day::after{opacity:1}
 .scene-badge{
   position:absolute;left:14px;top:14px;z-index:3;
   font-size:11.5px;padding:6px 12px;border-radius:99px;
@@ -679,7 +695,7 @@ input[type=range]::-webkit-slider-thumb{
   animation:pop .3s cubic-bezier(.2,.8,.2,1);
 }
 @keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-.modal-card.wide{width:min(820px,100%)}
+.modal-card.wide{width:min(820px,100%);max-height:92vh}
 .modal-close{
   position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;
   color:var(--muted);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;
@@ -928,6 +944,42 @@ input[type=range]::-webkit-slider-thumb{
 .readout{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6;letter-spacing:.01em}
 .lab-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
 .lab-actions .btn.ghost{grid-column:1 / -1}
+
+/* ===== 礁区档案：场景右上角常驻入口 ===== */
+.scene-tool{
+  position:absolute;right:14px;top:14px;z-index:4;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:600;letter-spacing:.02em;
+  padding:7px 13px;border-radius:99px;cursor:pointer;
+  color:#ffe9b8;background:rgba(4,16,26,.72);
+  border:1px solid rgba(255,209,102,.5);
+  backdrop-filter:blur(6px);
+  box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,.35);
+  transition:border-color .2s,color .2s,transform .15s,box-shadow .2s;
+}
+.scene-tool:hover{color:#fff3d0;border-color:rgba(255,209,102,.9);transform:translateY(-1px)}
+.scene-tool.ping{animation:toolPing 2.2s ease-out infinite}
+@keyframes toolPing{
+  0%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,.45)}
+  60%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 12px rgba(255,209,102,0)}
+  100%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,0)}
+}
+/* 第二个入口：虫黄藻科普，放在档案下方，青色调区分 */
+.scene-tool.tool-sub{
+  top:56px;color:#d6f4ff;
+  border-color:rgba(95,224,208,.45);
+  box-shadow:0 4px 16px rgba(0,0,0,.32),0 0 0 0 rgba(95,224,208,.32);
+}
+.scene-tool.tool-sub:hover{color:#eafcff;border-color:rgba(95,224,208,.85)}
+
+@media (max-width:520px){
+  .scene-tool{font-size:11.5px;padding:6px 10px;right:10px;top:10px}
+  .scene-tool.tool-sub{top:46px}
+}
+
+/* ===== 虫黄藻弹窗的小数字卡 ===== */
+.zox-facts>div{background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.22)}
+.zox-facts b{color:#ffe9b8}
 
 /* ===== 礁区档案表 ===== */
 .log-wrap{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -1380,12 +1432,12 @@ body.lang-en .intro-desc br{display:none}
       <p class="intro-sub" data-page-node-id="FlJAqh8my6EnUBu46u54p9">一年只发生几晚的「海底暴风雪」</p>
       <p class="intro-desc" data-page-node-id="zHGU1BjiNVbZXDGs4nDqQX">
         调节四个条件，让整片珊瑚礁在同一晚产卵。<br data-page-node-id="u2sZBSjSsZP8Bpg8RBHa4E">
-        <b style="color:#ffd166">先守到一次大产卵，另外 7 个板块才会解锁。</b>
+        <b style="color:#ffd166">先守到一次大产卵，另外 5 个板块才会解锁。</b>
       </p>
       <button class="btn primary big" id="btnStart" data-page-node-id="ulLaYdBbHfxiOPfxaLpZpx">进入实验室 →</button>
       <div class="intro-chips" data-page-node-id="oz8YUYFbEWlme3vIKBr8Ev">
-        <span data-page-node-id="5STUKiW13jWnRR0UXMEomZ">🪸 8 个互动板块</span>
-        <span data-page-node-id="wd3FuTIOhUg9B7aNCe3dr8">🧪 20+ 个小实验</span>
+        <span data-page-node-id="5STUKiW13jWnRR0UXMEomZ">🪸 6 个互动板块</span>
+        <span data-page-node-id="wd3FuTIOhUg9B7aNCe3dr8">🧪 10+ 个小实验</span>
         <span data-page-node-id="o6KgvtmWYVvsyck8XwYw4z">🏅 隐藏彩蛋</span>
       </div>
     </div>
@@ -1400,13 +1452,13 @@ body.lang-en .intro-desc br{display:none}
         <h2 data-page-node-id="Q5XvGiFCQxEAgMwBx0rMLM">今天想研究什么？</h2>
       </div>
       <div class="home-meta" data-page-node-id="mRbzN34zAri99fTHDrUPXH">
-        <span data-page-node-id="N4SulxINJXxwarISnpc3qh">已探索 <b id="exploreCount" data-page-node-id="SlNbDZuAtkDz3j8UMBLtpE">0</b> / 8</span>
+        <span data-page-node-id="N4SulxINJXxwarISnpc3qh">已探索 <b id="exploreCount" data-page-node-id="SlNbDZuAtkDz3j8UMBLtpE">0</b> / 6</span>
         <span class="dot" data-page-node-id="bC9zXco9yD9KtYW88stAWd">·</span>
         <span data-page-node-id="Mi3zsxYOmypHt7ya9nyUPJ">彩蛋 <b id="eggCount" data-page-node-id="hHEQ28lmgQlRFIfx4mqpxa">0</b></span>
       </div>
     </div>
     <div class="home-grid" id="homeGrid" data-page-node-id="obSPVquvTW406YWsqO4NkE"></div>
-    <p class="home-foot" data-page-node-id="pWCsI1Xzus6DgpN8L2C60E">主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。</p>
+    <p class="home-foot" data-page-node-id="pWCsI1Xzus6DgpN8L2C60E">主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。</p>
   </section>
 
   <!-- ============ 模块容器 ============ -->
@@ -1485,20 +1537,20 @@ const I18N_EN = {
   '海洋生命奇迹 · 交互探索': 'A wonder of ocean life · interactive',
   '珊瑚礁产卵': 'Coral Spawning',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
-  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
-    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 7 sections unlock after that.</b>',
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 5 个板块才会解锁。':
+    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
   '进入实验室 →': 'Enter the lab →',
-  '🪸 8 个互动板块': '🪸 8 interactive sections',
-  '🧪 20+ 个小实验': '🧪 20+ mini experiments',
+  '🪸 6 个互动板块': '🪸 6 interactive sections',
+  '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
   '↓ 向下滚动也能进入': '↓ or just scroll down',
 
   /* ================= 主页 ================= */
   '珊瑚产卵实验室': 'Coral spawning lab',
   '今天想研究什么？': 'What do you want to study today?',
-  '/ 8': '/ 8',
-  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。':
-    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 7 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
+  '/ 6': '/ 6',
+  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。':
+    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 5 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
 
   /* ================= 板块标题 ================= */
   '主实验 · 线索推理': 'Main lab · detective work',
@@ -1536,7 +1588,7 @@ const I18N_EN = {
   '月亮不只是照亮海面，它还是珊瑚的同步时钟。':
     'The moon does more than light the sea — it is the reef\'s synchronising clock.',
 
-  '板块 7 · 压力实验': 'Section 7 · Pressure lab',
+  '板块 5 · 压力实验': 'Section 5 · Pressure lab',
   '防晒霜与珊瑚：真相还是误会？': 'Sunscreen and coral: truth or misunderstanding?',
   '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。':
     'No quiz. Add pressure yourself and see who really bleaches the reef.',
@@ -1566,15 +1618,16 @@ const I18N_EN = {
   '🌅 黄昏': '🌅 Dusk',
   '🌙 夜晚': '🌙 Night',
   '🌌 深夜': '🌌 Late night',
-  '能见度 25 m，鱼群穿梭': 'Visibility 25 m, schools of fish',
+  '能见度约 25 米，鱼群穿梭': 'Visibility ~25 m, schools of fish',
   '🔦 下潜观察': '🔦 Dive and look',
   '🌙 守候今晚': '🌙 Wait out the night',
   '📓 礁区档案': '📓 Reef log',
+  '🦠 虫黄藻': '🦠 Zooxanthellae',
   '☀️ 白天 · 24°C': '☀️ Daytime · 24°C',
   '黄昏': 'Dusk',
   '夜晚': 'Night',
   '深夜': 'Late night',
-  '正午，光柱打穿水面，能见度 25 m': 'Noon: light shafts pierce the surface, visibility 25 m',
+  '正午，水下 8 米，能见度约 25 米': 'Noon, 8 m down: visibility ~25 m',
   '太阳刚落下，光在几分钟里暗下来': 'The sun has just set; light fades within minutes',
   '日落后约 1.5 小时，只剩月光': 'About 1.5 h after sunset, moonlight only',
   '日落后 3 小时以上，月亮偏西': 'More than 3 h after sunset, moon in the west',
@@ -1596,8 +1649,8 @@ const I18N_EN = {
     'The moon has lost a corner; nights are darker than a few days ago.',
   '月亮缺了大半，但海面还是亮。':
     'The moon is more than half gone, but the surface still glows.',
-  '阳光直射，珊瑚虫都缩着，鱼在头顶成群地转。':
-    'Direct sun; polyps stay closed and fish circle overhead.',
+  '阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。':
+    'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.',
   '光正在退，几条鱼开始往礁缝里钻。':
     'Light is fading; a few fish slip into crevices.',
   '手电一关就全黑了，浮游小虫在光柱里乱撞。':
@@ -1636,8 +1689,8 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程都在等着。':
-    '🔓 The other 7 sections are open — structure, eggs, map, journey, all waiting.',
+  '🔓 另外 5 个板块已解锁——结构、卵细胞、地图、旅程、防晒霜都在等着。':
+    '🔓 The other 5 sections are open — structure, eggs, map, journey, sunscreen, all waiting.',
   '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
   '留在实验室继续守': 'Stay and wait again',
@@ -1661,11 +1714,12 @@ const I18N_EN = {
   '满月后': 'After full moon',
   '水温': 'Water',
   '潮差': 'Tide',
+  '潮差（cm）': 'Tide (cm)',
   '开始时间': 'Start',
   '结果': 'Result',
   '观测员的手记': 'A surveyor\'s notebook',
-  '九条来自不同礁区的记录，比任何一条规则都好用。':
-    'Nine records from different reefs — more useful than any rule.',
+  '八条来自不同礁区的记录，比任何一条规则都好用。':
+    'Eight records from different reefs — more useful than any rule.',
   '先「下潜观察」，再「守候今晚」试试':
     'Try "Dive and look", then "Wait out the night".',
   '📓 也许该翻翻别的礁区是怎么记录的':
@@ -1692,11 +1746,10 @@ const I18N_EN = {
   '夏天 27°C、满月后第 3 晚、日落后一个多小时——教科书式的组合。':
     'Summer, 27°C, night 3 after full moon, an hour past sunset — textbook.',
   '整片产卵': 'Full spawn',
-  '少量产卵': 'Light spawn',
+  '少量产卵': 'Partial spawn',
   '多种同时产卵': 'Several species together',
   '产卵': 'Spawned',
   '无': 'None',
-  '无（当年暖得晚）': 'None (late warming that year)',
   '满月当晚': 'Full-moon night',
   '正午 12:00': 'Noon 12:00',
   '大堡礁 · 外礁': 'GBR · outer reef',
@@ -1705,7 +1758,6 @@ const I18N_EN = {
   '三亚 · 鹿回头': 'Sanya · Luhuitou',
   '三亚 · 西岛': 'Sanya · West Island',
   '宁加洛 · 西澳': 'Ningaloo · WA',
-  '红海 · 埃拉特': 'Red Sea · Eilat',
 
   /* ================= 板块 1：精卵束 ================= */
   '海面漂着一个粉红色的小球，直径约 1 毫米。':
@@ -1926,7 +1978,6 @@ Object.assign(I18N_EN, {
   '三亚 · 南海': 'Sanya · South China Sea',
   '冲绳': 'Okinawa',
   '帕劳': 'Palau',
-  '红海': 'Red Sea',
   '佛罗里达': 'Florida',
   '库拉索': 'Curaçao',
   '莫雷阿岛': 'Moorea',
@@ -2166,10 +2217,10 @@ Object.assign(I18N_EN, {
     'Every section hides discoveries; found ones are recorded automatically.',
   '还没解锁': 'Not unlocked yet',
   '先守到一次大产卵': 'Watch one mass spawn first',
-  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。':
-    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 7 sections open.',
-  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 深浅水 → 满月 → 防晒霜。':
-    'Order: main lab → bundle anatomy → egg → world map → drift journey → shallow vs deep → full moon → sunscreen.',
+  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。':
+    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 5 sections open.',
+  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。':
+    'Order: main lab → bundle anatomy → egg → world map → drift journey → sunscreen.',
   '去主实验': 'Go to the main lab',
   '重置进度？': 'Reset progress?',
   '已收集的精卵束、彩蛋和答题记录都会被清空，这个操作不能撤销。':
@@ -2179,8 +2230,8 @@ Object.assign(I18N_EN, {
   '🏅 新发现': '🏅 New discovery',
   '收下': 'Take it',
   '放进档案': 'Add to notes',
-  '🔓 主实验完成 · 另外 7 个板块已解锁':
-    '🔓 Main lab complete · the other 7 sections are open',
+  '🔓 主实验完成 · 另外 5 个板块已解锁':
+    '🔓 Main lab complete · the other 5 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
     'Answer everything correctly to bank the gametes. Retries are fine, but the reward is paid once.',
@@ -2218,7 +2269,7 @@ Object.assign(I18N_EN, {
   '成亿颗精卵束同时上升，在海面破裂、受精，形成长达数公里的粉红色卵带。这是珊瑚礁一年中最重要的一夜。':
     'Hundreds of millions of bundles rise together, rupture and fertilise, forming a pink slick kilometres long. This is the most important night of the reef\'s year.',
   '再放一次': 'Play it again',
-  '八个板块全部走完了。': 'All eight sections are done.',
+  '六个板块全部走完了。': 'All six sections are done.',
   '去主实验': 'Go to the main lab'
 });
 
@@ -2491,7 +2542,7 @@ const RULES = [
   [/^已发现 (\d+) 个彩蛋$/, m => `${m[1]} discoveries so far`],
   [/^还有 (\d+) 个板块没去过——它们已经解锁，随时可以回去。$/, m => `${m[1]} sections still unvisited — all unlocked, go back any time.`],
   [/^(.+) · 大产卵$/, m => `${tr(m[1])} · mass spawning`],
-  [/^已探索 (\d+) \/ 8$/, m => `Explored ${m[1]} / 8`],
+  [/^已探索 (\d+) \/ 6$/, m => `Explored ${m[1]} / 6`],
   [/^(\d+)–(\d+) 月$/, m => `${monthName(m[1])}–${monthName(m[2])}`],
   [/^(\d+) 月$/, m => monthName(m[1])]
 ];
@@ -2707,6 +2758,14 @@ function loadState() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) Object.assign(State, JSON.parse(raw));
   } catch (e) {}
+  // 已下线板块留下的彩蛋 / 完成标记，清掉，免得上限对不上
+  const GONE = ['moon', 'depth'];
+  if (State.eggs) {
+    Object.keys(State.eggs).forEach(k => {
+      if (GONE.some(m => k.startsWith(m + '-'))) delete State.eggs[k];
+    });
+  }
+  if (State.modules) GONE.forEach(m => { delete State.modules[m]; });
 }
 
 /* ---------------- 数字 ---------------- */
@@ -2931,7 +2990,7 @@ function openModule(id) {
 function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
-  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
+  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'sunscreen'];
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
@@ -2950,8 +3009,8 @@ function lockedHint() {
   openModal(`
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
-    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
-    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 深浅水 → 满月 → 防晒霜。</p>
+    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。</p>
+    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
       <button class="btn ghost" data-close>再看看</button>
@@ -2972,7 +3031,7 @@ function markDone(id) {
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();
-    setTimeout(() => toast('🔓 主实验完成 · 另外 7 个板块已解锁', 4600), 1100);
+    setTimeout(() => toast('🔓 主实验完成 · 另外 5 个板块已解锁', 4600), 1100);
   }
 }
 
@@ -3263,14 +3322,14 @@ function initBubbles() {
 
 /* ===== js/modules.js ===== */
 /* ============================================================
-   modules.js — 8 个板块
+   modules.js — 6 个板块（depth / moon 已下线）
    ============================================================ */
 
 /* ---------- 小工具 ---------- */
 function quizCTA(id, text) {
   return `<div class="quiz-cta">
     <div>
-      <h4>🎓 ${langIsEn() ? tr(text || '学完了？来答题') : (text || '学完了？来答题')}</h4>
+      <h4>🎓 <span>${text || '学完了？来答题'}</span></h4>
       <p>答对全部题目，把这组精卵束存进银行。</p>
     </div>
     <button class="btn primary" data-quiz="${id}">开始答题</button>
@@ -3335,6 +3394,13 @@ function reefSVG() {
       </linearGradient>
     </defs>
     <rect width="640" height="420" fill="url(#seaG)"/>
+    <!-- 水色层：只染水，不盖珊瑚，随「白天 / 黄昏 / 夜晚 / 深夜」变色 -->
+    <rect class="time-tint" width="640" height="420" fill="transparent"/>
+    <g class="sun-beam" opacity="0">
+      <polygon points="70,0 126,0 226,420 142,420" fill="#d8f6ff" opacity=".28"/>
+      <polygon points="292,0 332,0 392,420 316,420" fill="#d8f6ff" opacity=".22"/>
+      <polygon points="470,0 508,0 606,420 520,420" fill="#d8f6ff" opacity=".24"/>
+    </g>
     <g opacity=".9">
       <polygon points="70,0 126,0 226,420 142,420" fill="url(#rayG)"/>
       <polygon points="292,0 332,0 392,420 316,420" fill="url(#rayG)"/>
@@ -3437,7 +3503,6 @@ function reefSVG() {
         <circle class="polyp-eye" cx="562" cy="286" r="2.6" fill="#4fbfae"/>
       </g>
     </g>
-    <rect class="time-tint" width="640" height="420" fill="transparent"/>
   </svg>`;
 }
 
@@ -3451,7 +3516,6 @@ const REEF_LOG = [
   { place: '冲绳 · 瀬底', date: '6 月 12 日', moon: '第 3 晚', temp: 28.2, tide: 1.0, time: '日落后 2 小时', result: '多种同时产卵' },
   { place: '三亚 · 鹿回头', date: '5 月 8 日', moon: '第 6 晚', temp: 26.6, tide: 1.1, time: '日落后 1 小时 20 分', result: '多种同时产卵' },
   { place: '宁加洛 · 西澳', date: '3 月 27 日', moon: '第 5 晚', temp: 26.3, tide: 0.9, time: '日落后 1 小时', result: '产卵' },
-  { place: '红海 · 埃拉特', date: '7 月 2 日', moon: '第 4 晚', temp: 24.8, tide: 1.3, time: '日落后 1 小时 30 分', result: '无（当年暖得晚）' },
   { place: '三亚 · 西岛', date: '5 月 10 日', moon: '第 12 晚', temp: 27.5, tide: 2.8, time: '日落后 1 小时 20 分', result: '无' },
   { place: '大堡礁 · 外礁', date: '11 月 20 日', moon: '第 5 晚', temp: 27.2, tide: 1.1, time: '正午 12:00', result: '无' }
 ];
@@ -3471,6 +3535,8 @@ const LAB = {
           <div class="bundle-overlay" id="bundleOverlay"></div>
           <div class="slick" id="slick"></div>
           <div class="scene-badge" id="sceneBadge">☀️ 白天 · 24°C</div>
+          <button class="scene-tool" id="btnArchive">📓 礁区档案</button>
+          <button class="scene-tool tool-sub" id="btnZox">🦠 虫黄藻</button>
         </div>
         <div class="scene-note" id="labNote">
           <div class="sn-head">
@@ -3532,13 +3598,12 @@ const LAB = {
             <button data-v="night">🌙 夜晚</button>
             <button data-v="deep">🌌 深夜</button>
           </div>
-          <p class="readout" id="timeRead">能见度 25 m，鱼群穿梭</p>
+          <p class="readout" id="timeRead">能见度约 25 米，鱼群穿梭</p>
         </div>
 
         <div class="lab-actions">
           <button class="btn" id="btnObserve">🔦 下潜观察</button>
           <button class="btn primary" id="btnSpawn">🌙 守候今晚</button>
-          <button class="btn ghost" id="btnArchive">📓 礁区档案</button>
         </div>
       </div>
     </div>
@@ -3620,7 +3685,7 @@ const LAB = {
     };
     const TIDE = [3.1, 2.6, 2.0, 1.5, 1.2, 1.1, 1.3, 1.7, 2.2, 2.7, 3.0, 3.2, 3.3];
     const timeRead = {
-      day: '正午，光柱打穿水面，能见度 25 m',
+      day: '正午，水下 8 米，能见度约 25 米',
       dusk: '太阳刚落下，光在几分钟里暗下来',
       night: '日落后约 1.5 小时，只剩月光',
       deep: '日落后 3 小时以上，月亮偏西'
@@ -3700,7 +3765,7 @@ const LAB = {
       else if (st.moon <= 6) parts.push(pick('月亮已经缺了一角，夜里比前几天暗。', 'The moon has lost a corner; nights are darker than a few days ago.'));
       else parts.push(pick('月亮缺了大半，但海面还是亮。', 'The moon is more than half gone, but the surface still glows.'));
 
-      if (st.time === 'day') parts.push(pick('阳光直射，珊瑚虫都缩着，鱼在头顶成群地转。', 'Direct sun; polyps stay closed and fish circle overhead.'));
+      if (st.time === 'day') parts.push(pick('阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。', 'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.'));
       if (st.time === 'dusk') parts.push(pick('光正在退，几条鱼开始往礁缝里钻。', 'Light is fading; a few fish slip into crevices.'));
       if (st.time === 'night') parts.push(pick('手电一关就全黑了，浮游小虫在光柱里乱撞。', 'Switch the torch off and it is pitch black; tiny plankton bump through the beam.'));
       if (st.time === 'deep') parts.push(pick('水下很冷，能见度变差，礁区安静得反常。', 'The water is cold, visibility poor, the reef unnaturally quiet.'));
@@ -3731,18 +3796,21 @@ const LAB = {
           return;
         }
         const hint = attemptCount >= 2
-          ? '<span class="sn-next">' + pick('还是不对。点「📓 礁区档案」，看别的礁区是怎么记录的。',
-            'Still nothing. Open the reef archive and see how other reefs recorded it.') + '</span>'
+          ? '<span class="sn-next">' + pick('还是不对。点右上角的「📓 礁区档案」，看别的礁区是怎么记录的。',
+            'Still nothing. Open "Reef log" in the top-right corner and see how other reefs recorded it.') + '</span>'
           : '<span class="sn-next">' + pick('没等到。换个条件再试一次——先「下潜观察」看珊瑚的状态。',
             'Nothing. Change a condition and try again — dive and look first.') + '</span>';
         setNote(failText() + hint, 3, pick('换个条件再守', 'Change one thing, wait again'));
-        if (!archiveSeen) attn('btnObserve');
+        if (!archiveSeen) {
+          attn('btnObserve');
+          $('#btnArchive', root).classList.add('ping');
+        }
         if (st.season === 'winter' && okTemp() && okMoon() && okTime()) {
           triggerWinter();
         } else if (okSeason() && okTemp() && okMoon() && st.time === 'deep') {
           triggerLate();
         } else if (attemptCount >= 3 && !archiveSeen) {
-          toast('📓 也许该翻翻别的礁区是怎么记录的', 3600);
+          toast('📓 右上角有别的礁区的记录', 3600);
         }
       }, 1200);
     }
@@ -3818,7 +3886,7 @@ const LAB = {
             <p>成千上万个珊瑚虫在同一时刻释放精卵束。它们向上升，像一场倒着下的雪。</p>
             <p>到海面后束膜破裂，精卵混合，形成一条粉褐色的<b>卵带</b>，可以长达几公里——卫星都拍得到。</p>
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
-            <p style="margin-top:12px;color:#ffd166"><b>🔓 另外 7 个板块已解锁</b>——结构、卵细胞、地图、旅程都在等着。</p>
+            <p style="margin-top:12px;color:#ffd166"><b>🔓 另外 5 个板块已解锁</b>——结构、卵细胞、地图、旅程、防晒霜都在等着。</p>
             <p><a href="https://www.bilibili.com/video/BV1f54y1L7wT/" target="_blank" rel="noopener">▶ 看真实的大产卵视频（B 站）</a></p>
             <div class="modal-actions">
               <button class="btn primary" data-home>去看看解锁的板块</button>
@@ -3860,13 +3928,14 @@ const LAB = {
 
     /* ---- 礁区档案 ---- */
     function openArchive() {
+      $('#btnArchive', root).classList.remove('ping');
       const rows = REEF_LOG.map(r => `
         <tr>
           <td>${r.place}</td>
           <td>${r.date}</td>
           <td>${r.moon}</td>
           <td>${r.temp.toFixed(1)}°C</td>
-          <td>${r.tide.toFixed(1)} m</td>
+          <td>${Math.round(r.tide * 100)} cm</td>
           <td>${r.time}</td>
           <td class="${r.result === '无' || r.result.startsWith('无') ? 'neg' : 'pos'}">${r.result}</td>
         </tr>`).join('');
@@ -3876,7 +3945,7 @@ const LAB = {
         <p style="margin-bottom:14px">这些是各地观测员留下的记录，不是规则。规律要你自己找。</p>
         <div class="log-wrap">
           <table class="log-table">
-            <thead><tr><th>礁区</th><th>日期</th><th>满月后</th><th>水温</th><th>潮差</th><th>开始时间</th><th>结果</th></tr></thead>
+            <thead><tr><th>礁区</th><th>日期</th><th>满月后</th><th>水温</th><th>潮差（cm）</th><th>开始时间</th><th>结果</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
@@ -3884,7 +3953,7 @@ const LAB = {
       `, { wide: true });
       if (!archiveSeen) {
         archiveSeen = true;
-        discover('archive', '观测员的手记', '九条来自不同礁区的记录，比任何一条规则都好用。', 50);
+        discover('archive', '观测员的手记', '八条来自不同礁区的记录，比任何一条规则都好用。', 50);
       }
     }
 
@@ -3900,8 +3969,8 @@ const LAB = {
       openModal(`
         <p class="kicker">${pick('范围 · 依据', 'Range · why')}</p>
         <h2>${pick('18–34°C：珊瑚礁真实会遇到的温度', '18–34°C: what a reef really experiences')}</h2>
-        <p>${pick('造礁珊瑚只分布在热带、亚热带的浅海，全年水温大致就在这个区间里。滑杆不是随便定的，它模拟的是真实礁区可能出现的海水温度——再往外，研究对象就不是珊瑚礁了。',
-          'Reef-building corals live only in warm shallow seas, and this is roughly the range they see all year. The slider mirrors real reef water — go further out and it is no longer a reef.')}</p>
+        <p>${pick('造礁珊瑚只分布在热带、亚热带的浅海，全年水温大致就在这个区间里。再往外，研究对象就不是珊瑚礁了。',
+          'Reef-building corals live only in warm shallow seas, and this is roughly the range they see all year. Go further out and it is no longer a reef.')}</p>
         <div class="temp-table">
           ${rows.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}
         </div>
@@ -3909,6 +3978,36 @@ const LAB = {
           'Want proof? Drag past 33°C and dive again — look at what colour the reef turns.')}</p>
         <div class="modal-actions"><button class="btn primary" data-close>${pick('明白了', 'Got it')}</button></div>
       `, { wide: true });
+    }
+
+    /* ---- 虫黄藻：整套系统的根 ---- */
+    function zoxModal() {
+      openModal(`
+        <p class="kicker">${pick('共生 · 基础', 'Symbiosis · the basics')}</p>
+        <h2>${pick('虫黄藻：住在珊瑚里的太阳能板', 'Zooxanthellae: the solar panels inside a coral')}</h2>
+        <p>${pick('珊瑚是动物，自己不会光合作用。但它体内住着成千上万个单细胞藻类——<b>虫黄藻</b>。珊瑚的颜色、口粮，甚至造礁的本事，全建立在这一点上。',
+          'A coral is an animal: it cannot photosynthesise, but it houses thousands of single-celled algae — <b>zooxanthellae</b>. Its colour, food and reef-building all rest on this.')}</p>
+        <div class="tide-facts zox-facts">
+          <div><b>${pick('上百万', 'millions')}</b><span>${pick('每平方厘米珊瑚组织里的虫黄藻', 'per square centimetre of coral tissue')}</span></div>
+          <div><b>60–95%</b><span>${pick('珊瑚的能量来自它们的光合作用', 'of a coral’s energy comes from its algae’s photosynthesis')}</span></div>
+          <div><b>0–50 m</b><span>${pick('靠光吃饭，只能待在透光带浅海', 'they need light, so reefs stay in the photic zone')}</span></div>
+        </div>
+        <h3 style="margin-top:14px">${pick('一笔双赢的交易', 'A trade that works both ways')}</h3>
+        <p>${pick('珊瑚给虫黄藻提供住处、二氧化碳，还有自己代谢出来的氮和磷——对藻来说正好是肥料；虫黄藻把光合作用产出的糖、甘油和氨基酸交给珊瑚，顺手送上氧气。珊瑚拿这些能量去修补碳酸钙骨骼、长组织、攒精卵。这种关系叫<b>互惠共生</b>。',
+          'The coral gives them shelter, CO₂ and its own nitrogen and phosphorus waste — fertiliser, from the algae’s point of view. The algae hand back sugars, glycerol, amino acids and oxygen. The coral spends that energy on its calcium carbonate skeleton, tissue and gonads. This is <b>mutualistic symbiosis</b>.')}</p>
+        <h3 style="margin-top:14px">${pick('为什么水温一高就白化', 'Why a little heat bleaches the reef')}</h3>
+        <p>${pick('虫黄藻的光合效率在 26–29°C 最高。超过 30°C，光合系统受损，会产出大量活性氧——对珊瑚是毒。珊瑚的应对办法是把虫黄藻排出去，颜色就跟着藻一起消失，露出白色的碳酸钙骨骼，这就是<b>白化</b>。白化不等于当场死亡：几周内藻回得来，珊瑚还能恢复；回不来，它就是慢慢饿死。',
+          'Their photosynthesis peaks at 26–29°C. Above 30°C the photosynthetic machinery is damaged and starts producing reactive oxygen species — poison to the coral. So the coral evicts them; the colour leaves with the algae, and the white calcium carbonate skeleton shows through — that is <b>bleaching</b>. It is not instant death — if the algae return within weeks the coral recovers; if not, it slowly starves.')}</p>
+        <h3 style="margin-top:14px">${pick('它同时解释了「浅水」和「产卵」', 'It also explains “shallow” and “spawning”')}</h3>
+        <p>${pick('光在水里衰减得很快。虫黄藻必须待在透光带，所以造礁珊瑚只在 0–50 米的浅海成礁，10–20 米最繁盛——主实验的场景设在 8 米，正是这个道理。产卵又是一次极耗能量的动作，用的还是虫黄藻平时攒下的家底；条件不对，珊瑚宁可整晚不开工。',
+          'Light fades fast in water, so the algae must stay in the photic zone: reefs grow only in shallow water down to 50 m, thriving at 10–20 m — hence this scene at 8 m. Spawning is costly too, paid from what the algae banked, so wrong conditions mean no spawn.')}</p>
+        <p class="small muted" style="margin-top:12px">${pick('想亲眼看看？把水温拉到 30°C 以上再「下潜观察」，你看到的就是虫黄藻离开之后的礁。',
+          'Want to see it? Drag the temperature above 30°C and dive — that is the reef after the algae leave.')}</p>
+        <div class="modal-actions"><button class="btn primary" data-close>${pick('明白了', 'Got it')}</button></div>
+      `, { wide: true });
+      discover('zox', pick('虫黄藻', 'Zooxanthellae'),
+        pick('珊瑚的太阳能板：给它糖和颜色，也决定它什么时候白化。',
+          'The coral’s solar panel: it supplies sugar and colour — and decides when the reef bleaches.'), 50);
     }
 
     /* ---- 潮差明细 ---- */
@@ -3923,7 +4022,7 @@ const LAB = {
         <h2>${pick('满月后第 ' + st.moon + ' 晚：潮差 ' + Math.round(v * 100) + ' cm',
           'Night ' + st.moon + ' after full moon: range ' + Math.round(v * 100) + ' cm')}</h2>
         <div class="tide-facts">
-          <div><b>${Math.round(v * 100)} cm</b><span>${pick('高潮与低潮的水位差', 'high minus low water')}</span></div>
+          <div><b>${Math.round(v * 100)} cm</b><span>${pick('高潮与低潮的水位差', 'high water minus low water')}</span></div>
           <div><b>${flow} cm/s</b><span>${pick('表层流速（估算）', 'surface flow (est.)')}</span></div>
           <div><b>${tideType()}</b><span>${pick('今天的潮型', 'tide type today')}</span></div>
         </div>
@@ -3956,6 +4055,7 @@ const LAB = {
     $('#btnObserve', root).addEventListener('click', observe);
     $('#btnSpawn', root).addEventListener('click', attempt);
     $('#btnArchive', root).addEventListener('click', openArchive);
+    $('#btnZox', root).addEventListener('click', zoxModal);
     $('#btnTempWhy', root).addEventListener('click', tempModal);
     $('#moonRead', root).addEventListener('click', tideModal);
 
@@ -4692,9 +4792,6 @@ const REEFS = [
   { id: 'palau', name: '帕劳', x: 868, y: 244, months: [3, 4, 5], peak: '3–5 月', lx: 878, ly: 250,
     note: '热带西太平洋的高多样性礁区，多种珊瑚分批产卵。',
     fact: '不同种会错开几天，减少杂交。' },
-  { id: 'redsea', name: '红海', x: 598, y: 204, months: [6, 7], peak: '6–7 月', lx: 540, ly: 196,
-    note: '水温最高的海域之一。变暖正在打乱这里的产卵同步性。',
-    fact: '已有研究记录到配子释放时间变得紊乱、不可预测。' },
   { id: 'florida', name: '佛罗里达', x: 274, y: 194, months: [8, 9], peak: '8–9 月', lx: 214, ly: 186,
     note: '加勒比海北缘。产卵通常在 8–9 月的满月后几个夜晚。',
     fact: '和澳洲的 10–12 月刚好错开半年。' },
@@ -5479,7 +5576,7 @@ function sunReefSVG() {
 
 const SUNSCREEN = {
   icon: '🧴',
-  kicker: '板块 7 · 压力实验',
+  kicker: '板块 5 · 压力实验',
   title: '防晒霜与珊瑚：真相还是误会？',
   desc: '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。',
 
@@ -5948,10 +6045,11 @@ const MODULES = {
   egg: EGG,
   map: MAP,
   journey: JOURNEY_MOD,
-  depth: DEPTH,
-  moon: MOON,
   sunscreen: SUNSCREEN
 };
+/* 已下线（知识点与其它板块重复，代码保留，注册表里加回来即可）：
+   DEPTH（浅水 vs 深水，防晒主题与防晒霜板块重复）、
+   MOON（为什么是满月之后，月相与主实验重复） */
 
 
 /* ===== js/assistant.js ===== */
@@ -5996,7 +6094,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'moon', mod: 'moon',
+    id: 'moon', mod: 'lab',
     kw: ['满月', '月相', '月亮', '新月', '潮差', 'full moon', 'moon', 'new moon', 'tide', 'tidal'],
     q: { zh: '为什么是满月之后，而不是满月当天？', en: 'Why after the full moon, not on the night itself?' },
     a: {
@@ -6104,7 +6202,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'depth', mod: 'depth',
+    id: 'depth', mod: 'egg',
     kw: ['浅水', '深水', '为什么浅水', '紫外线', 'shallow', 'deep', 'uv', 'depth'],
     q: { zh: '为什么浅水的卵更耐晒？', en: 'Why are shallow-water eggs more UV-tolerant?' },
     a: {
@@ -6122,7 +6220,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'slick', mod: 'map',
+    id: 'slick', mod: 'journey',
     kw: ['卵带', '海面', '卫星', 'slick', 'surface slick', 'satellite', '可见'],
     q: { zh: '产卵真的能在海面上看到吗？', en: 'Can you really see a spawn from the surface?' },
     a: {
@@ -6140,7 +6238,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'research', mod: 'map',
+    id: 'research', mod: 'journey',
     kw: ['为什么要研究', '育苗', '修复', '人工', 'restoration', 'nursery', 'why study'],
     q: { zh: '研究产卵有什么用？', en: 'Why study spawning at all?' },
     a: {
@@ -6352,11 +6450,12 @@ const Assistant = (() => {
         html += `<div class="as-foot">${t('主实验通关后，我可以把答案讲全。', 'Finish the main lab and I can give you the full answer.')}</div>`;
       }
       typeOut(el, html);
-      if (e.mod) {
+      if (e.mod && MODULES[e.mod]) {
         const btn = document.createElement('button');
         btn.className = 'as-go';
         btn.dataset.module = e.mod;
-        const modTitle = langIsEn() ? tr(MODULES[e.mod].title) : MODULES[e.mod].title;
+        const mod = MODULES[e.mod];
+        const modTitle = langIsEn() ? tr(mod.title) : mod.title;
         btn.textContent = t('去「' + modTitle + '」板块', 'Open: ' + modTitle);
         logEl.appendChild(btn);
         logEl.scrollTop = logEl.scrollHeight;
@@ -6565,13 +6664,13 @@ function closeAssistant() { Assistant.close(); }
 
 function showFinal() {
   closeModal();
-  const all = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
+  const all = ['lab', 'bundle', 'egg', 'map', 'journey', 'sunscreen'];
   const left = all.filter(id => !State.modules[id]);
   const el = $('#finalLeft');
   if (el) {
     el.textContent = left.length
       ? `还有 ${left.length} 个板块没去过——它们已经解锁，随时可以回去。`
-      : '八个板块全部走完了。';
+      : '六个板块全部走完了。';
   }
   showScreen('final');
   // 结算页是高潮，别让还没收的彩蛋卡压在按钮上（它们都在档案里）

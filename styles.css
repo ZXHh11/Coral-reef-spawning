@@ -285,12 +285,28 @@ a{color:var(--cyan)}
   border:1px solid var(--line);aspect-ratio:16/10.5;background:#04121e;
   box-shadow:var(--shadow);
 }
-.scene svg.reef-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene svg.reef-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .6s ease}
+/* 四个时段：水色用 time-tint 染（在珊瑚下面），整体亮度小幅微调 */
 .scene .time-tint{transition:fill .7s ease}
-.scene.t-day .time-tint{fill:rgba(120,220,255,.03)}
-.scene.t-dusk .time-tint{fill:rgba(255,120,70,.20)}
-.scene.t-night .time-tint{fill:rgba(10,26,60,.34)}
-.scene.t-deepnight .time-tint{fill:rgba(4,10,28,.55)}
+.scene.t-day .time-tint{fill:rgba(46,140,188,.42)}
+.scene.t-dusk .time-tint{fill:rgba(255,150,110,.11)}
+.scene.t-night .time-tint{fill:rgba(8,20,52,.42)}
+.scene.t-deep .time-tint{fill:rgba(2,6,18,.68)}
+.scene .sun-beam{transition:opacity .7s ease}
+.scene.t-day .sun-beam{opacity:.62}
+.scene.t-dusk .sun-beam{opacity:.22}
+.scene svg.reef-svg{filter:saturate(1.04)}
+.scene.t-day svg.reef-svg{filter:brightness(1.06) saturate(1.05)}
+.scene.t-dusk svg.reef-svg{filter:brightness(.92) saturate(1.02)}
+.scene.t-night svg.reef-svg{filter:brightness(.8) saturate(.92)}
+.scene.t-deep svg.reef-svg{filter:brightness(.5) saturate(.8)}
+/* 白天：一层自上而下的天光，别太浓，免得把珊瑚冲白 */
+.scene::after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  opacity:0;transition:opacity .6s ease;
+  background:linear-gradient(180deg,rgba(150,220,245,.11) 0%,rgba(130,200,235,.04) 42%,rgba(110,190,225,0) 76%);
+}
+.scene.t-day::after{opacity:1}
 .scene-badge{
   position:absolute;left:14px;top:14px;z-index:3;
   font-size:11.5px;padding:6px 12px;border-radius:99px;
@@ -672,7 +688,7 @@ input[type=range]::-webkit-slider-thumb{
   animation:pop .3s cubic-bezier(.2,.8,.2,1);
 }
 @keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-.modal-card.wide{width:min(820px,100%)}
+.modal-card.wide{width:min(820px,100%);max-height:92vh}
 .modal-close{
   position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;
   color:var(--muted);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;

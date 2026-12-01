@@ -117,7 +117,6 @@ Object.assign(I18N_EN, {
   '三亚 · 南海': 'Sanya · South China Sea',
   '冲绳': 'Okinawa',
   '帕劳': 'Palau',
-  '红海': 'Red Sea',
   '佛罗里达': 'Florida',
   '库拉索': 'Curaçao',
   '莫雷阿岛': 'Moorea',
@@ -357,10 +356,10 @@ Object.assign(I18N_EN, {
     'Every section hides discoveries; found ones are recorded automatically.',
   '还没解锁': 'Not unlocked yet',
   '先守到一次大产卵': 'Watch one mass spawn first',
-  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。':
-    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 7 sections open.',
-  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 深浅水 → 满月 → 防晒霜。':
-    'Order: main lab → bundle anatomy → egg → world map → drift journey → shallow vs deep → full moon → sunscreen.',
+  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。':
+    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 5 sections open.',
+  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。':
+    'Order: main lab → bundle anatomy → egg → world map → drift journey → sunscreen.',
   '去主实验': 'Go to the main lab',
   '重置进度？': 'Reset progress?',
   '已收集的精卵束、彩蛋和答题记录都会被清空，这个操作不能撤销。':
@@ -370,8 +369,8 @@ Object.assign(I18N_EN, {
   '🏅 新发现': '🏅 New discovery',
   '收下': 'Take it',
   '放进档案': 'Add to notes',
-  '🔓 主实验完成 · 另外 7 个板块已解锁':
-    '🔓 Main lab complete · the other 7 sections are open',
+  '🔓 主实验完成 · 另外 5 个板块已解锁':
+    '🔓 Main lab complete · the other 5 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
     'Answer everything correctly to bank the gametes. Retries are fine, but the reward is paid once.',
@@ -409,7 +408,7 @@ Object.assign(I18N_EN, {
   '成亿颗精卵束同时上升，在海面破裂、受精，形成长达数公里的粉红色卵带。这是珊瑚礁一年中最重要的一夜。':
     'Hundreds of millions of bundles rise together, rupture and fertilise, forming a pink slick kilometres long. This is the most important night of the reef\'s year.',
   '再放一次': 'Play it again',
-  '八个板块全部走完了。': 'All eight sections are done.',
+  '六个板块全部走完了。': 'All six sections are done.',
   '去主实验': 'Go to the main lab'
 });
 

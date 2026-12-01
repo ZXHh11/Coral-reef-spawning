@@ -39,7 +39,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'moon', mod: 'moon',
+    id: 'moon', mod: 'lab',
     kw: ['满月', '月相', '月亮', '新月', '潮差', 'full moon', 'moon', 'new moon', 'tide', 'tidal'],
     q: { zh: '为什么是满月之后，而不是满月当天？', en: 'Why after the full moon, not on the night itself?' },
     a: {
@@ -147,7 +147,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'depth', mod: 'depth',
+    id: 'depth', mod: 'egg',
     kw: ['浅水', '深水', '为什么浅水', '紫外线', 'shallow', 'deep', 'uv', 'depth'],
     q: { zh: '为什么浅水的卵更耐晒？', en: 'Why are shallow-water eggs more UV-tolerant?' },
     a: {
@@ -165,7 +165,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'slick', mod: 'map',
+    id: 'slick', mod: 'journey',
     kw: ['卵带', '海面', '卫星', 'slick', 'surface slick', 'satellite', '可见'],
     q: { zh: '产卵真的能在海面上看到吗？', en: 'Can you really see a spawn from the surface?' },
     a: {
@@ -183,7 +183,7 @@ const QA_KB = [
     }
   },
   {
-    id: 'research', mod: 'map',
+    id: 'research', mod: 'journey',
     kw: ['为什么要研究', '育苗', '修复', '人工', 'restoration', 'nursery', 'why study'],
     q: { zh: '研究产卵有什么用？', en: 'Why study spawning at all?' },
     a: {
@@ -395,11 +395,12 @@ const Assistant = (() => {
         html += `<div class="as-foot">${t('主实验通关后，我可以把答案讲全。', 'Finish the main lab and I can give you the full answer.')}</div>`;
       }
       typeOut(el, html);
-      if (e.mod) {
+      if (e.mod && MODULES[e.mod]) {
         const btn = document.createElement('button');
         btn.className = 'as-go';
         btn.dataset.module = e.mod;
-        const modTitle = langIsEn() ? tr(MODULES[e.mod].title) : MODULES[e.mod].title;
+        const mod = MODULES[e.mod];
+        const modTitle = langIsEn() ? tr(mod.title) : mod.title;
         btn.textContent = t('去「' + modTitle + '」板块', 'Open: ' + modTitle);
         logEl.appendChild(btn);
         logEl.scrollTop = logEl.scrollHeight;

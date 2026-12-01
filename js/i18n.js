@@ -83,7 +83,7 @@ const RULES = [
   [/^已发现 (\d+) 个彩蛋$/, m => `${m[1]} discoveries so far`],
   [/^还有 (\d+) 个板块没去过——它们已经解锁，随时可以回去。$/, m => `${m[1]} sections still unvisited — all unlocked, go back any time.`],
   [/^(.+) · 大产卵$/, m => `${tr(m[1])} · mass spawning`],
-  [/^已探索 (\d+) \/ 8$/, m => `Explored ${m[1]} / 8`],
+  [/^已探索 (\d+) \/ 6$/, m => `Explored ${m[1]} / 6`],
   [/^(\d+)–(\d+) 月$/, m => `${monthName(m[1])}–${monthName(m[2])}`],
   [/^(\d+) 月$/, m => monthName(m[1])]
 ];

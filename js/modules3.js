@@ -357,7 +357,7 @@ function sunReefSVG() {
 
 const SUNSCREEN = {
   icon: '🧴',
-  kicker: '板块 7 · 压力实验',
+  kicker: '板块 5 · 压力实验',
   title: '防晒霜与珊瑚：真相还是误会？',
   desc: '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。',
 
@@ -826,7 +826,8 @@ const MODULES = {
   egg: EGG,
   map: MAP,
   journey: JOURNEY_MOD,
-  depth: DEPTH,
-  moon: MOON,
   sunscreen: SUNSCREEN
 };
+/* 已下线（知识点与其它板块重复，代码保留，注册表里加回来即可）：
+   DEPTH（浅水 vs 深水，防晒主题与防晒霜板块重复）、
+   MOON（为什么是满月之后，月相与主实验重复） */

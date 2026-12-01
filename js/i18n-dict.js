@@ -33,20 +33,20 @@ const I18N_EN = {
   '海洋生命奇迹 · 交互探索': 'A wonder of ocean life · interactive',
   '珊瑚礁产卵': 'Coral Spawning',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
-  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
-    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 7 sections unlock after that.</b>',
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 5 个板块才会解锁。':
+    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
   '进入实验室 →': 'Enter the lab →',
-  '🪸 8 个互动板块': '🪸 8 interactive sections',
-  '🧪 20+ 个小实验': '🧪 20+ mini experiments',
+  '🪸 6 个互动板块': '🪸 6 interactive sections',
+  '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
   '↓ 向下滚动也能进入': '↓ or just scroll down',
 
   /* ================= 主页 ================= */
   '珊瑚产卵实验室': 'Coral spawning lab',
   '今天想研究什么？': 'What do you want to study today?',
-  '/ 8': '/ 8',
-  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。':
-    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 7 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
+  '/ 6': '/ 6',
+  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。':
+    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 5 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
 
   /* ================= 板块标题 ================= */
   '主实验 · 线索推理': 'Main lab · detective work',
@@ -84,7 +84,7 @@ const I18N_EN = {
   '月亮不只是照亮海面，它还是珊瑚的同步时钟。':
     'The moon does more than light the sea — it is the reef\'s synchronising clock.',
 
-  '板块 7 · 压力实验': 'Section 7 · Pressure lab',
+  '板块 5 · 压力实验': 'Section 5 · Pressure lab',
   '防晒霜与珊瑚：真相还是误会？': 'Sunscreen and coral: truth or misunderstanding?',
   '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。':
     'No quiz. Add pressure yourself and see who really bleaches the reef.',
@@ -114,15 +114,16 @@ const I18N_EN = {
   '🌅 黄昏': '🌅 Dusk',
   '🌙 夜晚': '🌙 Night',
   '🌌 深夜': '🌌 Late night',
-  '能见度 25 m，鱼群穿梭': 'Visibility 25 m, schools of fish',
+  '能见度约 25 米，鱼群穿梭': 'Visibility ~25 m, schools of fish',
   '🔦 下潜观察': '🔦 Dive and look',
   '🌙 守候今晚': '🌙 Wait out the night',
   '📓 礁区档案': '📓 Reef log',
+  '🦠 虫黄藻': '🦠 Zooxanthellae',
   '☀️ 白天 · 24°C': '☀️ Daytime · 24°C',
   '黄昏': 'Dusk',
   '夜晚': 'Night',
   '深夜': 'Late night',
-  '正午，光柱打穿水面，能见度 25 m': 'Noon: light shafts pierce the surface, visibility 25 m',
+  '正午，水下 8 米，能见度约 25 米': 'Noon, 8 m down: visibility ~25 m',
   '太阳刚落下，光在几分钟里暗下来': 'The sun has just set; light fades within minutes',
   '日落后约 1.5 小时，只剩月光': 'About 1.5 h after sunset, moonlight only',
   '日落后 3 小时以上，月亮偏西': 'More than 3 h after sunset, moon in the west',
@@ -144,8 +145,8 @@ const I18N_EN = {
     'The moon has lost a corner; nights are darker than a few days ago.',
   '月亮缺了大半，但海面还是亮。':
     'The moon is more than half gone, but the surface still glows.',
-  '阳光直射，珊瑚虫都缩着，鱼在头顶成群地转。':
-    'Direct sun; polyps stay closed and fish circle overhead.',
+  '阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。':
+    'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.',
   '光正在退，几条鱼开始往礁缝里钻。':
     'Light is fading; a few fish slip into crevices.',
   '手电一关就全黑了，浮游小虫在光柱里乱撞。':
@@ -184,8 +185,8 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程都在等着。':
-    '🔓 The other 7 sections are open — structure, eggs, map, journey, all waiting.',
+  '🔓 另外 5 个板块已解锁——结构、卵细胞、地图、旅程、防晒霜都在等着。':
+    '🔓 The other 5 sections are open — structure, eggs, map, journey, sunscreen, all waiting.',
   '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
   '留在实验室继续守': 'Stay and wait again',
@@ -209,11 +210,12 @@ const I18N_EN = {
   '满月后': 'After full moon',
   '水温': 'Water',
   '潮差': 'Tide',
+  '潮差（cm）': 'Tide (cm)',
   '开始时间': 'Start',
   '结果': 'Result',
   '观测员的手记': 'A surveyor\'s notebook',
-  '九条来自不同礁区的记录，比任何一条规则都好用。':
-    'Nine records from different reefs — more useful than any rule.',
+  '八条来自不同礁区的记录，比任何一条规则都好用。':
+    'Eight records from different reefs — more useful than any rule.',
   '先「下潜观察」，再「守候今晚」试试':
     'Try "Dive and look", then "Wait out the night".',
   '📓 也许该翻翻别的礁区是怎么记录的':
@@ -240,11 +242,10 @@ const I18N_EN = {
   '夏天 27°C、满月后第 3 晚、日落后一个多小时——教科书式的组合。':
     'Summer, 27°C, night 3 after full moon, an hour past sunset — textbook.',
   '整片产卵': 'Full spawn',
-  '少量产卵': 'Light spawn',
+  '少量产卵': 'Partial spawn',
   '多种同时产卵': 'Several species together',
   '产卵': 'Spawned',
   '无': 'None',
-  '无（当年暖得晚）': 'None (late warming that year)',
   '满月当晚': 'Full-moon night',
   '正午 12:00': 'Noon 12:00',
   '大堡礁 · 外礁': 'GBR · outer reef',
@@ -253,7 +254,6 @@ const I18N_EN = {
   '三亚 · 鹿回头': 'Sanya · Luhuitou',
   '三亚 · 西岛': 'Sanya · West Island',
   '宁加洛 · 西澳': 'Ningaloo · WA',
-  '红海 · 埃拉特': 'Red Sea · Eilat',
 
   /* ================= 板块 1：精卵束 ================= */
   '海面漂着一个粉红色的小球，直径约 1 毫米。':
