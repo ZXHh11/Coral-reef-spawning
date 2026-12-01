@@ -51,8 +51,8 @@ const I18N_EN = {
   /* ================= 板块标题 ================= */
   '主实验 · 线索推理': 'Main lab · detective work',
   '四个条件实验室': 'The four-condition lab',
-  '没有人告诉你答案。调条件、下水看、守一夜，自己找出规律。':
-    'Nobody hands you the answer. Change conditions, dive in, wait out the night, and find the pattern yourself.',
+  '调条件、下水看、守一夜，从几次结果里找出产卵的规律。':
+    'Change conditions, dive in and wait out the night — find the spawning pattern from the results.',
 
   '板块 1 · 微观结构': 'Section 1 · Micro-structure',
   '精卵束剖面探索': 'Inside a spawn bundle',
@@ -86,8 +86,8 @@ const I18N_EN = {
 
   '板块 5 · 压力实验': 'Section 5 · Pressure lab',
   '防晒霜与珊瑚：真相还是误会？': 'Sunscreen and coral: truth or misunderstanding?',
-  '不答题。自己动手给礁区加压，看谁才是把珊瑚逼白的那个。':
-    'No quiz. Add pressure yourself and see who really bleaches the reef.',
+  '动手给礁区加压，看看哪些因素会让珊瑚白化。':
+    'Add pressure to the reef and see which factors cause bleaching.',
 
   /* ================= 主实验 ================= */
   '海面很平静。先按「下潜观察」，看看珊瑚现在的样子。':

@@ -41,7 +41,7 @@ function showFinal() {
     renderHud();
     openModule('lab');
     if (!State.money) {
-      setTimeout(() => toast('先自己找出规律：调条件、下水看、守一夜', 4200), 600);
+      setTimeout(() => toast(pick('试试三步：调条件、下水看、守一夜', 'Try three steps: set conditions, dive in, wait out the night'), 4200), 600);
     }
   });
 
