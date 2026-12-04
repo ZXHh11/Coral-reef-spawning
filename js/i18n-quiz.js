@@ -5,7 +5,7 @@ Object.assign(I18N_EN, {
   /* 通用选项 / 时间单位 */
   '1 个': '1', '2 个': '2', '4 个': '4', '10 个': '10',
   '1 个月': '1 month',
-  '1–9 天': '1–9 days',
+  '2–6 天': '2–6 days',
   '2–4 小时': '2–4 hours',
   '24–36 小时': '24–36 hours',
   '10 分钟': '10 minutes',
@@ -43,8 +43,8 @@ Object.assign(I18N_EN, {
   '不带，幼虫附着后从海水获取': 'No, larvae pick them up after settling',
   '带，但会排掉': 'Yes, but they expel them', '只有深水种带': 'Only deep-water species do',
   '日照变长': 'Longer daylight', '下大雨': 'Heavy rain',
-  '水温回升到 26–28°C': 'Water back to 26–28°C', '刮台风': 'A typhoon',
-  '新月': 'New moon', '满月后 1–9 天': '1–9 days after full moon',
+  '水温回升到 26–29°C': 'Water back to 26–29°C', '刮台风': 'A typhoon',
+  '新月': 'New moon', '满月后 2–6 天': '2–6 days after full moon',
   '日落后 1–2 小时': '1–2 hours after sunset', '中午时分': 'Midday',
   '满月当天太亮了': 'The full moon is too bright',
   '满月后潮汐更稳定、水流更缓': 'Tides settle and currents calm after full moon',
@@ -130,8 +130,8 @@ Object.assign(I18N_EN, {
 
   /* ---- 月相题库 ---- */
   '大产卵通常在满月后几天？': 'Mass spawning usually happens how many days after full moon?',
-  '满月之后的 1–9 天，是大多数造礁珊瑚的产卵窗口。':
-    'Days 1–9 after full moon are the spawning window for most reef corals.',
+  '满月之后的 2–6 天，是大多数造礁珊瑚的产卵窗口。':
+    'Days 2–6 after full moon are the spawning window for most reef corals.',
   '满月后一周左右，潮水有什么特点？': 'About a week after full moon, the tide is…',
   '满月后约一周是下弦，潮差最小，水流最缓，利于精卵停留。':
     'About a week later comes last quarter: smallest tidal range and calmest water, ideal for gametes to linger.',

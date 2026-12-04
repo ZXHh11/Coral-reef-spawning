@@ -90,6 +90,8 @@ const I18N_EN = {
     'Add pressure to the reef and see which factors cause bleaching.',
 
   /* 延伸知识入口 */
+  '2–6 晚': 'Nights 2–6',
+  '太阳刚落下（日落后 0–0.5 小时），光在几分钟里暗下来': 'Sun just down (0–0.5 h after sunset); the light fades in minutes',
   '🧬 打包的秘密': '🧬 Inside the bundle',
   '🧪 卵的装备库': '🧪 Egg gear kit',
   '🌏 产卵月历': '🌏 Spawning calendar',

@@ -272,8 +272,8 @@ Object.assign(I18N_EN, {
     '<b>Tides</b>: after full moon comes the neap phase — smaller range, gentler flow, so gametes can linger and mix.',
   '一个反例': 'A counter-example',
   '新月也会产卵，但不是大爆发': 'New moon spawns exist, but they are not the big one',
-  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 1–9 天。':
-    'A few species spawn around the new moon, but the biggest mass events are anchored to 1–9 days after full moon.',
+  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。':
+    'A few species spawn around the new moon, but the biggest mass events are anchored to 2–6 days after full moon.',
   '如果改成新月会怎样？': 'What if it were the new moon?',
   '反例': 'Counter-example',
   '新月也能产卵，但规模不同': 'New moon works too — at a different scale',

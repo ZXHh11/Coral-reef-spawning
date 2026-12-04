@@ -17,8 +17,8 @@ const QA_KB = [
     kw: ['什么时候产卵', '几月', '哪个月', '什么季节', '产卵时间', 'when do corals spawn', 'what month', 'season', 'spawning season'],
     q: { zh: '珊瑚什么时候产卵？', en: 'When do corals spawn?' },
     hint: {
-      zh: '这个我不直接说 —— 主实验里翻「礁区档案」更快。给你一个方向：月份每年、每个海区都不一样，但记录里有一项东西是共通的。看看九条记录里，产卵成功的那几晚，水温、月相、时间有什么共同点？',
-      en: 'I will not just tell you — the reef log inside the main lab gets you there faster. A hint: months differ by year and by reef, but one thing is shared. Look at the successful nights in those nine records: what do water temperature, moon phase and time have in common?'
+      zh: '这个我不直接说 —— 主实验里翻「礁区档案」更快。给你一个方向：月份每年、每个海区都不一样，但记录里有一项东西是共通的。看看八条记录里，产卵成功的那几晚，水温、月相、时间有什么共同点？',
+      en: 'I will not just tell you — the reef log inside the main lab gets you there faster. A hint: months differ by year and by reef, but one thing is shared. Look at the successful nights in those eight records: what do water temperature, moon phase and time have in common?'
     },
     a: {
       zh: '看地方：大堡礁在 10–12 月（峰值 11 月），三亚 4–6 月，冲绳 5–6 月，加勒比 8–10 月。共同点是「暖季 + 满月之后 + 日落后 1–2 小时」，月份只是跟着当地的暖季走。',

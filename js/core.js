@@ -10,6 +10,7 @@ const State = {
   eggs: {},
   modules: {},
   quizzes: {},
+  logs: [],
   finalSeen: false
 };
 
@@ -24,6 +25,7 @@ function loadState() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) Object.assign(State, JSON.parse(raw));
+    if (!Array.isArray(State.logs)) State.logs = [];
   } catch (e) {}
   // 已下线板块留下的彩蛋 / 完成标记，清掉，免得上限对不上
   const GONE = ['moon', 'depth'];
@@ -140,12 +142,15 @@ function openModal(html, opts = {}) {
   if (!card) return;
   card.className = 'modal-card' + (opts.wide ? ' wide' : '');
   card.innerHTML = '<button class="modal-close" data-close aria-label="关闭">×</button>' + html;
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
   $('#modal').classList.add('open');
   document.body.style.overflow = 'hidden';
   card.scrollTop = 0;
 }
 function closeModal() {
   $('#modal').classList.remove('open');
+  $('#modal').removeAttribute('aria-modal');
   document.body.style.overflow = '';
 }
 
@@ -177,6 +182,9 @@ function showEggCard(name, desc, reward, tries) {
   }
   const card = document.createElement('div');
   card.className = 'egg-card';
+  if (window.matchMedia && matchMedia('(max-width:620px)').matches) {
+    setTimeout(() => { card.classList.remove('in'); setTimeout(() => card.remove(), 320); }, 4800);
+  }
   card.innerHTML = `
     <div class="egg-card-head">
       <span class="egg-tag">🏅 新发现</span>
@@ -245,6 +253,8 @@ function openModule(id) {
   closeModal();
   if (typeof closeAssistant === 'function') closeAssistant();
   currentModule = id;
+  State.lastModule = id;
+  saveState();
   $('#modKicker').textContent = langIsEn() ? tr(mod.kicker || '') : (mod.kicker || '');
   $('#modTitle').textContent = langIsEn() ? tr(mod.title || '') : (mod.title || '');
   const body = $('#moduleBody');
@@ -352,7 +362,7 @@ function startQuiz(modId, level) {
       `<button class="opt" data-k="${k}"><span class="opt-mark"></span><span>${o}</span></button>`
     ).join('');
     openModal(`
-      <div class="quiz">
+      <div class="quiz${q.multi ? ' multi' : ''}">
         <div class="quiz-top">
           <span>${q.multi ? '多选题' : '单选题'}</span>
           <span>第 ${i + 1} / ${list.length} 题</span>

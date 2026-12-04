@@ -16,10 +16,8 @@ function showFinal() {
   // 结算页是高潮，别让还没收的彩蛋卡压在按钮上（它们都在档案里）
   const eggHost = document.getElementById('eggCardHost');
   if (eggHost) eggHost.innerHTML = '';
-  FX.storm(16000);
-  setTimeout(() => {
-    if ($('#screen-final').classList.contains('active')) FX.storm(6000);
-  }, 9000);
+  FX.storm(9000);
+
 }
 
 (function boot() {
@@ -35,6 +33,12 @@ function showFinal() {
   if (introBg && typeof reefSVG === 'function') introBg.innerHTML = reefSVG();
   showScreen('intro');
 
+  const resume = $('#btnResume');
+  if (resume && State.lastModule && MODULES[State.lastModule]) {
+    resume.hidden = false;
+    resume.textContent = pick('继续上次 →', 'Continue where I left off →');
+    resume.addEventListener('click', () => { showScreen('home'); openModule(State.lastModule); });
+  }
   const start = $('#btnStart');
   if (start) start.addEventListener('click', () => {
     showScreen('home');
@@ -46,7 +50,10 @@ function showFinal() {
   });
 
   const hint = $('.scroll-hint');
-  if (hint) hint.addEventListener('click', () => showScreen('home'));
+  if (hint) {
+    hint.addEventListener('click', () => showScreen('home'));
+    hint.addEventListener('touchend', () => showScreen('home'));
+  }
 
   let flipped = false;
   window.addEventListener('wheel', e => {

@@ -607,3 +607,34 @@ body.lang-en .intro-desc br{display:none}
   .know-tool{font-size:11px;padding:6px 10px}
   .km-row{grid-template-columns:62px 1fr 30px}
 }
+
+/* ===== 守夜日志 ===== */
+.log-list{max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.log-row{display:grid;grid-template-columns:22px 36px 1fr 42px;gap:8px;align-items:center;font-size:11.5px;color:#dcecf5;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+.log-row em{font-style:normal;text-align:right;font-size:11px}
+.log-row em.pos,.log-cmp b.pos{color:#8be0d4}
+.log-row em.neg,.log-cmp b.neg{color:#ff9db1}
+.log-compare{display:flex;flex-direction:column;gap:5px}
+.log-cmp{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;font-size:11.5px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03)}
+.log-cmp span{color:var(--muted-2)}
+.log-cmp b{color:#dcecf5;font-weight:500}
+.log-cmp.diff{background:rgba(255,209,102,.10);border:1px solid rgba(255,209,102,.3)}
+.log-cmp.diff b{color:#ffe9b8}
+
+/* 多选题：方框勾选 */
+.quiz.multi .opt-mark{border-radius:4px}
+
+/* 手机端档案表改卡片 */
+@media (max-width:620px){
+  .log-table thead{display:none}
+  .log-table,.log-table tbody,.log-table tr,.log-table td{display:block;width:100%}
+  .log-table tr{padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px}
+  .log-table td{white-space:normal;border:0;padding:3px 0;text-align:left}
+  .log-table td::before{content:attr(data-label);display:inline-block;width:62px;color:var(--muted-2);font-size:10.5px}
+}
+
+@media (max-width:620px){
+  .egg-card-host{top:12px;bottom:auto;flex-direction:column}
+  .egg-card{transform:translateY(-24px);opacity:0;transition:opacity .25s ease,transform .25s ease}
+  .egg-card.in{transform:none;opacity:1}
+}

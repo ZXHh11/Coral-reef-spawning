@@ -263,7 +263,7 @@ const LAB = {
             <div class="moon-face" id="moonFace"></div>
             <input type="range" id="moonRange" min="0" max="12" step="1" value="0">
           </div>
-          <div class="range-ends"><span>满月</span><span></span><span>第 12 晚</span></div>
+          <div class="range-ends"><span>满月</span><span>2–6 晚</span><span>第 12 晚</span></div>
           <button class="tide-chip" id="moonRead">潮差 3.1 m · 看潮汐 ›</button>
         </div>
 
@@ -281,6 +281,7 @@ const LAB = {
         <div class="lab-actions">
           <button class="btn" id="btnObserve">🔦 下潜观察</button>
           <button class="btn primary" id="btnSpawn">🌙 守候今晚</button>
+          <button class="btn ghost" id="btnLog">📔 我的守夜日志</button>
         </div>
       </div>
     </div>
@@ -363,7 +364,7 @@ const LAB = {
     const TIDE = [3.1, 2.6, 2.0, 1.5, 1.2, 1.1, 1.3, 1.7, 2.2, 2.7, 3.0, 3.2, 3.3];
     const timeRead = {
       day: '正午，水下 8 米，能见度约 25 米',
-      dusk: '太阳刚落下，光在几分钟里暗下来',
+      dusk: '太阳刚落下（日落后 0–0.5 小时），光在几分钟里暗下来',
       night: '日落后约 1.5 小时，只剩月光',
       deep: '日落后 3 小时以上，月亮偏西'
     };
@@ -431,8 +432,11 @@ const LAB = {
       const parts = [];
       if (st.season === 'winter') parts.push(pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'));
       else if (st.season === 'spring') parts.push(pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'));
+      else if (st.season === 'summer') parts.push(pick('珊瑚虫全都伸出了触手，体壁鼓起，隔着半透明的组织能看到成团的颗粒。', 'Every polyp has its tentacles out; the body wall is swollen, with clumps of granules showing through.'));
+      else if (st.season === 'autumn') parts.push(pick('珊瑚虫还在伸展，但组织比上个月薄了，颗粒少了一圈。', 'Polyps are still extended, but the tissue is thinner than last month and the granules have thinned out.'));
 
-      if (st.temp >= 33) parts.push(pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'));
+      if (st.season === 'winter' && st.temp < 30) { /* 冬天先看季节：组织未成熟，不再描述颗粒 */ }
+      else if (st.temp >= 33) parts.push(pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'));
       else if (st.temp >= 30) parts.push(pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'));
       else if (st.temp >= 26) parts.push(pick('口道下面的组织鼓起来了，隔着半透明的体壁能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent body wall you can see dense granules clumped together.'));
       else if (st.temp >= 24) parts.push(pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'));
@@ -469,9 +473,11 @@ const LAB = {
       attn(null);
       setTimeout(() => {
         if (ripe() && okTime() && st.time !== 'deep') {
+          logNight('ok');
           spawn();
           return;
         }
+        logNight('fail');
         const hint = attemptCount >= 2
           ? '<span class="sn-next">' + pick('还是不对。点右上角的「📓 礁区档案」，看别的礁区是怎么记录的。',
             'Still nothing. Open "Reef log" in the top-right corner and see how other reefs recorded it.') + '</span>'
@@ -493,21 +499,27 @@ const LAB = {
     }
 
     function failText() {
-      if (st.time === 'day') return '太阳还没落。你在礁边坐到下午，珊瑚虫全缩着，海面什么也没有。';
-      if (st.time === 'dusk') return '天刚擦黑，你守到完全暗下来。海面只有几条鱼翻起的水花。';
-      if (st.time === 'deep') return '你来的时候已经很晚。守到天亮，海面一直很安静。';
-      if (st.temp >= 33) return '海水烫手，像泡在热水里。这片珊瑚已经死了——守了一夜，只等到一层白色的骨架。';
-      if (st.temp < 20) return '水冷得刺骨。珊瑚虫整夜缩在骨骼杯里，组织几乎没有动过。';
-      if (st.moon === 0) return '月亮很圆，海面反着光。守了一夜，没有任何动静。';
-      if (st.moon > 6) return '月亮缺得多了。守到后半夜，礁区安静得像没人住。';
-      if (!okSeason()) {
-        return st.season === 'winter'
-          ? '水很冷。珊瑚虫整夜缩着，口道没有张开过。'
-          : '守到天亮，海面很安静。珊瑚组织还薄，看不出要产卵的样子。';
-      }
-      if (st.temp < 26) return '守了一夜，什么也没发生。水温计上的数字一整晚都没怎么动。';
-      if (st.temp > 29) return '水有点烫手。珊瑚的颜色比上个月淡，整夜没有动作。';
-      return '守到天亮，海面很安静。';
+      const why = [];
+      const T = st.temp.toFixed(1);
+      if (st.season === 'winter') why.push(pick('珊瑚虫整夜缩在杯里，口道没张开过。', 'Polyps stayed in their cups all night; mouths never opened.'));
+      else if (st.season === 'spring') why.push(pick('珊瑚组织还薄，触手伸得慢。', 'Tissue still thin; tentacles slow to emerge.'));
+      else if (st.season === 'autumn') why.push(pick('组织比上个月薄了，颗粒也少了。', 'Thinner tissue and fewer granules than last month.'));
+      if (st.temp >= 33) why.push(pick(`水温 ${T}°C，礁区已经白得只剩骨架。`, `Water ${T}°C — the reef is down to bare skeleton.`));
+      else if (st.temp >= 30) why.push(pick(`水温 ${T}°C，颜色还在继续变淡。`, `Water ${T}°C and the colour is still fading.`));
+      else if (st.temp < 24) why.push(pick(`水温 ${T}°C，体壁薄，看不到颗粒。`, `Water ${T}°C; no granules visible in the thin tissue.`));
+      else if (st.temp < 26) why.push(pick(`水温 ${T}°C，颗粒只有零星几粒。`, `Water ${T}°C; only a few scattered granules.`));
+      else if (st.temp <= 29) why.push(pick(`水温 ${T}°C，隔着体壁能看到成团的颗粒。`, `Water ${T}°C; clumps of granules show through.`));
+      else why.push(pick(`水温 ${T}°C，颜色比上个月淡了。`, `Water ${T}°C and the colour is paler than last month.`));
+      const cm = Math.round(TIDE[st.moon] * 100);
+      if (st.moon === 0) why.push(pick(`满月当晚，潮差 ${cm} cm，水流偏急。`, `Full-moon night, range ${cm} cm — the current runs strong.`));
+      else if (st.moon <= 6) why.push(pick(`满月后第 ${st.moon} 晚，潮差 ${cm} cm，水比前几天安静。`, `Night ${st.moon} after full moon, range ${cm} cm — calmer water.`));
+      else why.push(pick(`满月后第 ${st.moon} 晚，潮差 ${cm} cm，水流又起来了。`, `Night ${st.moon} after full moon, range ${cm} cm — the current is back.`));
+      if (st.time === 'day') why.push(pick('太阳还在头顶，珊瑚虫都缩着。', 'The sun is still up and the polyps stay closed.'));
+      else if (st.time === 'dusk') why.push(pick('天刚擦黑，你守到完全暗下来。', 'Dusk turned to full dark while you waited.'));
+      else if (st.time === 'deep') why.push(pick('到深夜才来，月亮已经偏西。', 'You arrived in the late night, moon already westward.'));
+      else why.push(pick('日落后一个多小时，四周是黑的。', 'An hour after sunset, all around you is dark.'));
+      return pick('守了一夜，海面没有动静。你记下看到的情况：', 'A quiet night. You write down what you saw: ') +
+        why.map(x => '· ' + x).join(langIsEn() ? ' ' : '<br>');
     }
 
     function spawn() {
@@ -532,7 +544,6 @@ const LAB = {
       const r = scene.getBoundingClientRect();
       FX.burst(r.left + r.width / 2, r.top + r.height / 2, 40);
 
-      // 首次大产卵直接给 15 万亿；之后规模递减：5,000 → 7,500 → 11,250；再往后只算练习（1,200）
       const runs = State.spawnRuns || 0;
       State.spawnRuns = runs + 1;
       saveState();
@@ -541,9 +552,9 @@ const LAB = {
       const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
       const spawnMsg = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
-          (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : ''),
+          (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : `（记录进度 ${runs + 1}/3）`),
         `The whole reef lets go in the same minute. Bundles rise like snow falling upwards. +${M(reward)}` +
-          (capped ? ' (this reef\'s spawn is fully recorded — other sections have more)' : '')
+          (capped ? ' (this reef\'s spawn is fully recorded — other sections have more)' : ` (log ${runs + 1}/3)`)
       );
       setNote(spawnMsg, 0, pick('守到了', 'You got it'));
 
@@ -606,20 +617,22 @@ const LAB = {
     /* ---- 礁区档案 ---- */
     function openArchive() {
       $('#btnArchive', root).classList.remove('ping');
+      const cells = (label, value, cls = '') => `<td data-label="${label}"${cls ? ' class="' + cls + '"' : ''}>${value}</td>`;
       const rows = REEF_LOG.map(r => `
         <tr>
-          <td>${r.place}</td>
-          <td>${r.date}</td>
-          <td>${r.moon}</td>
-          <td>${r.temp.toFixed(1)}°C</td>
-          <td>${Math.round(r.tide * 100)} cm</td>
-          <td>${r.time}</td>
-          <td class="${r.result === '无' || r.result.startsWith('无') ? 'neg' : 'pos'}">${r.result}</td>
+          ${cells(pick('礁区', 'Reef'), r.place)}
+          ${cells(pick('日期', 'Date'), r.date)}
+          ${cells(pick('满月后', 'After full moon'), r.moon)}
+          ${cells(pick('水温', 'Water'), r.temp.toFixed(1) + '°C')}
+          ${cells(pick('潮差', 'Range'), Math.round(r.tide * 100) + ' cm')}
+          ${cells(pick('开始时间', 'Start'), r.time)}
+          ${cells(pick('结果', 'Result'), r.result, r.result === '无' || r.result.startsWith('无') ? 'neg' : 'pos')}
         </tr>`).join('');
       openModal(`
         <p class="kicker">观测记录</p>
         <h2>别人守过的夜</h2>
         <p style="margin-bottom:14px">这些是各地观测员留下的记录，不是规则。规律要你自己找。</p>
+        <p class="small muted" style="margin:-8px 0 12px">${pick('手机上表格按记录逐条显示，左右滑动可看更多列。', 'On phones each record appears as a card; swipe to see the rest.')}</p>
         <div class="log-wrap">
           <table class="log-table">
             <thead><tr><th>礁区</th><th>日期</th><th>满月后</th><th>水温</th><th>潮差（cm）</th><th>开始时间</th><th>结果</th></tr></thead>
@@ -687,6 +700,65 @@ const LAB = {
           'The coral’s solar panel: it supplies sugar and colour — and decides when the reef bleaches.'), 50);
     }
 
+    /* ---- 我的守夜日志：勾选两次并排比较 ---- */
+    function moonLabelFor(m) {
+      return m === 0 ? pick('满月当天', 'Full-moon night') : pick('满月后第 ' + m + ' 晚', 'Night ' + m + ' after full moon');
+    }
+    function logNight(result) {
+      if (!Array.isArray(State.logs)) State.logs = [];
+      State.logs.push({
+        n: State.logs.length + 1,
+        season: st.season, temp: st.temp, moon: st.moon, time: st.time,
+        result
+      });
+      if (State.logs.length > 12) State.logs.shift();
+      saveState();
+    }
+    function openLog() {
+      const logs = State.logs || [];
+      const rows = logs.length
+        ? logs.map((l, i) => `
+            <label class="log-row">
+              <input type="checkbox" data-log="${i}">
+              <b>#${l.n}</b>
+              <span>${nm(l.season)} · ${l.temp.toFixed(1)}°C · ${moonLabelFor(l.moon)} · ${nmT(l.time)}</span>
+              <em class="${l.result === 'ok' ? 'pos' : 'neg'}">${l.result === 'ok' ? pick('产卵', 'spawned') : pick('无', 'none')}</em>
+            </label>`).join('')
+        : `<p class="small muted">${pick('还没有记录。去守一夜，回来就能比较。', 'No nights logged yet. Wait one out, then compare.')}</p>`;
+      openModal(`
+        <p class="kicker">${pick('观测记录', 'Field notes')}</p>
+        <h2>${pick('我的守夜日志', 'My nights at the reef')}</h2>
+        <p class="small muted">${pick('勾选两次，看看差在哪里。', 'Tick two nights to see what changed.')}</p>
+        <div class="log-list">${rows}</div>
+        <div class="log-compare" id="logCompare"></div>
+        <div class="modal-actions"><button class="btn primary" data-close>${pick('回去继续守', 'Back to the reef')}</button></div>
+      `, { wide: true });
+      const boxes = $$('[data-log]', $('#modalCard'));
+      const compare = () => {
+        const picked = boxes.filter(b => b.checked).map(b => logs[Number(b.dataset.log)]);
+        const out = $('#logCompare');
+        if (picked.length === 1) { out.innerHTML = '<p class="small muted">' + pick('再勾一次，才能并排比较。', 'Tick one more night to compare.') + '</p>'; return; }
+        if (picked.length !== 2) { out.innerHTML = ''; return; }
+        if (picked.length > 2) return;
+        const keys = [
+          [pick('季节', 'Season'), a => nm(a.season)],
+          [pick('水温', 'Water'), a => a.temp.toFixed(1) + '°C'],
+          [pick('月相', 'Moon'), a => moonLabelFor(a.moon)],
+          [pick('潮差', 'Range'), a => Math.round(TIDE[a.moon] * 100) + ' cm'],
+          [pick('时间', 'Time'), a => nmT(a.time)]
+        ];
+        out.innerHTML = keys.map(([name, get]) => {
+          const a = get(picked[0]), b = get(picked[1]);
+          return `<div class="log-cmp${a === b ? '' : ' diff'}"><span>${name}</span><b>${a}</b><b>${b}</b></div>`;
+        }).join('');
+      };
+      boxes.forEach(b => b.addEventListener('change', () => {
+        const on = boxes.filter(x => x.checked);
+        if (on.length > 2) { b.checked = false; return; }
+        compare();
+      }));
+    }
+
     /* ---- 潮差明细 ---- */
     function tideModal() {
       const v = TIDE[st.moon];
@@ -733,6 +805,7 @@ const LAB = {
     $('#btnSpawn', root).addEventListener('click', attempt);
     $('#btnArchive', root).addEventListener('click', openArchive);
     $('#btnZox', root).addEventListener('click', zoxModal);
+    $('#btnLog', root).addEventListener('click', openLog);
     $('#btnTempWhy', root).addEventListener('click', tempModal);
     $('#moonRead', root).addEventListener('click', tideModal);
 
