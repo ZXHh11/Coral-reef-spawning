@@ -15,7 +15,7 @@ html = link_re.sub(lambda m: '<style>\n' + css + '\n</style>', html, count=1)
 
 js_files = ['js/i18n-dict.js', 'js/i18n-dict2.js', 'js/i18n-quiz.js', 'js/i18n.js',
             'js/core.js', 'js/modules.js', 'js/modules2.js', 'js/modules3.js',
-            'js/assistant.js', 'js/main.js']
+            'js/knowmore.js', 'js/assistant.js', 'js/main.js']
 tags = '\n'.join('<script src="%s"></script>' % f for f in js_files)
 if tags not in html:
     sys.exit('script tags not found')

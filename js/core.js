@@ -251,6 +251,7 @@ function openModule(id) {
   body.innerHTML = mod.render();
   showScreen('module');
   renderHud();
+  if (typeof injectKnowMore === 'function') injectKnowMore(id);
   if (typeof mod.init === 'function') mod.init(body);
 }
 

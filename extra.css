@@ -574,3 +574,36 @@ body.lang-en .intro-desc br{display:none}
 .ai-form input::placeholder{color:var(--muted-2)}
 
 .as-msg.as-sys-note{font-size:11px;color:var(--muted-2);background:rgba(255,255,255,.03);border-style:dashed}
+
+/* ===== 其余板块：延伸知识入口 ===== */
+.know-tool{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  padding:7px 13px;border-radius:99px;cursor:pointer;
+  font-size:12.5px;font-weight:600;letter-spacing:.02em;
+  color:#d6f4ff;background:rgba(95,224,208,.10);
+  border:1px solid rgba(95,224,208,.45);
+  transition:background .2s,border-color .2s,transform .15s;
+}
+.know-tool:hover{background:rgba(95,224,208,.2);border-color:rgba(95,224,208,.8);transform:translateY(-1px)}
+.km-out{margin-top:14px;padding:14px;border-radius:12px;background:rgba(95,224,208,.07);border:1px solid rgba(95,224,208,.22);font-size:12.5px;line-height:1.7}
+.km-out b{color:#eafcff}
+.km-out p{margin:4px 0 0;color:var(--muted-2)}
+.km-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}
+.km-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5fe0d0,#ffd166);transition:width .35s ease}
+.km-gears{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.km-gears button{
+  padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:12px;
+  color:#cce8f2;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  transition:background .2s,border-color .2s,color .2s;
+}
+.km-gears button:hover{border-color:rgba(95,224,208,.55)}
+.km-gears button.on{color:#071a28;background:#9fe8da;border-color:#9fe8da;font-weight:700}
+.km-bars{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.km-row{display:grid;grid-template-columns:80px 1fr 34px;gap:10px;align-items:center;font-size:11.5px;color:var(--muted-2)}
+.km-row i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.km-row i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5fe0d0,#ffd166);transition:width .3s ease}
+.km-row em{font-style:normal;text-align:right;color:#dcecf5}
+@media (max-width:520px){
+  .know-tool{font-size:11px;padding:6px 10px}
+  .km-row{grid-template-columns:62px 1fr 30px}
+}

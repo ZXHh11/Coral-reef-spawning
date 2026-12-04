@@ -89,6 +89,13 @@ const I18N_EN = {
   '动手给礁区加压，看看哪些因素会让珊瑚白化。':
     'Add pressure to the reef and see which factors cause bleaching.',
 
+  /* 延伸知识入口 */
+  '🧬 打包的秘密': '🧬 Inside the bundle',
+  '🧪 卵的装备库': '🧪 Egg gear kit',
+  '🌏 产卵月历': '🌏 Spawning calendar',
+  '🧭 漂流存活率': '🧭 Survival odds',
+  '☀️ 防晒争议': '☀️ Sunscreen debate',
+
   /* ================= 主实验 ================= */
   '海面很平静。先按「下潜观察」，看看珊瑚现在的样子。':
     'The surface is calm. Hit "Dive and look" first to see what the coral is doing.',
