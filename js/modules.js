@@ -623,8 +623,12 @@ const LAB = {
         markDone('lab');
         setTimeout(() => {
           openModal(`
-            <p class="kicker">${pick('你守到了 · +', 'You made it · +')}${M(reward)}</p>
+            <p class="kicker">🎉 ${pick('大产卵成功', 'Mass spawning success')}</p>
             <h2>整片礁区，同一夜</h2>
+            <p class="spawn-congrats">${pick(
+              `恭喜你成功守到了珊瑚礁产卵，这是奖励给你的 ${M(reward)}。`,
+              `Congratulations — you stayed up and witnessed the coral spawn. Here is your reward of ${M(reward)}.`
+            )}</p>
             <p>成千上万个珊瑚虫在同一时刻释放精卵束。它们向上升，像一场倒着下的雪。</p>
             <p>到海面后束膜破裂，精卵混合，形成一条粉褐色的<b>卵带</b>，可以长达几公里——卫星都拍得到。</p>
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
