@@ -111,7 +111,7 @@ const KNOW = {
       const update = () => {
         const m = Number(slider.value);
         const hit = reefs.filter(r => r.m.includes(m));
-        out.innerHTML = `<b>${names[m]()}</b><p>${hit.length ? hit.map(r => r.n()).join(' · ') : pick('没有礁区在这个月集中产卵。', 'No reef spawns in force this month.')}</p><p class="small muted">${pick('产卵季内的礁区：', 'Reefs in season: ')}${hit.length} / ${reefs.length}</p>`;
+        out.innerHTML = `<b>${names[m]()}</b><p>${hit.length ? hit.map(r => r.n()).join(' · ') : pick('没有礁区在这个月集中产卵。', 'No reef spawns in force this month.')}</p><p class="small muted">${pick('本月处于产卵季的礁区：', 'Reefs spawning this month: ')}${hit.length} / ${reefs.length}</p>`;
       };
       slider.addEventListener('input', update);
       update();

@@ -620,6 +620,11 @@ body.lang-en .intro-desc br{display:none}
 /* ===== 守夜日志 ===== */
 .log-list{max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:12px 0}
 .log-row{display:grid;grid-template-columns:22px 36px 1fr 42px;gap:8px;align-items:center;font-size:11.5px;color:#dcecf5;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+/* 守夜勾选：用月亮代替原生白色方框，未选=暗月，已选=满月（贴合守夜情境） */
+.log-row input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.log-row::before{content:'🌑';font-size:16px;line-height:1;text-align:center;filter:grayscale(.35)}
+.log-row:has(input:checked)::before{content:'🌕';filter:none}
+.log-row:has(input:checked){background:rgba(255,209,102,.10);border-color:rgba(255,209,102,.35)}
 .log-row em{font-style:normal;text-align:right;font-size:11px}
 .log-row em.pos,.log-cmp b.pos{color:#8be0d4}
 .log-row em.neg,.log-cmp b.neg{color:#ff9db1}

@@ -366,4 +366,11 @@ const I18N_EN = {
   '切开精卵束': 'Cut open the bundle',
   '结构看懂了？来答题': 'Got the structure? Try the quiz',
   '黏液外膜': 'Mucus coat',
+  // 虫黄藻与潮汐徽章（原用 pick 动态生成，存档后 observer 查不到，补词条兜底）
+  '虫黄藻': 'Zooxanthellae',
+  '珊瑚的太阳能板：给它糖和颜色，也决定它什么时候白化。':
+    'The coral\'s solar panels: they supply sugar and colour, and decide when it bleaches.',
+  '潮汐的节奏': 'The tidal rhythm',
+  '满月后第 7 天左右潮差最小、水流最缓，正是产卵窗口。':
+    'About 7 days after the full moon the tidal range is smallest and the water calmest — the spawning window.',
 };

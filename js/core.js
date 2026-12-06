@@ -216,8 +216,8 @@ function openDex() {
   const all = Object.values(State.eggs);
   const list = all.length
     ? all.map(e => `<div class="card" style="padding:14px 16px">
-        <h4 style="font-size:13px;margin-bottom:4px">🏅 ${e.name}</h4>
-        <p style="font-size:12px;line-height:1.7">${e.desc}</p>
+        <h4 style="font-size:13px;margin-bottom:4px">🏅 ${tr(e.name)}</h4>
+        <p style="font-size:12px;line-height:1.7">${tr(e.desc)}</p>
       </div>`).join('')
     : '<p class="muted small">还没有发现彩蛋。多点点、多调调，实验室里藏着不少惊喜。</p>';
   openModal(`
