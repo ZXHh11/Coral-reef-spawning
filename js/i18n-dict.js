@@ -35,6 +35,11 @@ const I18N_EN = {
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
   '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 5 个板块才会解锁。':
     'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
+  // 片段兜底：<br>/<b> 拆开后逐节点翻译用，避免整块替换未命中时残留中文
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。':
+    'Tune four conditions so the whole reef spawns on the same night.',
+  '先守到一次大产卵，另外 5 个板块才会解锁。':
+    'Watch for one mass spawn first; the other 5 sections unlock after that.',
   '进入实验室 →': 'Enter the lab →',
   '🪸 6 个互动板块': '🪸 6 interactive sections',
   '🧪 10+ 个小实验': '🧪 10+ mini experiments',

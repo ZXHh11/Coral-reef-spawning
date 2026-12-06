@@ -35,6 +35,8 @@ function showFinal() {
 
   const resume = $('#btnResume');
   if (resume) {
+    // 文本始终按当前语言设置，避免 hidden 元素漏译后切语言残留中文
+    resume.textContent = pick('继续上次 →', 'Continue where I left off →');
     // 无论 hidden 是否生效，按钮都绑定事件；有存档回上次板块，没有就回主实验
     resume.addEventListener('click', () => {
       const target = State.lastModule && MODULES[State.lastModule] ? State.lastModule : 'lab';
@@ -43,7 +45,6 @@ function showFinal() {
     });
     if (State.lastModule && MODULES[State.lastModule]) {
       resume.hidden = false;
-      resume.textContent = pick('继续上次 →', 'Continue where I left off →');
     }
   }
   // 开场页 → 主实验：点击按钮、触摸下滑、鼠标滚轮三种方式都直达 lab。

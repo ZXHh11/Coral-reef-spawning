@@ -278,7 +278,9 @@ function setLang(lang) {
   // 带上当前模块，重载后回到同一个板块，不打断浏览。
   if (next !== CUR_LANG) {
     const m = (typeof currentModule !== 'undefined' && currentModule && MODULES[currentModule]) ? currentModule : '';
-    const u = location.pathname + (m ? '?m=' + encodeURIComponent(m) : '') + location.hash;
+    // 语言明确写进 URL：localStorage 在部分移动浏览器（file://、无痕）不可靠，
+    // 重载后 initLang 优先读 ?lang=，保证整页按目标语言渲染。
+    const u = location.pathname + '?lang=' + next + (m ? '&m=' + encodeURIComponent(m) : '') + location.hash;
     location.replace(u);
     return;
   }
