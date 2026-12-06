@@ -2877,10 +2877,12 @@ function setLang(lang) {
   // 带上当前模块，重载后回到同一个板块，不打断浏览。
   if (next !== CUR_LANG) {
     const m = (typeof currentModule !== 'undefined' && currentModule && MODULES[currentModule]) ? currentModule : '';
-    // 语言明确写进 URL：localStorage 在部分移动浏览器（file://、无痕）不可靠，
-    // 重载后 initLang 优先读 ?lang=，保证整页按目标语言渲染。
-    const u = location.pathname + '?lang=' + next + (m ? '&m=' + encodeURIComponent(m) : '') + location.hash;
-    location.replace(u);
+    // 用完整当前 URL 只改 query，保留协议/host/路径前缀（file:// 与预览服务器都安全）。
+    // 不能只拼 location.pathname：那样会丢掉 host/前缀，跳到错误路径 → 403 Forbidden。
+    const u = new URL(location.href);
+    u.searchParams.set('lang', next);
+    if (m) u.searchParams.set('m', m);
+    location.replace(u.href);
     return;
   }
   CUR_LANG = next;
