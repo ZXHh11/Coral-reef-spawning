@@ -46,29 +46,50 @@ function showFinal() {
       resume.textContent = pick('继续上次 →', 'Continue where I left off →');
     }
   }
-  const start = $('#btnStart');
-  if (start) start.addEventListener('click', () => {
+  // 开场页 → 主实验：点击按钮、触摸下滑、鼠标滚轮三种方式都直达 lab。
+  // 幂等：切出开场页后 intro 不再 active，重复事件直接忽略。
+  function enterLab() {
+    if (!$('#screen-intro').classList.contains('active')) return;
     showScreen('home');
     renderHud();
     openModule('lab');
     if (!State.money) {
       setTimeout(() => toast(pick('试试三步：调条件、下水看、守一夜', 'Try three steps: set conditions, dive in, wait out the night'), 4200), 600);
     }
-  });
-
-  const hint = $('.scroll-hint');
-  if (hint) {
-    hint.addEventListener('click', () => showScreen('home'));
-    hint.addEventListener('touchend', () => showScreen('home'));
   }
 
-  let flipped = false;
+  const start = $('#btnStart');
+  if (start) start.addEventListener('click', enterLab);
+
+  // 下滑提示文字：点它/触摸它也进主实验
+  const hint = $('.scroll-hint');
+  if (hint) {
+    hint.addEventListener('click', enterLab);
+    hint.addEventListener('touchend', enterLab);
+  }
+
+  // 鼠标滚轮下滑（桌面）
   window.addEventListener('wheel', e => {
-    if (!flipped && $('#screen-intro').classList.contains('active') && e.deltaY > 24) {
-      flipped = true;
-      showScreen('home');
-    }
+    if (e.deltaY > 24) enterLab();
   }, { passive: true });
+
+  // 手机触摸下滑：手指上推或下拉超过阈值都进主实验；
+  // 起点落在按钮上时不抢事件，保证按钮自身的点击照常生效。
+  const introEl = $('#screen-intro');
+  if (introEl) {
+    let startY = null;
+    introEl.addEventListener('touchstart', e => {
+      if (e.target.closest('button')) { startY = null; return; }
+      startY = e.touches[0] ? e.touches[0].clientY : null;
+    }, { passive: true });
+    introEl.addEventListener('touchend', e => {
+      if (startY === null) return;
+      const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
+      const dy = endY - startY;
+      startY = null;
+      if (Math.abs(dy) > 60) enterLab();
+    }, { passive: true });
+  }
 
   const play = $('#btnFinalPlay');
   if (play) play.addEventListener('click', () => FX.storm(14000));
