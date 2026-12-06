@@ -601,9 +601,9 @@ const LAB = {
       const runs = State.spawnRuns || 0;
       State.spawnRuns = runs + 1;
       saveState();
-      // 大产卵固定奖励 4 万亿（40,000 亿）；记录满后只算练习（1,200），把玩家推向其他板块
+      // 大产卵奖励递减：4 万亿 → 2 万亿 → 1 万亿 → 练习（1,200 亿），把玩家推向其他板块
       const capped = runs >= 3;
-      const reward = capped ? 1200 : 40000;
+      const reward = capped ? 1200 : [40000, 20000, 10000][runs];
       const spawnMsg = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
           (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : `（记录进度 ${runs + 1}/3）`),
