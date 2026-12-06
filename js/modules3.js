@@ -541,7 +541,7 @@ const SUNSCREEN = {
           `${T} points: visitors ${V}, sunscreen ${S}, warming almost zero. A semi-enclosed bay flushes slowly, so sunscreen from ${st.vis} people a day concentrates in the shallows and does harm larvae — locally. Spread through the whole ocean, it dilutes fast, so it is not the global cause.`);
       } else if (st.prep === 'shirt' || st.prep === 'mineral') {
         cls += ' good';
-        title = pick('你少了一项压力', 'You removed one pressure');
+        title = pick('对珊瑚礁友好，防晒压力归零，你真棒😊', 'Reef-friendly, sunscreen pressure at zero — great job 😊');
         body = pick(
           `用的是${prepZh}，防晒霜这一项是 0。总压力 ${T}，健康度 ${h}%。物理遮挡是唯一“完全不往水里加东西”的方案。`,
           `With a ${prepEn.toLowerCase()}, the sunscreen term is 0. ${T} pressure points, health ${h}%. Covering up is the only option that adds nothing to the water.`);
