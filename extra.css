@@ -127,33 +127,42 @@
 /* ===== 礁区档案：场景右上角常驻入口 ===== */
 .scene-tool{
   position:absolute;right:14px;top:14px;z-index:4;
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:12.5px;font-weight:600;letter-spacing:.02em;
-  padding:7px 13px;border-radius:99px;cursor:pointer;
-  color:#ffe9b8;background:rgba(4,16,26,.72);
-  border:1px solid rgba(255,209,102,.5);
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:14px;font-weight:700;letter-spacing:.02em;
+  padding:9px 16px;border-radius:99px;cursor:pointer;
+  color:#241704;background:linear-gradient(135deg,#ffe9a8,#ffd166);
+  border:1px solid #fff0c2;
   backdrop-filter:blur(6px);
-  box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,.35);
-  transition:border-color .2s,color .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 16px rgba(255,209,102,.4);
+  transition:transform .15s,box-shadow .2s;
+  animation:toolGlow 2.6s ease-in-out infinite;
 }
-.scene-tool:hover{color:#fff3d0;border-color:rgba(255,209,102,.9);transform:translateY(-1px)}
-.scene-tool.ping{animation:toolPing 2.2s ease-out infinite}
+.scene-tool:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 26px rgba(255,209,102,.7)}
+/* 档案入口的持续呼吸光，让它在场景里一眼可见 */
+@keyframes toolGlow{
+  0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 12px rgba(255,209,102,.35)}
+  50%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 26px rgba(255,209,102,.75)}
+}
+/* 失败后加重提醒：向外扩散的光圈 */
+.scene-tool.ping{animation:toolPing 1.4s ease-out infinite}
 @keyframes toolPing{
-  0%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,.45)}
-  60%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 12px rgba(255,209,102,0)}
-  100%{box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,0)}
+  0%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(255,209,102,.7)}
+  70%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 16px rgba(255,209,102,0)}
+  100%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(255,209,102,0)}
 }
-/* 第二个入口：虫黄藻科普，放在档案下方，青色调区分 */
+/* 第二个入口：虫黄藻科普，放在档案下方，青色调区分、保持描边以拉开主次 */
 .scene-tool.tool-sub{
-  top:56px;color:#d6f4ff;
+  top:64px;color:#d6f4ff;
+  background:rgba(4,16,26,.72);
   border-color:rgba(95,224,208,.45);
-  box-shadow:0 4px 16px rgba(0,0,0,.32),0 0 0 0 rgba(95,224,208,.32);
+  box-shadow:0 4px 16px rgba(0,0,0,.32);
+  animation:none;
 }
-.scene-tool.tool-sub:hover{color:#eafcff;border-color:rgba(95,224,208,.85)}
+.scene-tool.tool-sub:hover{color:#eafcff;border-color:rgba(95,224,208,.85);transform:translateY(-1px)}
 
 @media (max-width:520px){
-  .scene-tool{font-size:11.5px;padding:6px 10px;right:10px;top:10px}
-  .scene-tool.tool-sub{top:46px}
+  .scene-tool{font-size:12.5px;padding:8px 13px;right:10px;top:10px}
+  .scene-tool.tool-sub{top:54px;font-size:11.5px;padding:6px 10px}
 }
 
 /* ===== 虫黄藻弹窗的小数字卡 ===== */

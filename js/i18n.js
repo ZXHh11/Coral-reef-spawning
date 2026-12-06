@@ -7,7 +7,11 @@ const LANG_KEY = 'coral-lab-lang';
 let CUR_LANG = 'zh';
 
 function langIsEn() { return CUR_LANG === 'en'; }
-function pick(zh, en) { return CUR_LANG === 'en' ? en : zh; }
+function langIsHK() { return CUR_LANG === 'zh-hk'; }
+function pick(zh, en) {
+  if (CUR_LANG === 'en') return en;
+  return langIsHK() ? toHK(zh) : zh;
+}
 
 /* 亿 → 英文单位（200亿 = 20 B） */
 function enMoney(n) {
@@ -21,11 +25,14 @@ function enMoney(n) {
 /* 统一的金额文本：中文「5,000亿」/「15 万亿」，英文「500 B」/「15 T」 */
 function M(n) {
   if (langIsEn()) return enMoney(n);
+  let out;
   if (Math.abs(n) >= 10000) {
     const v = n / 10000;
-    return (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2)) + ' 万亿';
+    out = (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2)) + ' 万亿';
+  } else {
+    out = fmt(n) + '亿';
   }
-  return fmt(n) + '亿';
+  return langIsHK() ? toHK(out) : out;
 }
 
 /* ---------------- 词典 ---------------- */
@@ -40,6 +47,7 @@ function hasCJK(s) {
   return /[\u4e00-\u9fa5]/.test(s);
 }
 function tr(s) {
+  if (langIsHK()) return toHK(s);
   const k = normKey(s);
   return EN_MAP.get(k) || s;
 }
@@ -113,6 +121,17 @@ function keepSpace(raw, out) {
 function trTextNode(node) {
   const raw = node.nodeValue;
   if (!raw || !hasCJK(raw)) return;
+
+  // 香港繁体：直接把简体文本节点转成繁体，走同一套 remember/restore 机制
+  if (langIsHK()) {
+    const out = toHK(raw);
+    if (out !== raw) {
+      remember(node, raw, out);
+      node.nodeValue = out;
+    }
+    return;
+  }
+
   const key = normKey(raw);
 
   if (EN_MAP.has(key)) {
@@ -156,7 +175,7 @@ function trElement(el) {
   if (SKIP_TAGS.has(tag)) return;
   if (el.hasAttribute && el.hasAttribute('data-no-i18n')) return;
 
-  if (isInlineOnly(el)) {
+  if (isInlineOnly(el) && langIsEn()) {
     const txt = normKey(el.textContent || '');
     if (txt && hasCJK(txt) && EN_MAP.has(txt)) {
       const original = el.innerHTML;
@@ -188,16 +207,24 @@ function applyLang() {
   if (applying) return;
   applying = true;
   restoreAll();
-  if (langIsEn()) {
+  if (langIsEn() || langIsHK()) {
     Array.from(document.body.childNodes).forEach(n => {
       if (n.nodeType === 1) trElement(n);
       else if (n.nodeType === 3 && n.parentNode && n.parentNode.tagName !== 'SCRIPT') trTextNode(n);
     });
-    document.title = 'Coral Spawning · Interactive Lab';
-    $$('[aria-label]').forEach(el => {
-      const v = el.getAttribute('aria-label');
-      if (v && hasCJK(v) && EN_MAP.has(normKey(v))) el.setAttribute('aria-label', EN_MAP.get(normKey(v)));
-    });
+    if (langIsEn()) {
+      document.title = 'Coral Spawning · Interactive Lab';
+      $$('[aria-label]').forEach(el => {
+        const v = el.getAttribute('aria-label');
+        if (v && hasCJK(v) && EN_MAP.has(normKey(v))) el.setAttribute('aria-label', EN_MAP.get(normKey(v)));
+      });
+    } else {
+      document.title = toHK('珊瑚礁产卵 · 交互实验室');
+      $$('[aria-label]').forEach(el => {
+        const v = el.getAttribute('aria-label');
+        if (v && hasCJK(v)) el.setAttribute('aria-label', toHK(v));
+      });
+    }
   } else {
     document.title = '珊瑚礁产卵 · 交互实验室';
   }
@@ -209,7 +236,7 @@ let observer = null;
 function watch() {
   if (observer) observer.disconnect();
   observer = new MutationObserver(muts => {
-    if (!langIsEn() || applying) return;
+    if ((!langIsEn() && !langIsHK()) || applying) return;
     applying = true;
     muts.forEach(mu => {
       if (mu.type === 'characterData') {
@@ -230,42 +257,53 @@ function watch() {
 }
 
 /* ---------------- 切换 ---------------- */
-function setLang(lang) {
-  CUR_LANG = lang === 'en' ? 'en' : 'zh';
-  try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch (e) {}
-  document.documentElement.lang = CUR_LANG === 'en' ? 'en' : 'zh-CN';
-  document.body.classList.toggle('lang-en', CUR_LANG === 'en');
-
-  applyLang();
-
-  const btn = $('#btnLang');
-  if (btn) btn.textContent = CUR_LANG === 'en' ? '中文' : 'EN';
-
-  if (typeof renderHome === 'function') { renderHome(); applyLang(); }
-  if (typeof renderHud === 'function') renderHud();
-  if (typeof currentModule !== 'undefined' && currentModule && MODULES[currentModule]) {
-    const m = MODULES[currentModule];
-    const kick = $('#modKicker');
-    const title = $('#modTitle');
-    if (kick) kick.textContent = tr(m.kicker || '');
-    if (title) title.textContent = tr(m.title || '');
-    if (CUR_LANG === 'en') applyLang();
+/* 三态循环：简体 → EN → 繁體 → 简体；按钮显示「点击后将切换到」的那一态 */
+const LANGS = ['zh', 'en', 'zh-hk'];
+function nextLang(cur) { return LANGS[(LANGS.indexOf(cur) + 1) % LANGS.length]; }
+function langBtnLabel(cur) {
+  return cur === 'zh' ? 'EN' : (cur === 'en' ? '繁體' : '简体');
+}
+function normalizeLang(v) {
+  if (v === 'en' || v === 'zh-hk' || v === 'hk' || v === 'zh-tw' || v === 'zh-TW') {
+    return v === 'hk' || v === 'zh-tw' || v === 'zh-TW' ? 'zh-hk' : v;
   }
-  document.dispatchEvent(new CustomEvent('lang:change', { detail: CUR_LANG }));
-  if (CUR_LANG === 'en') watch();
+  return 'zh';
+}
+
+function setLang(lang) {
+  const next = normalizeLang(lang);
+  try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+  // 三语切换走重载：动态内容（pick/M 生成的英文与繁体）无法逐个还原，
+  // 重载能让整页按目标语言重新渲染，杜绝中英混杂的残留。
+  // 带上当前模块，重载后回到同一个板块，不打断浏览。
+  if (next !== CUR_LANG) {
+    const m = (typeof currentModule !== 'undefined' && currentModule && MODULES[currentModule]) ? currentModule : '';
+    const u = location.pathname + (m ? '?m=' + encodeURIComponent(m) : '') + location.hash;
+    location.replace(u);
+    return;
+  }
+  CUR_LANG = next;
+  document.documentElement.lang = CUR_LANG === 'en' ? 'en' : (CUR_LANG === 'zh-hk' ? 'zh-HK' : 'zh-CN');
+  document.body.classList.toggle('lang-en', CUR_LANG === 'en');
+  document.body.classList.toggle('lang-hk', CUR_LANG === 'zh-hk');
+  applyLang();
+  const btn = $('#btnLang');
+  if (btn) btn.textContent = langBtnLabel(CUR_LANG);
+  if (CUR_LANG !== 'zh') watch();
 }
 
 function initLang() {
   let saved = null;
   try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
   const param = new URLSearchParams(location.search).get('lang');
-  CUR_LANG = (param === 'en' || param === 'zh') ? param : (saved === 'en' ? 'en' : 'zh');
-  document.documentElement.lang = CUR_LANG === 'en' ? 'en' : 'zh-CN';
+  CUR_LANG = param ? normalizeLang(param) : normalizeLang(saved);
+  document.documentElement.lang = CUR_LANG === 'en' ? 'en' : (CUR_LANG === 'zh-hk' ? 'zh-HK' : 'zh-CN');
   document.body.classList.toggle('lang-en', CUR_LANG === 'en');
+  document.body.classList.toggle('lang-hk', CUR_LANG === 'zh-hk');
   const btn = $('#btnLang');
   if (btn) {
-    btn.textContent = CUR_LANG === 'en' ? '中文' : 'EN';
-    btn.addEventListener('click', () => setLang(CUR_LANG === 'en' ? 'zh' : 'en'));
+    btn.textContent = langBtnLabel(CUR_LANG);
+    btn.addEventListener('click', () => setLang(nextLang(CUR_LANG)));
   }
-  if (CUR_LANG === 'en') { applyLang(); watch(); }
+  if (CUR_LANG !== 'zh') { applyLang(); watch(); }
 }

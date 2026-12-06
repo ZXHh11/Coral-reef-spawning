@@ -427,29 +427,83 @@ const LAB = {
       if (st.temp >= 30) triggerBleach();
     }
 
-    /* ---- 下潜观察：只说看到什么，不判对错 ---- */
+    /* ---- 下潜观察：只说看到什么，不判对错 ----
+       规则：季节只讲触手/组织状态；颗粒（配子成熟）只由水温讲，避免「夏季有颗粒 + 低温无颗粒」自相矛盾。
+       每个分支准备多条措辞，随机取一条，反复观察也不会每次都同一句。 */
+    const one = arr => arr[Math.floor(Math.random() * arr.length)];
     function observeText() {
       const parts = [];
-      if (st.season === 'winter') parts.push(pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'));
-      else if (st.season === 'spring') parts.push(pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'));
-      else if (st.season === 'summer') parts.push(pick('珊瑚虫全都伸出了触手，体壁鼓起，隔着半透明的组织能看到成团的颗粒。', 'Every polyp has its tentacles out; the body wall is swollen, with clumps of granules showing through.'));
-      else if (st.season === 'autumn') parts.push(pick('珊瑚虫还在伸展，但组织比上个月薄了，颗粒少了一圈。', 'Polyps are still extended, but the tissue is thinner than last month and the granules have thinned out.'));
+      if (st.season === 'winter') parts.push(one([
+        pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'),
+        pick('水温低，珊瑚虫把触手收得很紧，礁面看着有点空。', 'In the cold water the polyps keep their tentacles tucked in; the reef looks sparse.')
+      ]));
+      else if (st.season === 'spring') parts.push(one([
+        pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'),
+        pick('触手伸出来一点，动作懒洋洋的，组织还没长厚。', 'Tentacles come out a little, movements sluggish, the tissue has not thickened yet.')
+      ]));
+      else if (st.season === 'summer') parts.push(one([
+        pick('珊瑚虫全都伸出了触手，体壁鼓起，看着饱满。', 'Every polyp has its tentacles out; the body wall looks swollen and full.'),
+        pick('触手张得很开，一只只珊瑚虫把身体撑得圆鼓鼓的。', 'Tentacles spread wide and each polyp is plump and rounded.'),
+        pick('礁面热闹，触手几乎全都探出来，随水轻轻摆。', 'The reef is busy — nearly every tentacle is out, swaying in the current.')
+      ]));
+      else if (st.season === 'autumn') parts.push(one([
+        pick('珊瑚虫还在伸展，但组织比上个月薄了些。', 'Polyps are still extended, but the tissue is thinner than last month.'),
+        pick('触手还张着，只是看着没盛夏那么鼓。', 'Tentacles are still open, though not as plump as in high summer.')
+      ]));
 
-      if (st.season === 'winter' && st.temp < 30) { /* 冬天先看季节：组织未成熟，不再描述颗粒 */ }
-      else if (st.temp >= 33) parts.push(pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'));
-      else if (st.temp >= 30) parts.push(pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'));
-      else if (st.temp >= 26) parts.push(pick('口道下面的组织鼓起来了，隔着半透明的体壁能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent body wall you can see dense granules clumped together.'));
-      else if (st.temp >= 24) parts.push(pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'));
-      else parts.push(pick('体壁很薄，什么颗粒都看不到。', 'The body wall is thin; no granules at all.'));
+      // 颗粒/配子一律由水温描述；冬季低温时组织未成熟，单独说明
+      if (st.season === 'winter' && st.temp < 30) { /* 组织未成熟，不描述颗粒 */ }
+      else if (st.temp >= 33) parts.push(one([
+        pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'),
+        pick('白得刺眼，触手全缩了回去，这个温度已经要了珊瑚的命。', 'Blindingly white, tentacles withdrawn — this temperature is killing the coral.')
+      ]));
+      else if (st.temp >= 30) parts.push(one([
+        pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'),
+        pick('礁区褪了一层色，隔着体壁能隐约看到下面的骨骼。', 'The reef has lost its colour; the skeleton shows faintly through the body wall.')
+      ]));
+      else if (st.temp >= 26) parts.push(one([
+        pick('口道下面的组织鼓起来了，隔着半透明的组织能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent tissue you can see dense granules clumped together.'),
+        pick('组织饱满，半透明的组织里挤着一粒粒小颗粒，已经成团。', 'The tissue is full, and through it you can see granules packed into little clumps.'),
+        pick('体壁透亮，里面成团的颗粒看得清清楚楚。', 'The body wall is translucent; the clumps of granules inside are easy to see.')
+      ]));
+      else if (st.temp >= 24) parts.push(one([
+        pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'),
+        pick('组织里散着几粒浅色小点，还没成团。', 'A few pale dots scattered in the tissue, still no clumps.')
+      ]));
+      else parts.push(one([
+        pick('体壁很薄，什么颗粒都看不到。', 'The body wall is thin; no granules at all.'),
+        pick('组织清透得几乎没有内容，看不到任何颗粒。', 'The tissue is almost clear, with no granules to be seen.')
+      ]));
 
-      if (st.moon === 0) parts.push(pick('海面被满月照得发亮，水里的影子很清楚。', 'The full moon lights the surface; shadows in the water are sharp.'));
-      else if (st.moon <= 6) parts.push(pick('月亮已经缺了一角，夜里比前几天暗。', 'The moon has lost a corner; nights are darker than a few days ago.'));
-      else parts.push(pick('月亮缺了大半，但海面还是亮。', 'The moon is more than half gone, but the surface still glows.'));
+      if (st.moon === 0) parts.push(one([
+        pick('海面被满月照得发亮，水里的影子很清楚。', 'The full moon lights the surface; shadows in the water are sharp.'),
+        pick('头顶一轮满月，水面银亮，连礁缝都看得清。', 'A full moon overhead, the surface silver-bright, even the crevices are clear.')
+      ]));
+      else if (st.moon <= 6) parts.push(one([
+        pick('月亮已经缺了一角，夜里比前几天暗。', 'The moon has lost a corner; nights are darker than a few days ago.'),
+        pick('月牙瘦了一圈，海面上少了些光。', 'The moon has thinned; there is less light on the water.')
+      ]));
+      else parts.push(one([
+        pick('月亮缺了大半，海面看不出多少光。', 'The moon is more than half gone; little light reaches the surface.'),
+        pick('只剩一弯残月，夜里基本靠手电。', 'Only a sliver of moon left — the torch does most of the work at night.')
+      ]));
 
-      if (st.time === 'day') parts.push(pick('阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。', 'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.'));
-      if (st.time === 'dusk') parts.push(pick('光正在退，几条鱼开始往礁缝里钻。', 'Light is fading; a few fish slip into crevices.'));
-      if (st.time === 'night') parts.push(pick('手电一关就全黑了，浮游小虫在光柱里乱撞。', 'Switch the torch off and it is pitch black; tiny plankton bump through the beam.'));
-      if (st.time === 'deep') parts.push(pick('水下很冷，能见度变差，礁区安静得反常。', 'The water is cold, visibility poor, the reef unnaturally quiet.'));
+      if (st.time === 'day') parts.push(one([
+        pick('阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。', 'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.'),
+        pick('水柱里有亮晃晃的光带，鱼群在上方穿梭，珊瑚虫闭着。', 'Bright shafts of light in the water, fish darting above, polyps closed.')
+      ]));
+      if (st.time === 'dusk') parts.push(one([
+        pick('光正在退，几条鱼开始往礁缝里钻。', 'Light is fading; a few fish slip into crevices.'),
+        pick('天色暗下来，礁区边缘的鱼游回了缝里。', 'The sky darkens and fish at the reef edge head back into the cracks.')
+      ]));
+      if (st.time === 'night') parts.push(one([
+        pick('手电一关就全黑了，浮游小虫在光柱里乱撞。', 'Switch the torch off and it is pitch black; tiny plankton bump through the beam.'),
+        pick('黑透了，只有手电光柱里能看见小虫子撞来撞去。', 'Pitch dark; only in the torch beam can you see little creatures bumping about.')
+      ]));
+      if (st.time === 'deep') parts.push(one([
+        pick('水下很冷，能见度变差，礁区安静得反常。', 'The water is cold, visibility poor, the reef unnaturally quiet.'),
+        pick('越往下越凉，水有点浑，四周安静得让人发毛。', 'It gets colder and murkier as you go down; the silence is unsettling.')
+      ]));
 
       return parts.join(langIsEn() ? ' ' : '');
     }
@@ -547,9 +601,9 @@ const LAB = {
       const runs = State.spawnRuns || 0;
       State.spawnRuns = runs + 1;
       saveState();
-      // 前三次规模递增：5,000 → 7,500 → 11,250；之后只算练习（1,200），把玩家推向其他板块
+      // 大产卵固定奖励 4 万亿（40,000 亿）；记录满后只算练习（1,200），把玩家推向其他板块
       const capped = runs >= 3;
-      const reward = capped ? 1200 : Math.round(5000 * Math.pow(1.5, runs) / 100) * 100;
+      const reward = capped ? 1200 : 40000;
       const spawnMsg = pick(
         `整片礁区在同一分钟里松开。精卵束向上升，像一场倒着下的雪。＋${M(reward)}` +
           (capped ? '（这片礁区的产卵已经记录满了，别的板块还有更多）' : `（记录进度 ${runs + 1}/3）`),

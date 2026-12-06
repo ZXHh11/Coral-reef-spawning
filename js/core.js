@@ -551,13 +551,19 @@ function bindGlobal() {
     openModal(`
       <h2>重置进度？</h2>
       <p>已收集的精卵束、彩蛋和答题记录都会被清空，这个操作不能撤销。</p>
+      <p class="small muted">📔 你的守夜日志会保留，重置后仍能在主实验里找到历史记录。</p>
       <div class="modal-actions">
         <button class="btn" data-close>算了</button>
         <button class="btn primary" id="doReset">确认重置</button>
       </div>
     `);
     $('#doReset').addEventListener('click', () => {
+      // 软重置：清空进度，但保留守夜日志（历史记录）
+      const keepLogs = Array.isArray(State.logs) ? State.logs : [];
       localStorage.removeItem(SAVE_KEY);
+      if (keepLogs.length) {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ logs: keepLogs })); } catch (e) {}
+      }
       location.reload();
     });
   });

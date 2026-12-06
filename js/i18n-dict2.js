@@ -364,6 +364,8 @@ Object.assign(I18N_EN, {
   '重置进度？': 'Reset progress?',
   '已收集的精卵束、彩蛋和答题记录都会被清空，这个操作不能撤销。':
     'Collected gametes, discoveries and quiz records will all be erased. This cannot be undone.',
+  '📔 你的守夜日志会保留，重置后仍能在主实验里找到历史记录。':
+    '📔 Your night log stays — you can still find your history in the main lab after resetting.',
   '算了': 'Never mind',
   '确认重置': 'Yes, reset',
   '🏅 新发现': '🏅 New discovery',

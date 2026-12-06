@@ -34,10 +34,17 @@ function showFinal() {
   showScreen('intro');
 
   const resume = $('#btnResume');
-  if (resume && State.lastModule && MODULES[State.lastModule]) {
-    resume.hidden = false;
-    resume.textContent = pick('继续上次 →', 'Continue where I left off →');
-    resume.addEventListener('click', () => { showScreen('home'); openModule(State.lastModule); });
+  if (resume) {
+    // 无论 hidden 是否生效，按钮都绑定事件；有存档回上次板块，没有就回主实验
+    resume.addEventListener('click', () => {
+      const target = State.lastModule && MODULES[State.lastModule] ? State.lastModule : 'lab';
+      showScreen('home');
+      openModule(target);
+    });
+    if (State.lastModule && MODULES[State.lastModule]) {
+      resume.hidden = false;
+      resume.textContent = pick('继续上次 →', 'Continue where I left off →');
+    }
   }
   const start = $('#btnStart');
   if (start) start.addEventListener('click', () => {
