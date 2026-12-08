@@ -10,7 +10,7 @@ function showFinal() {
   if (el) {
     el.textContent = left.length
       ? `还有 ${left.length} 个板块没去过——它们已经解锁，随时可以回去。`
-      : '六个板块全部走完了。';
+      : '八个板块全部走完了。';
   }
   showScreen('final');
   // 结算页是高潮，别让还没收的彩蛋卡压在按钮上（它们都在档案里）

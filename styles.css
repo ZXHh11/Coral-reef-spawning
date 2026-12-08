@@ -633,6 +633,10 @@ input[type=range]::-webkit-slider-thumb{
 .cal-day.win{background:rgba(255,143,163,.16);border-color:rgba(255,143,163,.32);color:var(--pink)}
 .cal-day.sel{background:var(--pink);border-color:var(--pink);color:#2a0710;font-weight:700}
 .cal-day.full{background:var(--gold);border-color:var(--gold);color:#2a1d00;font-weight:700}
+/* 未收集的线索日（3/7/9）金色呼吸圈，引导点击 */
+.cal-day.clue:not(.got){position:relative;box-shadow:0 0 0 1px rgba(255,209,102,.7),0 0 12px rgba(255,209,102,.3);color:var(--gold);border-color:var(--gold);font-weight:700}
+.cal-day.clue:not(.got)::after{content:"";position:absolute;inset:-3px;border-radius:9px;border:1.5px solid rgba(255,209,102,.55);animation:attnPulse 1.9s ease-out infinite}
+.cal-day.clue.got{background:rgba(255,209,102,.18);border-color:rgba(255,209,102,.5);color:var(--gold)}
 .tide-box{margin-top:16px}
 .tide-track{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
 .tide-track i{display:block;height:100%;background:linear-gradient(90deg,#5fe0d0,#7bb8ff);width:0;transition:width .4s ease}

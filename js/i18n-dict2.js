@@ -356,7 +356,7 @@ Object.assign(I18N_EN, {
     'Every section hides discoveries; found ones are recorded automatically.',
   '还没解锁': 'Not unlocked yet',
   '先守到一次大产卵': 'Watch one mass spawn first',
-  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。':
+  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。':
     'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 5 sections open.',
   '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。':
     'Order: main lab → bundle anatomy → egg → world map → drift journey → sunscreen.',
@@ -371,7 +371,7 @@ Object.assign(I18N_EN, {
   '🏅 新发现': '🏅 New discovery',
   '收下': 'Take it',
   '放进档案': 'Add to notes',
-  '🔓 主实验完成 · 另外 5 个板块已解锁':
+  '🔓 主实验完成 · 另外 7 个板块已解锁':
     '🔓 Main lab complete · the other 5 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
@@ -410,7 +410,7 @@ Object.assign(I18N_EN, {
   '成亿颗精卵束同时上升，在海面破裂、受精，形成长达数公里的粉红色卵带。这是珊瑚礁一年中最重要的一夜。':
     'Hundreds of millions of bundles rise together, rupture and fertilise, forming a pink slick kilometres long. This is the most important night of the reef\'s year.',
   '再放一次': 'Play it again',
-  '六个板块全部走完了。': 'All six sections are done.',
+  '八个板块全部走完了。': 'All eight sections are done.',
   '去主实验': 'Go to the main lab'
 });
 
@@ -450,4 +450,77 @@ Object.assign(I18N_EN, {
     'The surface is calm. Press "Dive and look" at the bottom of the panel first.',
   '潮差 3.1 m · 看潮汐 ›': 'Range 3.1 m · tides ›',
   '26–29°C 最合适 · 30°C 以上开始白化': '26–29°C is ideal · bleaching starts above 30°C',
+
+  /* ================= 浅水 vs 深水（恢复板块） ================= */
+  '浅水 · 3 米': 'Shallow · 3 m',
+  '深水 · 24 米': 'Deep · 24 m',
+  'MAA 高': 'MAA high',
+  'MAA 低': 'MAA low',
+  '防晒物质 MAA': 'UV shield MAA',
+  '紫外线实验': 'UV experiment',
+  '把两批卵同时放到海面，接受同样的紫外线。看看谁撑得住。':
+    'Put both batches at the surface under the same UV. See which ones last.',
+  '紫外线': 'UV light',
+  '浅水卵存活': 'Shallow eggs alive',
+  '深水卵存活': 'Deep eggs alive',
+  '打开紫外线': 'Turn on UV',
+  '关闭紫外线': 'Turn off UV',
+  '开始实验': 'Run experiment',
+  '简化模拟，比例参考 MAA 深度差异研究。':
+    'Simplified model; ratios follow studies on MAA and depth.',
+  '重置卵': 'Reset eggs',
+  '结论：': 'Conclusion: ',
+  '浅水母体的卵，MAA 更多，在强紫外下存活率更高。':
+    'Eggs from shallow-water mothers carry more MAA and survive strong UV better.',
+  '这也意味着——': 'Which means — ',
+  '礁区补充的新个体，多半来自浅水母体':
+    'most new recruits to the reef come from shallow-water mothers',
+  '而浅水，恰恰是最容易受变暖冲击的地方。':
+    'And shallow water is exactly where warming hits hardest.',
+  '实验结果记住了？来答题': 'Ready? Take the quiz',
+  '第一次紫外线实验': 'First UV experiment',
+  '☀️ 紫外线开着：深水卵死得明显更多':
+    '☀️ UV on: far more deep-water eggs die',
+  '关灯对照组': 'Dark control',
+  '🌑 没有紫外线，两批卵几乎都活着':
+    '🌑 No UV: nearly both batches survive',
+  '防晒的差距': 'The sunscreen gap',
+  '同样强紫外下，浅水卵的存活率明显高于深水卵。':
+    'Under the same strong UV, shallow eggs survive far better than deep ones.',
+  '对表': 'set their clock',
+
+  /* ================= 为什么是满月之后（恢复板块） ================= */
+  '满月当天 · 潮差最大': 'Full moon · largest tidal range',
+  '潮差小 · 水流缓': 'Small range · slow current',
+  '潮差大': 'Large range',
+  '满月不是开关，是时钟': 'The moon is a clock, not a switch',
+  '满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。':
+    'Before full moon, moonlight grows night by night and corals set their internal clock with light-sensitive proteins. After full moon, the light fades and the spawning window opens.',
+  '满月之后第几天': 'Days after full moon',
+  '0 天': '0 days',
+  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。':
+    'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.',
+  '两个作用': 'Two roles',
+  '光对表，潮水选日子': 'Light sets the clock, tides pick the day',
+  '月光': 'Moonlight',
+  '满月前逐渐增强，作为同步信号，让整片礁区对到同一天。':
+    'It grows before full moon as a sync signal, bringing the whole reef to the same night.',
+  '潮汐': 'Tides',
+  '满月后进入小潮期，潮差变小、水流变缓，精卵才能在海面停留、混合。':
+    'After full moon comes neap tides: a smaller range and slower current, so bundles can linger and mix at the surface.',
+  '一个反例': 'A counter-example',
+  '新月也会产卵，但不是大爆发': 'New moon also brings spawning — just not the big one',
+  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。':
+    'A few species spawn around new moon. But the biggest mass spawnings sit 2–6 nights after full moon.',
+  '如果改成新月会怎样？': 'What if it were new moon?',
+  '月相搞懂了？来答题': 'Got the moon? Take the quiz',
+  '反例': 'Counter-example',
+  '新月也能产卵，但规模不同': 'New moon also brings spawning, but on a smaller scale',
+  '新月同样有大潮。少数珊瑚会在新月前后产卵，但那种"整片礁区同一夜"的大爆发，通常发生在满月之后。':
+    'New moon brings spring tides too. A few corals spawn then, but the "whole reef in one night" mass spawning usually happens after full moon.',
+  '原因之一是：满月前那段逐渐变亮的月光，是更稳定的同步信号。所有珊瑚都能"看见"它。':
+    'One reason: the brightening moonlight before full moon is a steadier sync signal that every coral can see.',
+  '新月的例外': 'The new-moon exception',
+  '少数珊瑚在新月产卵，但大爆发通常在满月后。':
+    'Some corals spawn at new moon, but mass spawning is usually after full moon.',
 });

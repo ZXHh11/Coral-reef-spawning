@@ -13,6 +13,14 @@ const DEPTH = {
 
   render() {
     return `
+    <div class="scene-note" id="depthNote">
+      <div class="sn-head">
+        <span class="sn-badge" id="depthNoteBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="depthNoteLead">${pick('先跑对照组', 'Run the control first')}</span>
+      </div>
+      <p class="sn-text" id="depthNoteText">${pick('先别开紫外线。点「开始实验」，看关灯时两批卵是不是都活着，作为对照。', 'Leave UV off. Tap "Run experiment" to see whether both batches survive in the dark — that is your control.')}</p>
+    </div>
+
     <div class="depth-layout">
       <div class="depth-stage">
         <div class="tank" id="tankShallow">
@@ -61,10 +69,41 @@ const DEPTH = {
     const deepField = $('#eggsDeep', root);
     const tankS = $('#tankShallow', root);
     const tankD = $('#tankDeep', root);
+    const note = $('#depthNote', root);
     let uvOn = false;
     let ranUV = false;
     let ranDark = false;
     let busy = false;
+
+    /* ---- 引导：三步走，当前该按的按钮会呼吸高亮 ---- */
+    function setGuide(step, lead, html, attn) {
+      $('#depthNoteBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#depthNoteLead', root).textContent = lead;
+      $('#depthNoteText', root).innerHTML = html;
+      ['btnUV', 'btnRun'].forEach(k => {
+        const b = $('#' + k, root);
+        if (b) b.classList.toggle('attention', k === attn);
+      });
+      note.classList.remove('flash'); void note.offsetWidth; note.classList.add('flash');
+    }
+    function guide() {
+      if (ranUV) {
+        setGuide(3,
+          pick('对比完成 · 去答题', 'Compared — take the quiz'),
+          pick('你已经看过开灯和关灯两组。想巩固，就点下面的<b>「实验结果记住了？来答题」</b>。', 'You have both runs, with and without UV. To consolidate, tap <b>"take the quiz"</b> below.'),
+          null);
+      } else if (ranDark) {
+        setGuide(2,
+          pick('再开紫外线跑一次', 'Now run it with UV'),
+          pick('对照组完成：关灯时两批卵几乎都活。接着<b>点「打开紫外线」</b>，再点「开始实验」，比较差距。', 'Control done: in the dark both batches nearly all survive. Now <b>tap "Turn on UV"</b> and run again to compare.'),
+          'btnUV');
+      } else {
+        setGuide(1,
+          pick('先跑对照组', 'Run the control first'),
+          pick('先别开紫外线。<b>点「开始实验」</b>，看关灯时两批卵是不是都活着，作为对照。', 'Leave UV off. <b>Tap "Run experiment"</b> to see whether both batches survive in the dark — that is your control.'),
+          'btnRun');
+      }
+    }
 
     function fill(field, n) {
       field.innerHTML = '';
@@ -85,8 +124,8 @@ const DEPTH = {
       tankS.classList.remove('uv-on');
       tankD.classList.remove('uv-on');
       uvOn = false;
-      $('#uvState', root).textContent = '关闭';
-      $('#btnUV', root).textContent = '打开紫外线';
+      $('#uvState', root).textContent = pick('关闭', 'Off');
+      $('#btnUV', root).textContent = pick('打开紫外线', 'Turn on UV');
     }
 
     function run() {
@@ -148,6 +187,7 @@ const DEPTH = {
         if (uvOn && dAlive < sAlive - 10) {
           discover('depth-gap', '防晒的差距', '同样强紫外下，浅水卵的存活率明显高于深水卵。', 100);
         }
+        guide();
       }, 1500);
     }
 
@@ -155,8 +195,8 @@ const DEPTH = {
       uvOn = !uvOn;
       tankS.classList.toggle('uv-on', uvOn);
       tankD.classList.toggle('uv-on', uvOn);
-      $('#uvState', root).textContent = uvOn ? '开' : '关闭';
-      $('#btnUV', root).textContent = uvOn ? '关闭紫外线' : '打开紫外线';
+      $('#uvState', root).textContent = uvOn ? pick('开', 'On') : pick('关闭', 'Off');
+      $('#btnUV', root).textContent = uvOn ? pick('关闭紫外线', 'Turn off UV') : pick('打开紫外线', 'Turn on UV');
     });
 
     $('#btnRun', root).addEventListener('click', run);
@@ -164,6 +204,7 @@ const DEPTH = {
 
     fill(shallowField, 48);
     fill(deepField, 48);
+    guide();
   }
 };
 
@@ -178,10 +219,18 @@ const MOON = {
 
   render() {
     return `
+    <div class="scene-note" id="moonNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="moonGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="moonGuideLead">${pick('拖动滑杆找窗口', 'Drag to find the window')}</span>
+      </div>
+      <p class="sn-text" id="moonGuideText">${pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.')}</p>
+    </div>
+
     <div class="moon-layout">
       <div class="moon-hero">
         <div class="big-moon" id="bigMoon"></div>
-        <div class="moon-caption" id="moonCap">满月当天 · 潮差最大</div>
+        <div class="moon-caption" id="moonCap">${pick('满月当天 · 潮差最大', 'Full moon · largest tidal range')}</div>
         <div class="tide-box" style="width:100%">
           <div class="tide-track"><i id="tideBar"></i></div>
           <div class="tide-labels"><span>潮差小 · 水流缓</span><span>潮差大</span></div>
@@ -192,11 +241,11 @@ const MOON = {
         <h3>满月不是开关，是时钟</h3>
         <p>满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。</p>
         <div class="ctrl" style="margin-top:14px">
-          <div class="ctrl-head"><label>满月之后第几天</label><span id="moonDay">0 天</span></div>
+          <div class="ctrl-head"><label>满月之后第几天</label><span id="moonDay">${pick('0 天', '0 days')}</span></div>
           <input type="range" id="moonSlider" min="0" max="14" step="1" value="0">
         </div>
         <div class="cal-strip" id="calStrip"></div>
-        <div class="note" id="moonNote">满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。</div>
+        <div class="note" id="moonNote">${pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.')}</div>
       </div>
     </div>
 
@@ -221,56 +270,91 @@ const MOON = {
 
   init(root) {
     let day = 0;
+    const guideNote = $('#moonNoteGuide', root);
+
+    /* ---- 引导：拖动看变化 → 点 3/7/9 收线索 → 答题 ---- */
+    function setGuide(step, lead, html) {
+      $('#moonGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#moonGuideLead', root).textContent = lead;
+      $('#moonGuideText', root).innerHTML = html;
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    const clueKeys = ['moon-delay', 'moon-neap', 'moon-edge'];
+    const clueDay = { 3: 'moon-delay', 7: 'moon-neap', 9: 'moon-edge' };
+    function refreshClues() {
+      $$('#calStrip .cal-day.clue', root).forEach(el =>
+        el.classList.toggle('got', !!State.eggs[clueDay[Number(el.dataset.d)]]));
+    }
+    function guide() {
+      refreshClues();
+      const got = clueKeys.filter(k => State.eggs[k]).length;
+      if (got >= clueKeys.length) {
+        setGuide(3,
+          pick('线索齐了 · 去答题', 'All clues found — take the quiz'),
+          pick('三条线索都收齐了。想巩固，就点下面的<b>「月相搞懂了？来答题」</b>。', 'All three clues found. To consolidate, tap <b>"take the quiz"</b> below.'));
+      } else if (day > 0) {
+        setGuide(2,
+          pick('点日历上的 3、7、9', 'Tap days 3, 7 and 9'),
+          pick('滑杆已经动了。现在<b>点日历上的 3、7、9</b> 三天，各有线索；把三条都收齐，这个板块就完成了。', 'You have moved the slider. Now <b>tap days 3, 7 and 9</b> on the calendar — each hides a clue. Collect all three to finish.'));
+      } else {
+        setGuide(1,
+          pick('拖动滑杆找窗口', 'Drag to find the window'),
+          pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.'));
+      }
+    }
 
     function tideValue(d) {
       return Math.abs(Math.cos(Math.PI * d / 14.8));
     }
 
     function label(d) {
-      if (d === 0) return '满月当天 · 潮差最大';
-      if (d >= 1 && d <= 9) return '满月后第 ' + d + ' 天 · 产卵窗口内';
-      if (d === 7) return '满月后第 7 天 · 下弦，潮差最小';
-      if (d >= 10) return '满月后第 ' + d + ' 天 · 窗口已过';
-      return '满月后第 ' + d + ' 天';
+      if (d === 0) return pick('满月当天 · 潮差最大', 'Full moon · largest tidal range');
+      if (d === 7) return pick('满月后第 7 天 · 下弦，潮差最小', 'Day 7 after full moon · last quarter, smallest range');
+      if (d >= 1 && d <= 9) return pick('满月后第 ' + d + ' 天 · 产卵窗口内', 'Day ' + d + ' after full moon · in the spawning window');
+      if (d >= 10) return pick('满月后第 ' + d + ' 天 · 窗口已过', 'Day ' + d + ' after full moon · window passed');
+      return pick('满月后第 ' + d + ' 天', 'Day ' + d + ' after full moon');
     }
 
     function paint() {
       $('#bigMoon', root).innerHTML = moonSVG(day);
-      $('#moonDay', root).textContent = day + ' 天';
+      $('#moonDay', root).textContent = day + pick(' 天', ' days');
       $('#tideBar', root).style.width = Math.round(tideValue(day) * 100) + '%';
       let cap = label(day);
-      if (day === 7) cap = '满月后第 7 天 · 下弦 · 潮差最小';
+      if (day === 7) cap = pick('满月后第 7 天 · 下弦 · 潮差最小', 'Day 7 after full moon · last quarter · smallest range');
       $('#moonCap', root).textContent = cap;
 
+      const clueDay = { 3: 'moon-delay', 7: 'moon-neap', 9: 'moon-edge' };
       $$('#calStrip .cal-day', root).forEach(el => {
         const d = Number(el.dataset.d);
         el.classList.toggle('sel', d === day);
         el.classList.toggle('full', d === 0);
-        el.classList.toggle('win', d >= 1 && d <= 9 && d !== day);
+        el.classList.toggle('win', d >= 1 && d <= 9 && d !== day && !clueDay[d]);
+        if (clueDay[d]) el.classList.add('clue');
       });
 
       const note = $('#moonNote', root);
       if (day === 0) {
-        note.innerHTML = '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。';
+        note.innerHTML = pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.');
       } else if (day >= 1 && day <= 6) {
-        note.innerHTML = '第 <b>' + day + '</b> 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。', 'Day <b>' + day + '</b>: moonlight still bright, the range shrinking. First half of the spawning window.');
       } else if (day === 7) {
-        note.innerHTML = '第 <b>7</b> 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。';
+        note.innerHTML = pick('第 <b>7</b> 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。', 'Day <b>7</b>: last quarter, smallest range and slowest current. Bundles linger and mix at the surface.');
       } else if (day === 8 || day === 9) {
-        note.innerHTML = '第 <b>' + day + '</b> 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。', 'Day <b>' + day + '</b>: the tail of the window. Any later and the moonlight fades, scattering the signal.');
       } else {
-        note.innerHTML = '第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。', 'Day <b>' + day + '</b>: the window has passed. Next time, wait for the next full moon.');
       }
 
       if (day === 3) discover('moon-delay', '为什么不选满月当天', '满月当天潮差最大、水流最急，精卵束容易被冲散。', 50);
       if (day === 7) discover('moon-neap', '小潮', '满月后约一周是下弦，潮差最小、水流最缓。', 50);
       if (day === 9) discover('moon-edge', '窗口边缘', '满月后 9 天左右，产卵窗口逐渐关闭。', 50);
-      if (['moon-delay', 'moon-neap', 'moon-edge'].every(k => State.eggs[k]) && !State.parts['moon-all']) {
+      if (clueKeys.every(k => State.eggs[k]) && !State.parts['moon-all']) {
         State.parts['moon-all'] = true;
         saveState();
         addMoney(500);
         markDone('moon');
       }
+      guide(); // guide 内部会刷新线索日的收集状态
     }
 
     $('#calStrip', root).innerHTML = Array.from({ length: 15 }, (_, d) =>
@@ -357,7 +441,7 @@ function sunReefSVG() {
 
 const SUNSCREEN = {
   icon: '🧴',
-  kicker: '板块 5 · 压力实验',
+  kicker: '板块 7 · 压力实验',
   title: '防晒霜与珊瑚：真相还是误会？',
   desc: '动手给礁区加压，看看哪些因素会让珊瑚白化。',
 
@@ -826,8 +910,7 @@ const MODULES = {
   egg: EGG,
   map: MAP,
   journey: JOURNEY_MOD,
+  depth: DEPTH,
+  moon: MOON,
   sunscreen: SUNSCREEN
 };
-/* 已下线（知识点与其它板块重复，代码保留，注册表里加回来即可）：
-   DEPTH（浅水 vs 深水，防晒主题与防晒霜板块重复）、
-   MOON（为什么是满月之后，月相与主实验重复） */

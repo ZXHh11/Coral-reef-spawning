@@ -640,6 +640,10 @@ input[type=range]::-webkit-slider-thumb{
 .cal-day.win{background:rgba(255,143,163,.16);border-color:rgba(255,143,163,.32);color:var(--pink)}
 .cal-day.sel{background:var(--pink);border-color:var(--pink);color:#2a0710;font-weight:700}
 .cal-day.full{background:var(--gold);border-color:var(--gold);color:#2a1d00;font-weight:700}
+/* 未收集的线索日（3/7/9）金色呼吸圈，引导点击 */
+.cal-day.clue:not(.got){position:relative;box-shadow:0 0 0 1px rgba(255,209,102,.7),0 0 12px rgba(255,209,102,.3);color:var(--gold);border-color:var(--gold);font-weight:700}
+.cal-day.clue:not(.got)::after{content:"";position:absolute;inset:-3px;border-radius:9px;border:1.5px solid rgba(255,209,102,.55);animation:attnPulse 1.9s ease-out infinite}
+.cal-day.clue.got{background:rgba(255,209,102,.18);border-color:rgba(255,209,102,.5);color:var(--gold)}
 .tide-box{margin-top:16px}
 .tide-track{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
 .tide-track i{display:block;height:100%;background:linear-gradient(90deg,#5fe0d0,#7bb8ff);width:0;transition:width .4s ease}
@@ -1521,12 +1525,12 @@ body.lang-en .intro-desc br{display:none}
       <p class="intro-sub" data-page-node-id="FlJAqh8my6EnUBu46u54p9">一年只发生几晚的「海底暴风雪」</p>
       <p class="intro-desc" data-page-node-id="zHGU1BjiNVbZXDGs4nDqQX">
         调节四个条件，让整片珊瑚礁在同一晚产卵。<br data-page-node-id="u2sZBSjSsZP8Bpg8RBHa4E">
-        <b style="color:#ffd166">先守到一次大产卵，另外 5 个板块才会解锁。</b>
+        <b style="color:#ffd166">先守到一次大产卵，另外 7 个板块才会解锁。</b>
       </p>
       <button class="btn primary big" id="btnStart" data-page-node-id="ulLaYdBbHfxiOPfxaLpZpx">进入实验室 →</button>
       <button class="btn ghost" id="btnResume" hidden>继续上次 →</button>
       <div class="intro-chips" data-page-node-id="oz8YUYFbEWlme3vIKBr8Ev">
-        <span data-page-node-id="5STUKiW13jWnRR0UXMEomZ">🪸 6 个互动板块</span>
+        <span data-page-node-id="5STUKiW13jWnRR0UXMEomZ">🪸 8 个互动板块</span>
         <span data-page-node-id="wd3FuTIOhUg9B7aNCe3dr8">🧪 10+ 个小实验</span>
         <span data-page-node-id="o6KgvtmWYVvsyck8XwYw4z">🏅 隐藏彩蛋</span>
       </div>
@@ -1542,13 +1546,13 @@ body.lang-en .intro-desc br{display:none}
         <h2 data-page-node-id="Q5XvGiFCQxEAgMwBx0rMLM">今天想研究什么？</h2>
       </div>
       <div class="home-meta" data-page-node-id="mRbzN34zAri99fTHDrUPXH">
-        <span data-page-node-id="N4SulxINJXxwarISnpc3qh">已探索 <b id="exploreCount" data-page-node-id="SlNbDZuAtkDz3j8UMBLtpE">0</b> / 6</span>
+        <span data-page-node-id="N4SulxINJXxwarISnpc3qh">已探索 <b id="exploreCount" data-page-node-id="SlNbDZuAtkDz3j8UMBLtpE">0</b> / 8</span>
         <span class="dot" data-page-node-id="bC9zXco9yD9KtYW88stAWd">·</span>
         <span data-page-node-id="Mi3zsxYOmypHt7ya9nyUPJ">彩蛋 <b id="eggCount" data-page-node-id="hHEQ28lmgQlRFIfx4mqpxa">0</b></span>
       </div>
     </div>
     <div class="home-grid" id="homeGrid" data-page-node-id="obSPVquvTW406YWsqO4NkE"></div>
-    <p class="home-foot" data-page-node-id="pWCsI1Xzus6DgpN8L2C60E">主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。</p>
+    <p class="home-foot" data-page-node-id="pWCsI1Xzus6DgpN8L2C60E">主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。</p>
   </section>
 
   <!-- ============ 模块容器 ============ -->
@@ -1667,15 +1671,15 @@ const I18N_EN = {
   '海洋生命奇迹 · 交互探索': 'A wonder of ocean life · interactive',
   '珊瑚礁产卵': 'Coral Spawning',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
-  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 5 个板块才会解锁。':
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
     'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
   // 片段兜底：<br>/<b> 拆开后逐节点翻译用，避免整块替换未命中时残留中文
   '调节四个条件，让整片珊瑚礁在同一晚产卵。':
     'Tune four conditions so the whole reef spawns on the same night.',
-  '先守到一次大产卵，另外 5 个板块才会解锁。':
+  '先守到一次大产卵，另外 7 个板块才会解锁。':
     'Watch for one mass spawn first; the other 5 sections unlock after that.',
   '进入实验室 →': 'Enter the lab →',
-  '🪸 6 个互动板块': '🪸 6 interactive sections',
+  '🪸 8 个互动板块': '🪸 8 interactive sections',
   '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
   '↓ 向下滚动也能进入': '↓ or just scroll down',
@@ -1683,8 +1687,8 @@ const I18N_EN = {
   /* ================= 主页 ================= */
   '珊瑚产卵实验室': 'Coral spawning lab',
   '今天想研究什么？': 'What do you want to study today?',
-  '/ 6': '/ 6',
-  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。':
+  '/ 8': '/ 8',
+  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。':
     'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 5 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
 
   /* ================= 板块标题 ================= */
@@ -1723,7 +1727,7 @@ const I18N_EN = {
   '月亮不只是照亮海面，它还是珊瑚的同步时钟。':
     'The moon does more than light the sea — it is the reef\'s synchronising clock.',
 
-  '板块 5 · 压力实验': 'Section 5 · Pressure lab',
+  '板块 7 · 压力实验': 'Section 7 · Pressure lab',
   '防晒霜与珊瑚：真相还是误会？': 'Sunscreen and coral: truth or misunderstanding?',
   '动手给礁区加压，看看哪些因素会让珊瑚白化。':
     'Add pressure to the reef and see which factors cause bleaching.',
@@ -1834,7 +1838,7 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 5 个板块已解锁——结构、卵细胞、地图、旅程、防晒霜都在等着。':
+  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水深水、月相、防晒霜都在等着。':
     '🔓 The other 5 sections are open — structure, eggs, map, journey, sunscreen, all waiting.',
   '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
@@ -2369,7 +2373,7 @@ Object.assign(I18N_EN, {
     'Every section hides discoveries; found ones are recorded automatically.',
   '还没解锁': 'Not unlocked yet',
   '先守到一次大产卵': 'Watch one mass spawn first',
-  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。':
+  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。':
     'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 5 sections open.',
   '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。':
     'Order: main lab → bundle anatomy → egg → world map → drift journey → sunscreen.',
@@ -2384,7 +2388,7 @@ Object.assign(I18N_EN, {
   '🏅 新发现': '🏅 New discovery',
   '收下': 'Take it',
   '放进档案': 'Add to notes',
-  '🔓 主实验完成 · 另外 5 个板块已解锁':
+  '🔓 主实验完成 · 另外 7 个板块已解锁':
     '🔓 Main lab complete · the other 5 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
@@ -2423,7 +2427,7 @@ Object.assign(I18N_EN, {
   '成亿颗精卵束同时上升，在海面破裂、受精，形成长达数公里的粉红色卵带。这是珊瑚礁一年中最重要的一夜。':
     'Hundreds of millions of bundles rise together, rupture and fertilise, forming a pink slick kilometres long. This is the most important night of the reef\'s year.',
   '再放一次': 'Play it again',
-  '六个板块全部走完了。': 'All six sections are done.',
+  '八个板块全部走完了。': 'All eight sections are done.',
   '去主实验': 'Go to the main lab'
 });
 
@@ -2463,6 +2467,79 @@ Object.assign(I18N_EN, {
     'The surface is calm. Press "Dive and look" at the bottom of the panel first.',
   '潮差 3.1 m · 看潮汐 ›': 'Range 3.1 m · tides ›',
   '26–29°C 最合适 · 30°C 以上开始白化': '26–29°C is ideal · bleaching starts above 30°C',
+
+  /* ================= 浅水 vs 深水（恢复板块） ================= */
+  '浅水 · 3 米': 'Shallow · 3 m',
+  '深水 · 24 米': 'Deep · 24 m',
+  'MAA 高': 'MAA high',
+  'MAA 低': 'MAA low',
+  '防晒物质 MAA': 'UV shield MAA',
+  '紫外线实验': 'UV experiment',
+  '把两批卵同时放到海面，接受同样的紫外线。看看谁撑得住。':
+    'Put both batches at the surface under the same UV. See which ones last.',
+  '紫外线': 'UV light',
+  '浅水卵存活': 'Shallow eggs alive',
+  '深水卵存活': 'Deep eggs alive',
+  '打开紫外线': 'Turn on UV',
+  '关闭紫外线': 'Turn off UV',
+  '开始实验': 'Run experiment',
+  '简化模拟，比例参考 MAA 深度差异研究。':
+    'Simplified model; ratios follow studies on MAA and depth.',
+  '重置卵': 'Reset eggs',
+  '结论：': 'Conclusion: ',
+  '浅水母体的卵，MAA 更多，在强紫外下存活率更高。':
+    'Eggs from shallow-water mothers carry more MAA and survive strong UV better.',
+  '这也意味着——': 'Which means — ',
+  '礁区补充的新个体，多半来自浅水母体':
+    'most new recruits to the reef come from shallow-water mothers',
+  '而浅水，恰恰是最容易受变暖冲击的地方。':
+    'And shallow water is exactly where warming hits hardest.',
+  '实验结果记住了？来答题': 'Ready? Take the quiz',
+  '第一次紫外线实验': 'First UV experiment',
+  '☀️ 紫外线开着：深水卵死得明显更多':
+    '☀️ UV on: far more deep-water eggs die',
+  '关灯对照组': 'Dark control',
+  '🌑 没有紫外线，两批卵几乎都活着':
+    '🌑 No UV: nearly both batches survive',
+  '防晒的差距': 'The sunscreen gap',
+  '同样强紫外下，浅水卵的存活率明显高于深水卵。':
+    'Under the same strong UV, shallow eggs survive far better than deep ones.',
+  '对表': 'set their clock',
+
+  /* ================= 为什么是满月之后（恢复板块） ================= */
+  '满月当天 · 潮差最大': 'Full moon · largest tidal range',
+  '潮差小 · 水流缓': 'Small range · slow current',
+  '潮差大': 'Large range',
+  '满月不是开关，是时钟': 'The moon is a clock, not a switch',
+  '满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。':
+    'Before full moon, moonlight grows night by night and corals set their internal clock with light-sensitive proteins. After full moon, the light fades and the spawning window opens.',
+  '满月之后第几天': 'Days after full moon',
+  '0 天': '0 days',
+  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。':
+    'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.',
+  '两个作用': 'Two roles',
+  '光对表，潮水选日子': 'Light sets the clock, tides pick the day',
+  '月光': 'Moonlight',
+  '满月前逐渐增强，作为同步信号，让整片礁区对到同一天。':
+    'It grows before full moon as a sync signal, bringing the whole reef to the same night.',
+  '潮汐': 'Tides',
+  '满月后进入小潮期，潮差变小、水流变缓，精卵才能在海面停留、混合。':
+    'After full moon comes neap tides: a smaller range and slower current, so bundles can linger and mix at the surface.',
+  '一个反例': 'A counter-example',
+  '新月也会产卵，但不是大爆发': 'New moon also brings spawning — just not the big one',
+  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。':
+    'A few species spawn around new moon. But the biggest mass spawnings sit 2–6 nights after full moon.',
+  '如果改成新月会怎样？': 'What if it were new moon?',
+  '月相搞懂了？来答题': 'Got the moon? Take the quiz',
+  '反例': 'Counter-example',
+  '新月也能产卵，但规模不同': 'New moon also brings spawning, but on a smaller scale',
+  '新月同样有大潮。少数珊瑚会在新月前后产卵，但那种"整片礁区同一夜"的大爆发，通常发生在满月之后。':
+    'New moon brings spring tides too. A few corals spawn then, but the "whole reef in one night" mass spawning usually happens after full moon.',
+  '原因之一是：满月前那段逐渐变亮的月光，是更稳定的同步信号。所有珊瑚都能"看见"它。':
+    'One reason: the brightening moonlight before full moon is a steadier sync signal that every coral can see.',
+  '新月的例外': 'The new-moon exception',
+  '少数珊瑚在新月产卵，但大爆发通常在满月后。':
+    'Some corals spawn at new moon, but mass spawning is usually after full moon.',
 });
 
 
@@ -2612,8 +2689,8 @@ Object.assign(I18N_EN, {
 
 /* ===== js/i18n.js ===== */
 /* ============================================================
-   i18n.js — 中英双语：DOM 翻译引擎
-   中文原文写在 HTML/JS 里，英文靠词典 + 规则替换
+   i18n.js — 三语：DOM 翻译引擎
+   简体原文写在 HTML/JS 里，英文靠词典 + 规则替换，香港繁體靠 s2hk 字典转换
    ============================================================ */
 
 const LANG_KEY = 'coral-lab-lang';
@@ -2704,7 +2781,7 @@ const RULES = [
   [/^已发现 (\d+) 个彩蛋$/, m => `${m[1]} discoveries so far`],
   [/^还有 (\d+) 个板块没去过——它们已经解锁，随时可以回去。$/, m => `${m[1]} sections still unvisited — all unlocked, go back any time.`],
   [/^(.+) · 大产卵$/, m => `${tr(m[1])} · mass spawning`],
-  [/^已探索 (\d+) \/ 6$/, m => `Explored ${m[1]} / 6`],
+  [/^已探索 (\d+) \/ 8$/, m => `Explored ${m[1]} / 8`],
   [/^(\d+)–(\d+) 月$/, m => `${monthName(m[1])}–${monthName(m[2])}`],
   [/^(\d+) 月$/, m => monthName(m[1])]
 ];
@@ -2939,6 +3016,7 @@ const State = {
   eggs: {},
   modules: {},
   quizzes: {},
+  parts: {},
   logs: [],
   finalSeen: false
 };
@@ -2956,14 +3034,11 @@ function loadState() {
     if (raw) Object.assign(State, JSON.parse(raw));
     if (!Array.isArray(State.logs)) State.logs = [];
   } catch (e) {}
-  // 已下线板块留下的彩蛋 / 完成标记，清掉，免得上限对不上
-  const GONE = ['moon', 'depth'];
-  if (State.eggs) {
-    Object.keys(State.eggs).forEach(k => {
-      if (GONE.some(m => k.startsWith(m + '-'))) delete State.eggs[k];
-    });
-  }
-  if (State.modules) GONE.forEach(m => { delete State.modules[m]; });
+  // 存档容错：老存档可能缺 parts / eggs 等字段
+  if (!State.parts || typeof State.parts !== 'object') State.parts = {};
+  if (!State.eggs || typeof State.eggs !== 'object') State.eggs = {};
+  if (!State.modules || typeof State.modules !== 'object') State.modules = {};
+  if (!State.quizzes || typeof State.quizzes !== 'object') State.quizzes = {};
 }
 
 /* ---------------- 数字 ---------------- */
@@ -3197,7 +3272,7 @@ function openModule(id) {
 function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
-  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'sunscreen'];
+  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
@@ -3216,7 +3291,7 @@ function lockedHint() {
   openModal(`
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
-    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。</p>
+    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
     <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
@@ -3238,7 +3313,7 @@ function markDone(id) {
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();
-    setTimeout(() => toast('🔓 主实验完成 · 另外 5 个板块已解锁', 4600), 1100);
+    setTimeout(() => toast('🔓 主实验完成 · 另外 7 个板块已解锁', 4600), 1100);
   }
 }
 
@@ -5576,6 +5651,14 @@ const DEPTH = {
 
   render() {
     return `
+    <div class="scene-note" id="depthNote">
+      <div class="sn-head">
+        <span class="sn-badge" id="depthNoteBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="depthNoteLead">${pick('先跑对照组', 'Run the control first')}</span>
+      </div>
+      <p class="sn-text" id="depthNoteText">${pick('先别开紫外线。点「开始实验」，看关灯时两批卵是不是都活着，作为对照。', 'Leave UV off. Tap "Run experiment" to see whether both batches survive in the dark — that is your control.')}</p>
+    </div>
+
     <div class="depth-layout">
       <div class="depth-stage">
         <div class="tank" id="tankShallow">
@@ -5624,10 +5707,41 @@ const DEPTH = {
     const deepField = $('#eggsDeep', root);
     const tankS = $('#tankShallow', root);
     const tankD = $('#tankDeep', root);
+    const note = $('#depthNote', root);
     let uvOn = false;
     let ranUV = false;
     let ranDark = false;
     let busy = false;
+
+    /* ---- 引导：三步走，当前该按的按钮会呼吸高亮 ---- */
+    function setGuide(step, lead, html, attn) {
+      $('#depthNoteBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#depthNoteLead', root).textContent = lead;
+      $('#depthNoteText', root).innerHTML = html;
+      ['btnUV', 'btnRun'].forEach(k => {
+        const b = $('#' + k, root);
+        if (b) b.classList.toggle('attention', k === attn);
+      });
+      note.classList.remove('flash'); void note.offsetWidth; note.classList.add('flash');
+    }
+    function guide() {
+      if (ranUV) {
+        setGuide(3,
+          pick('对比完成 · 去答题', 'Compared — take the quiz'),
+          pick('你已经看过开灯和关灯两组。想巩固，就点下面的<b>「实验结果记住了？来答题」</b>。', 'You have both runs, with and without UV. To consolidate, tap <b>"take the quiz"</b> below.'),
+          null);
+      } else if (ranDark) {
+        setGuide(2,
+          pick('再开紫外线跑一次', 'Now run it with UV'),
+          pick('对照组完成：关灯时两批卵几乎都活。接着<b>点「打开紫外线」</b>，再点「开始实验」，比较差距。', 'Control done: in the dark both batches nearly all survive. Now <b>tap "Turn on UV"</b> and run again to compare.'),
+          'btnUV');
+      } else {
+        setGuide(1,
+          pick('先跑对照组', 'Run the control first'),
+          pick('先别开紫外线。<b>点「开始实验」</b>，看关灯时两批卵是不是都活着，作为对照。', 'Leave UV off. <b>Tap "Run experiment"</b> to see whether both batches survive in the dark — that is your control.'),
+          'btnRun');
+      }
+    }
 
     function fill(field, n) {
       field.innerHTML = '';
@@ -5648,8 +5762,8 @@ const DEPTH = {
       tankS.classList.remove('uv-on');
       tankD.classList.remove('uv-on');
       uvOn = false;
-      $('#uvState', root).textContent = '关闭';
-      $('#btnUV', root).textContent = '打开紫外线';
+      $('#uvState', root).textContent = pick('关闭', 'Off');
+      $('#btnUV', root).textContent = pick('打开紫外线', 'Turn on UV');
     }
 
     function run() {
@@ -5711,6 +5825,7 @@ const DEPTH = {
         if (uvOn && dAlive < sAlive - 10) {
           discover('depth-gap', '防晒的差距', '同样强紫外下，浅水卵的存活率明显高于深水卵。', 100);
         }
+        guide();
       }, 1500);
     }
 
@@ -5718,8 +5833,8 @@ const DEPTH = {
       uvOn = !uvOn;
       tankS.classList.toggle('uv-on', uvOn);
       tankD.classList.toggle('uv-on', uvOn);
-      $('#uvState', root).textContent = uvOn ? '开' : '关闭';
-      $('#btnUV', root).textContent = uvOn ? '关闭紫外线' : '打开紫外线';
+      $('#uvState', root).textContent = uvOn ? pick('开', 'On') : pick('关闭', 'Off');
+      $('#btnUV', root).textContent = uvOn ? pick('关闭紫外线', 'Turn off UV') : pick('打开紫外线', 'Turn on UV');
     });
 
     $('#btnRun', root).addEventListener('click', run);
@@ -5727,6 +5842,7 @@ const DEPTH = {
 
     fill(shallowField, 48);
     fill(deepField, 48);
+    guide();
   }
 };
 
@@ -5741,10 +5857,18 @@ const MOON = {
 
   render() {
     return `
+    <div class="scene-note" id="moonNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="moonGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="moonGuideLead">${pick('拖动滑杆找窗口', 'Drag to find the window')}</span>
+      </div>
+      <p class="sn-text" id="moonGuideText">${pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.')}</p>
+    </div>
+
     <div class="moon-layout">
       <div class="moon-hero">
         <div class="big-moon" id="bigMoon"></div>
-        <div class="moon-caption" id="moonCap">满月当天 · 潮差最大</div>
+        <div class="moon-caption" id="moonCap">${pick('满月当天 · 潮差最大', 'Full moon · largest tidal range')}</div>
         <div class="tide-box" style="width:100%">
           <div class="tide-track"><i id="tideBar"></i></div>
           <div class="tide-labels"><span>潮差小 · 水流缓</span><span>潮差大</span></div>
@@ -5755,11 +5879,11 @@ const MOON = {
         <h3>满月不是开关，是时钟</h3>
         <p>满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。</p>
         <div class="ctrl" style="margin-top:14px">
-          <div class="ctrl-head"><label>满月之后第几天</label><span id="moonDay">0 天</span></div>
+          <div class="ctrl-head"><label>满月之后第几天</label><span id="moonDay">${pick('0 天', '0 days')}</span></div>
           <input type="range" id="moonSlider" min="0" max="14" step="1" value="0">
         </div>
         <div class="cal-strip" id="calStrip"></div>
-        <div class="note" id="moonNote">满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。</div>
+        <div class="note" id="moonNote">${pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.')}</div>
       </div>
     </div>
 
@@ -5784,56 +5908,91 @@ const MOON = {
 
   init(root) {
     let day = 0;
+    const guideNote = $('#moonNoteGuide', root);
+
+    /* ---- 引导：拖动看变化 → 点 3/7/9 收线索 → 答题 ---- */
+    function setGuide(step, lead, html) {
+      $('#moonGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#moonGuideLead', root).textContent = lead;
+      $('#moonGuideText', root).innerHTML = html;
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    const clueKeys = ['moon-delay', 'moon-neap', 'moon-edge'];
+    const clueDay = { 3: 'moon-delay', 7: 'moon-neap', 9: 'moon-edge' };
+    function refreshClues() {
+      $$('#calStrip .cal-day.clue', root).forEach(el =>
+        el.classList.toggle('got', !!State.eggs[clueDay[Number(el.dataset.d)]]));
+    }
+    function guide() {
+      refreshClues();
+      const got = clueKeys.filter(k => State.eggs[k]).length;
+      if (got >= clueKeys.length) {
+        setGuide(3,
+          pick('线索齐了 · 去答题', 'All clues found — take the quiz'),
+          pick('三条线索都收齐了。想巩固，就点下面的<b>「月相搞懂了？来答题」</b>。', 'All three clues found. To consolidate, tap <b>"take the quiz"</b> below.'));
+      } else if (day > 0) {
+        setGuide(2,
+          pick('点日历上的 3、7、9', 'Tap days 3, 7 and 9'),
+          pick('滑杆已经动了。现在<b>点日历上的 3、7、9</b> 三天，各有线索；把三条都收齐，这个板块就完成了。', 'You have moved the slider. Now <b>tap days 3, 7 and 9</b> on the calendar — each hides a clue. Collect all three to finish.'));
+      } else {
+        setGuide(1,
+          pick('拖动滑杆找窗口', 'Drag to find the window'),
+          pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.'));
+      }
+    }
 
     function tideValue(d) {
       return Math.abs(Math.cos(Math.PI * d / 14.8));
     }
 
     function label(d) {
-      if (d === 0) return '满月当天 · 潮差最大';
-      if (d >= 1 && d <= 9) return '满月后第 ' + d + ' 天 · 产卵窗口内';
-      if (d === 7) return '满月后第 7 天 · 下弦，潮差最小';
-      if (d >= 10) return '满月后第 ' + d + ' 天 · 窗口已过';
-      return '满月后第 ' + d + ' 天';
+      if (d === 0) return pick('满月当天 · 潮差最大', 'Full moon · largest tidal range');
+      if (d === 7) return pick('满月后第 7 天 · 下弦，潮差最小', 'Day 7 after full moon · last quarter, smallest range');
+      if (d >= 1 && d <= 9) return pick('满月后第 ' + d + ' 天 · 产卵窗口内', 'Day ' + d + ' after full moon · in the spawning window');
+      if (d >= 10) return pick('满月后第 ' + d + ' 天 · 窗口已过', 'Day ' + d + ' after full moon · window passed');
+      return pick('满月后第 ' + d + ' 天', 'Day ' + d + ' after full moon');
     }
 
     function paint() {
       $('#bigMoon', root).innerHTML = moonSVG(day);
-      $('#moonDay', root).textContent = day + ' 天';
+      $('#moonDay', root).textContent = day + pick(' 天', ' days');
       $('#tideBar', root).style.width = Math.round(tideValue(day) * 100) + '%';
       let cap = label(day);
-      if (day === 7) cap = '满月后第 7 天 · 下弦 · 潮差最小';
+      if (day === 7) cap = pick('满月后第 7 天 · 下弦 · 潮差最小', 'Day 7 after full moon · last quarter · smallest range');
       $('#moonCap', root).textContent = cap;
 
+      const clueDay = { 3: 'moon-delay', 7: 'moon-neap', 9: 'moon-edge' };
       $$('#calStrip .cal-day', root).forEach(el => {
         const d = Number(el.dataset.d);
         el.classList.toggle('sel', d === day);
         el.classList.toggle('full', d === 0);
-        el.classList.toggle('win', d >= 1 && d <= 9 && d !== day);
+        el.classList.toggle('win', d >= 1 && d <= 9 && d !== day && !clueDay[d]);
+        if (clueDay[d]) el.classList.add('clue');
       });
 
       const note = $('#moonNote', root);
       if (day === 0) {
-        note.innerHTML = '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。';
+        note.innerHTML = pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.');
       } else if (day >= 1 && day <= 6) {
-        note.innerHTML = '第 <b>' + day + '</b> 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。', 'Day <b>' + day + '</b>: moonlight still bright, the range shrinking. First half of the spawning window.');
       } else if (day === 7) {
-        note.innerHTML = '第 <b>7</b> 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。';
+        note.innerHTML = pick('第 <b>7</b> 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。', 'Day <b>7</b>: last quarter, smallest range and slowest current. Bundles linger and mix at the surface.');
       } else if (day === 8 || day === 9) {
-        note.innerHTML = '第 <b>' + day + '</b> 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。', 'Day <b>' + day + '</b>: the tail of the window. Any later and the moonlight fades, scattering the signal.');
       } else {
-        note.innerHTML = '第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。';
+        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。', 'Day <b>' + day + '</b>: the window has passed. Next time, wait for the next full moon.');
       }
 
       if (day === 3) discover('moon-delay', '为什么不选满月当天', '满月当天潮差最大、水流最急，精卵束容易被冲散。', 50);
       if (day === 7) discover('moon-neap', '小潮', '满月后约一周是下弦，潮差最小、水流最缓。', 50);
       if (day === 9) discover('moon-edge', '窗口边缘', '满月后 9 天左右，产卵窗口逐渐关闭。', 50);
-      if (['moon-delay', 'moon-neap', 'moon-edge'].every(k => State.eggs[k]) && !State.parts['moon-all']) {
+      if (clueKeys.every(k => State.eggs[k]) && !State.parts['moon-all']) {
         State.parts['moon-all'] = true;
         saveState();
         addMoney(500);
         markDone('moon');
       }
+      guide(); // guide 内部会刷新线索日的收集状态
     }
 
     $('#calStrip', root).innerHTML = Array.from({ length: 15 }, (_, d) =>
@@ -5920,7 +6079,7 @@ function sunReefSVG() {
 
 const SUNSCREEN = {
   icon: '🧴',
-  kicker: '板块 5 · 压力实验',
+  kicker: '板块 7 · 压力实验',
   title: '防晒霜与珊瑚：真相还是误会？',
   desc: '动手给礁区加压，看看哪些因素会让珊瑚白化。',
 
@@ -6389,11 +6548,10 @@ const MODULES = {
   egg: EGG,
   map: MAP,
   journey: JOURNEY_MOD,
+  depth: DEPTH,
+  moon: MOON,
   sunscreen: SUNSCREEN
 };
-/* 已下线（知识点与其它板块重复，代码保留，注册表里加回来即可）：
-   DEPTH（浅水 vs 深水，防晒主题与防晒霜板块重复）、
-   MOON（为什么是满月之后，月相与主实验重复） */
 
 
 /* ===== js/knowmore.js ===== */
@@ -6610,7 +6768,7 @@ function openKnowMore(id) {
 
 /* ===== js/assistant.js ===== */
 /* ============================================================
-   assistant.js — 实验室助教：离线知识库 + 双语问答
+   assistant.js — 实验室助教：离线知识库 + 三语问答
    ============================================================ */
 
 const QA_KB = [
@@ -7226,7 +7384,7 @@ function showFinal() {
   if (el) {
     el.textContent = left.length
       ? `还有 ${left.length} 个板块没去过——它们已经解锁，随时可以回去。`
-      : '六个板块全部走完了。';
+      : '八个板块全部走完了。';
   }
   showScreen('final');
   // 结算页是高潮，别让还没收的彩蛋卡压在按钮上（它们都在档案里）

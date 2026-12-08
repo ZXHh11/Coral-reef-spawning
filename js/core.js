@@ -10,6 +10,7 @@ const State = {
   eggs: {},
   modules: {},
   quizzes: {},
+  parts: {},
   logs: [],
   finalSeen: false
 };
@@ -27,14 +28,11 @@ function loadState() {
     if (raw) Object.assign(State, JSON.parse(raw));
     if (!Array.isArray(State.logs)) State.logs = [];
   } catch (e) {}
-  // 已下线板块留下的彩蛋 / 完成标记，清掉，免得上限对不上
-  const GONE = ['moon', 'depth'];
-  if (State.eggs) {
-    Object.keys(State.eggs).forEach(k => {
-      if (GONE.some(m => k.startsWith(m + '-'))) delete State.eggs[k];
-    });
-  }
-  if (State.modules) GONE.forEach(m => { delete State.modules[m]; });
+  // 存档容错：老存档可能缺 parts / eggs 等字段
+  if (!State.parts || typeof State.parts !== 'object') State.parts = {};
+  if (!State.eggs || typeof State.eggs !== 'object') State.eggs = {};
+  if (!State.modules || typeof State.modules !== 'object') State.modules = {};
+  if (!State.quizzes || typeof State.quizzes !== 'object') State.quizzes = {};
 }
 
 /* ---------------- 数字 ---------------- */
@@ -268,7 +266,7 @@ function openModule(id) {
 function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
-  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'sunscreen'];
+  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
@@ -287,7 +285,7 @@ function lockedHint() {
   openModal(`
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
-    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 5 个板块才会打开。</p>
+    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
     <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
@@ -309,7 +307,7 @@ function markDone(id) {
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();
-    setTimeout(() => toast('🔓 主实验完成 · 另外 5 个板块已解锁', 4600), 1100);
+    setTimeout(() => toast('🔓 主实验完成 · 另外 7 个板块已解锁', 4600), 1100);
   }
 }
 

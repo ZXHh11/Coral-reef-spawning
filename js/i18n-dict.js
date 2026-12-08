@@ -33,15 +33,15 @@ const I18N_EN = {
   '海洋生命奇迹 · 交互探索': 'A wonder of ocean life · interactive',
   '珊瑚礁产卵': 'Coral Spawning',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
-  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 5 个板块才会解锁。':
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
     'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
   // 片段兜底：<br>/<b> 拆开后逐节点翻译用，避免整块替换未命中时残留中文
   '调节四个条件，让整片珊瑚礁在同一晚产卵。':
     'Tune four conditions so the whole reef spawns on the same night.',
-  '先守到一次大产卵，另外 5 个板块才会解锁。':
+  '先守到一次大产卵，另外 7 个板块才会解锁。':
     'Watch for one mass spawn first; the other 5 sections unlock after that.',
   '进入实验室 →': 'Enter the lab →',
-  '🪸 6 个互动板块': '🪸 6 interactive sections',
+  '🪸 8 个互动板块': '🪸 8 interactive sections',
   '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
   '↓ 向下滚动也能进入': '↓ or just scroll down',
@@ -49,8 +49,8 @@ const I18N_EN = {
   /* ================= 主页 ================= */
   '珊瑚产卵实验室': 'Coral spawning lab',
   '今天想研究什么？': 'What do you want to study today?',
-  '/ 6': '/ 6',
-  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 5 个板块就会解锁。有疑问？右下角「问问助教」。':
+  '/ 8': '/ 8',
+  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。':
     'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 5 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
 
   /* ================= 板块标题 ================= */
@@ -89,7 +89,7 @@ const I18N_EN = {
   '月亮不只是照亮海面，它还是珊瑚的同步时钟。':
     'The moon does more than light the sea — it is the reef\'s synchronising clock.',
 
-  '板块 5 · 压力实验': 'Section 5 · Pressure lab',
+  '板块 7 · 压力实验': 'Section 7 · Pressure lab',
   '防晒霜与珊瑚：真相还是误会？': 'Sunscreen and coral: truth or misunderstanding?',
   '动手给礁区加压，看看哪些因素会让珊瑚白化。':
     'Add pressure to the reef and see which factors cause bleaching.',
@@ -200,7 +200,7 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 5 个板块已解锁——结构、卵细胞、地图、旅程、防晒霜都在等着。':
+  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水深水、月相、防晒霜都在等着。':
     '🔓 The other 5 sections are open — structure, eggs, map, journey, sunscreen, all waiting.',
   '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
