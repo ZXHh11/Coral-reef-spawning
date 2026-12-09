@@ -639,7 +639,13 @@ const LAB = {
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
             <p style="margin-top:12px;color:#ffd166">${pick('🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。', '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.')}</p>
             <p class="small muted">${pick('想接着刚才的发现？推荐先看「精卵束剖面」——你看到的卵带，就是由无数个这样的精卵束组成的。', 'Want to follow up on what you just saw? Start with the bundle cross-section — the slick you witnessed is made of countless bundles like this one.')}</p>
-            <p><a href="https://www.bilibili.com/video/BV1f54y1L7wT/" target="_blank" rel="noopener">▶ 看真实的大产卵视频（B 站）</a></p>
+            <figure class="spawn-video">
+              <video controls playsinline preload="metadata" poster="assets/video/poster.jpg">
+                <source src="assets/video/coral-spawn.mp4" type="video/mp4">
+                ${pick('你的浏览器暂不支持内嵌视频，可点下方链接下载。', 'Your browser cannot play this video inline; use the download link below.')}
+              </video>
+              <figcaption>${pick('真实影像 · 广东卫视《野性广东》：大鹏湾珊瑚产卵', 'Real footage · “Wild Guangdong”, Guangdong TV: coral spawning in Dapeng Bay')} · <a href="assets/video/coral-spawn.mp4" download>${pick('下载视频', 'Download MP4')}</a></figcaption>
+            </figure>
             <div class="modal-actions">
               <button class="btn primary" data-home>去看看解锁的板块</button>
               <button class="btn" data-close>留在实验室继续守</button>

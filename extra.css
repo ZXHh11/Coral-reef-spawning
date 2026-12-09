@@ -681,3 +681,16 @@ body.lang-en .intro-desc br{display:none}
   .egg-card{transform:translateY(-24px);opacity:0;transition:opacity .25s ease,transform .25s ease}
   .egg-card.in{transform:none;opacity:1}
 }
+
+/* ===== 大产卵成功：内嵌真实视频 ===== */
+.spawn-video{margin:16px 0 4px}
+.spawn-video video{
+  display:block;width:100%;aspect-ratio:16/9;background:#04121e;
+  border-radius:14px;border:1px solid rgba(140,210,230,.22);
+  box-shadow:0 12px 30px -18px #000;
+}
+.spawn-video figcaption{
+  margin-top:7px;font-size:11px;line-height:1.7;color:var(--muted-2);
+}
+.spawn-video figcaption a{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
+.modal-card .spawn-video p{margin:0}

@@ -202,7 +202,6 @@ const I18N_EN = {
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
   '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。':
     '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.',
-  '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
   '留在实验室继续守': 'Stay and wait again',
   '透视模式': 'X-ray mode',
