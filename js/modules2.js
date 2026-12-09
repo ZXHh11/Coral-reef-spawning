@@ -21,7 +21,7 @@ const EGG_PARTS = {
   lipid: {
     name: '脂滴', tag: '救生圈',
     desc: '以蜡酯为主的油滴。它比水轻，把卵托向海面；也是幼虫后期的重要燃料。',
-    points: ['提供浮力', 'A. millepora 的卵和幼虫干重里近 70% 是脂质', '脂滴越大，漂得越久']
+    points: ['提供浮力', '鹿角珊瑚的卵和幼虫，干重里近 70% 都是脂质', '脂滴越大，漂得越久']
   },
   cortical: {
     name: '皮层颗粒', tag: '锁门装置',
@@ -48,6 +48,14 @@ const EGG = {
 
   render() {
     return `
+    <div class="scene-note" id="eggNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="eggGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="eggGuideLead">${pick('先看几件装备', 'Inspect a few parts')}</span>
+      </div>
+      <p class="sn-text" id="eggGuideText">${pick('点右边的装备清单，左边会亮起对应的结构。挑几件看看就行，剩下的可以慢慢翻。', 'Tap the equipment list on the right and the matching structure lights up on the left. A few are enough to start — the rest are always there if you are curious.')}</p>
+    </div>
+
     <div class="two-col">
       <div class="stage-box">
         <p class="kicker">卵细胞剖面 · 直径约 0.5 毫米</p>
@@ -149,7 +157,7 @@ const EGG = {
           <p>卵浮在海面，正值热带夏季，紫外线最强。更麻烦的是，胚胎此时正在高速分裂、复制 DNA，损伤风险成倍放大。</p>
           <p style="margin-top:10px">珊瑚给卵装了两道防线：</p>
           <ul style="margin:10px 0 0 18px;font-size:13px;line-height:1.9;color:#8fb3c4">
-            <li><b style="color:#fff">MAA</b>：水溶性小分子，专门吸收 UVB</li>
+            <li><b style="color:#fff">MAA</b>：珊瑚自带的防晒物质，专门挡住最伤 DNA 的那段紫外线</li>
             <li><b style="color:#fff">荧光蛋白</b>：像一层光学屏蔽，挡住多余的光</li>
           </ul>
         </div>
@@ -161,12 +169,12 @@ const EGG = {
             <span class="supply-arrow">→</span>
             <div class="supply-node hi"><b>卵细胞</b>存起来</div>
           </div>
-          <p class="small muted" style="margin-top:12px">关键：动物自己<strong style="color:#ffd166">没有</strong>合成 MAA 的莽草酸途径。所以防晒物质的原料，只能由共生藻提供。</p>
+          <p class="small muted" style="margin-top:12px">关键：动物自己<strong style="color:#ffd166">造不出</strong>这种防晒物质，只能靠共生藻合成，再由母体转运进卵。</p>
           <button class="btn" style="margin-top:12px" id="btnSupply">这条链说明了什么？</button>
         </div>
       </div>
       <div class="note">
-        <b>证据：</b>浅水（3 米）母体的卵，MAA 浓度高，在 UVB 下存活率也高；深水（24 米）母体的卵，MAA 少、死亡率明显更高。卵里的 MAA 浓度和母体一致——说明这是母体提前存进去的。
+        <b>证据：</b>浅水（3 米）母体的卵，MAA 浓度高，在强紫外下存活率也高；深水（24 米）母体的卵，MAA 少、死亡率明显更高。卵里的 MAA 浓度和母体一致——说明这是母体提前存进去的。
       </div>
     </div>
 
@@ -181,18 +189,43 @@ const EGG = {
         </button>
         <button class="transfer-card" data-transfer="vertical">
           <h4>垂直传递 · 少数种类</h4>
-          <p>母体直接把藻打包进卵，比如 <i>Montipora incrassata</i>。</p>
+          <p>母体直接把藻打包进卵，比如表孔珊瑚。</p>
           <p style="margin-top:6px;color:#5fe0d0">好处：一出生自带太阳能板；代价：脂滴更小。</p>
         </button>
       </div>
     </div>
-    ${quizCTA('egg', '装备认全了？来答题')}`;
+    ${quizCTA('egg', '装备看过了？来答题')}`;
   },
 
   init(root) {
     const info = $('#eggInfo', root);
     const svg = $('.egg-svg', root);
     const seen = new Set();
+    const guideNote = $('#eggNoteGuide', root);
+
+    /* ---- 引导：看几件装备 → 看传递 → 答题（其余装备可选） ---- */
+    const DONE_AT = 3;
+    function setGuide(step, lead, html, attn) {
+      $('#eggGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#eggGuideLead', root).textContent = lead;
+      $('#eggGuideText', root).innerHTML = html;
+      $$('.equip', root).forEach(b => b.classList.toggle('attention', b.dataset.part === attn));
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    function guide() {
+      if (seen.size >= DONE_AT) {
+        setGuide(2,
+          pick('看它怎么传给下一代', 'See how it is passed on'),
+          pick('已经看过 ' + seen.size + ' 件啦。往下看 MAA 的<b>「共生藻 → 母体 → 卵」供应链</b>和共生藻的两种传递方式，然后点<b>「装备看过了？来答题」</b>。剩下没点的装备，随时可以补看。', 'You have seen ' + seen.size + ' parts. Scroll down to the <b>"algae → mother → egg" MAA supply chain</b> and the two ways algae are passed on, then tap <b>"take the quiz"</b>. The rest are there whenever you want.'),
+          null);
+      } else {
+        const next = Object.keys(EGG_PARTS).find(k => !seen.has(k));
+        setGuide(1,
+          pick('先看 ' + DONE_AT + ' 件装备', 'Inspect ' + DONE_AT + ' parts'),
+          pick('点右边的装备清单，左边会亮起对应的结构。<b>接着点高亮的那件装备</b>；看过 ' + DONE_AT + ' 件就可以往下走，剩下 ' + (7 - DONE_AT) + ' 件想看再看。', 'Tap the equipment list on the right and the matching structure lights up on the left. <b>Next, tap the highlighted item</b>; ' + DONE_AT + ' parts unlock the next step, and the other ' + (7 - DONE_AT) + ' are optional.'),
+          next);
+      }
+    }
 
     function select(key) {
       const p = EGG_PARTS[key];
@@ -216,12 +249,13 @@ const EGG = {
       if (key === 'algae') {
         discover('egg-algae', '自带太阳能板', '少数珊瑚把共生藻直接放进卵里，叫垂直传递。', 50);
       }
-      if (seen.size >= 7 && !State.parts['egg-all']) {
-        State.parts['egg-all'] = true;
+      if (seen.size >= DONE_AT && !State.parts['egg-done']) {
+        State.parts['egg-done'] = true;
         saveState();
         addMoney(500);
         markDone('egg');
       }
+      guide(); // select('membrane') 即进入板块时的初始化调用
     }
 
     $$('.equip', root).forEach(b => b.addEventListener('click', () => select(b.dataset.part)));
@@ -290,6 +324,14 @@ const MAP = {
 
   render() {
     return `
+    <div class="scene-note" id="mapNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="mapGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="mapGuideLead">${pick('看至少 5 个礁区', 'Visit at least five reefs')}</span>
+      </div>
+      <p class="sn-text" id="mapGuideText">${pick('点地图上的标记，或拖月份条，看看全球哪里在产卵。看满 5 个礁区，这个板块就完成了。', 'Tap the markers on the map, or drag the month strip, to see where spawning happens worldwide. Visit five reefs to finish.')}</p>
+    </div>
+
     <div class="map-wrap">
       <svg viewBox="0 0 1000 520" class="world-map">
         <g stroke="rgba(120,190,210,.07)" stroke-width="1">
@@ -332,6 +374,28 @@ const MAP = {
     const info = $('#mapInfo', root);
     const strip = $('#monthStrip', root);
     const visited = new Set();
+    const guideNote = $('#mapNoteGuide', root);
+
+    /* ---- 引导：看 5 个礁区 → 答题（无按钮可高亮，attn 固定为 null） ---- */
+    function setGuide(step, lead, html, attn) {
+      $('#mapGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#mapGuideLead', root).textContent = lead;
+      $('#mapGuideText', root).innerHTML = html;
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    function guide() {
+      if (visited.size >= 5) {
+        setGuide(2,
+          pick('看完了，去答题', 'All seen — take the quiz'),
+          pick('五个礁区都看过了。发现共同点了吗？想巩固，就点下面的<b>「地图看完了？来答题」</b>。', 'You have seen five reefs. Spotted the pattern? To consolidate, tap <b>"take the quiz"</b> below.'),
+          null);
+      } else {
+        setGuide(1,
+          pick('看至少 5 个礁区', 'Visit at least five reefs'),
+          pick('点地图上的标记，或拖月份条，看看全球哪里在产卵。<b>还要看 ' + (5 - visited.size) + ' 个礁区</b>。', 'Tap the markers on the map, or drag the month strip, to see where spawning happens worldwide. <b>' + (5 - visited.size) + ' more reefs</b> to visit.'),
+          null);
+      }
+    }
 
     markers.innerHTML = REEFS.map(r => `
       <g class="map-marker" data-id="${r.id}">
@@ -372,6 +436,7 @@ const MAP = {
           markDone('map');
         }
       }
+      guide(); // select('gbr') 即进入板块时的初始化调用
     }
 
     $$('.map-marker', root).forEach(m => m.addEventListener('click', () => select(m.dataset.id)));
@@ -396,7 +461,7 @@ const JOURNEY = [
   { t: '24–36 小时', title: '浮浪幼虫', emoji: '🐟',
     text: '长出纤毛，能自己游动。它随洋流漂几天到几周，这段时间几乎不进食，靠卵里的脂质供能。' },
   { t: '数天–数周', title: '附着变态', emoji: '🪨',
-    text: '被珊瑚藻（crustose coralline algae）的化学信号"点名"，落到礁石上，变态成一个珊瑚虫，再不断出芽长成群体。' }
+    text: '被珊瑚礁上一种红藻释放的化学信号"点名"，落到礁石上，变成一只珊瑚虫，再不断出芽长成一大片。' }
 ];
 
 const JOURNEY_MOD = {
@@ -410,6 +475,14 @@ const JOURNEY_MOD = {
     const bubbles = [[90,10],[210,7],[330,12],[450,8],[540,14],[640,9],[280,16],[600,18]]
       .map(([x, r], i) => `<circle cx="${x}" cy="570" r="${r}" style="animation-duration:${8 + (i % 4) * 2}s;animation-delay:${-i * 1.7}s"/>`).join('');
     return `
+    <div class="scene-note" id="journeyNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="journeyGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="journeyGuideLead">${pick('跟着精卵走一趟', 'Follow the bundle end to end')}</span>
+      </div>
+      <p class="sn-text" id="journeyGuideText">${pick('点「自动播放」看动画，或点「下一站」逐站看；也可以直接点时间轴的站点。六站都看过，这个板块就完成了。', 'Tap "Auto play" to watch it unfold, or "Next stop" to go station by station — you can also tap a stop on the timeline. See all six stops to finish.')}</p>
+    </div>
+
     <div class="journey-layout">
       <div class="journey-visual">
         <div class="j-scene-wrap">
@@ -557,6 +630,32 @@ const JOURNEY_MOD = {
     let current = 0;
     let timer = null;
     let stageTimers = [];
+    const guideNote = $('#journeyNoteGuide', root);
+
+    /* ---- 引导：走完六站 → 答题 ---- */
+    function setGuide(step, lead, html, attn) {
+      $('#journeyGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#journeyGuideLead', root).textContent = lead;
+      $('#journeyGuideText', root).innerHTML = html;
+      ['btnPlayJourney', 'btnJourneyStep'].forEach(k => {
+        const b = $('#' + k, root);
+        if (b) b.classList.toggle('attention', k === attn);
+      });
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    function guide() {
+      if (seen.size === JOURNEY.length) {
+        setGuide(2,
+          pick('走完了，去答题', 'Journey done — take the quiz'),
+          pick('六站都走过了。想巩固，就点下面的<b>「旅程记住了？来答题」</b>。', 'You have seen all six stops. To consolidate, tap <b>"take the quiz"</b> below.'),
+          null);
+      } else {
+        setGuide(1,
+          pick('跟着精卵走一趟', 'Follow the bundle end to end'),
+          pick('点<b>「自动播放」</b>看动画，或点「下一站」逐站看；也可以直接点时间轴的站点。<b>还有 ' + (JOURNEY.length - seen.size) + ' 站没看</b>。', 'Tap <b>"Auto play"</b> to watch it unfold, or "Next stop" to go station by station — you can also tap a timeline stop. <b>' + (JOURNEY.length - seen.size) + ' stops left</b>.'),
+          'btnPlayJourney');
+      }
+    }
 
     const POS = {
       mouth: [140, 448],
@@ -647,6 +746,7 @@ const JOURNEY_MOD = {
         addMoney(500);
         markDone('journey');
       }
+      guide(); // 播放、单步、点时间轴都会走这里；show(0) 即初始化调用
     }
 
     function stop() {
@@ -687,7 +787,7 @@ const JOURNEY_MOD = {
         swim.classList.add('dash');
         later(() => swim.classList.remove('dash'), 950);
       }
-      discover('journey-swim', '纤毛快艇', '浮浪幼虫靠全身纤毛摆动游泳，还能感应洋流方向。', 150);
+      discover('journey-swim', '纤毛快艇', '浮浪幼虫靠全身纤毛摆动游泳，还能感应洋流方向。', 100);
     });
 
     show(0);

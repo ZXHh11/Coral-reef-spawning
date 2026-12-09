@@ -124,32 +124,56 @@ const KNOW = {
     body: () => `
       <p class="kicker">${pick('生活史 · 延伸', 'Life cycle · more')}</p>
       <h2>${KNOW.journey.title()}</h2>
-      <p>${pick('从释放到附着，绝大多数配子活不下来：受精、被吃掉、找不到合适的附着基底，每一步都在筛。能长成新珊瑚的，通常不到百万分之一。',
-        'From release to settlement, almost all gametes are lost: fertilisation, predation, and the search for a place to settle each take their cut. Fewer than one in a million become new corals.')}</p>
+      <p>${pick('从释放到附着，绝大多数配子活不下来：受精、被吃掉、找不到合适的附着基底，每一步都在筛。最终能长成新珊瑚的往往只剩几十颗，而且不同礁区、不同年份差别很大。',
+        'From release to settlement, almost all gametes are lost: fertilisation, predation, and the search for a place to settle each take their cut. In the end only a few dozen become new corals, and the number varies widely between reefs and years.')}</p>
       <h3 style="margin-top:14px">${pick('动手试：投放一百万颗', 'Try it: release a million')}</h3>
-      <p class="small muted">${pick('按一下，看每一关还剩多少。', 'Press once to watch the numbers fall at each step.')}</p>
+      <p class="small muted">${pick('下面是一组示意数字，逐关看剩多少、为什么少。', 'These are illustrative numbers. Press once to see how many remain at each step, and why.')}</p>
       <button class="btn primary" id="kmDrop">${pick('投放 100 万颗', 'Release 1,000,000')}</button>
       <div class="km-out" id="kmDropOut"></div>
       <div class="modal-actions"><button class="btn primary" data-close>${pick('知道了', 'Got it')}</button></div>`,
     bind: () => {
       const stages = [
-        () => pick('释放 · 1,000,000 颗卵', 'Released · 1,000,000'),
-        () => pick('受精 · 约 100,000', 'Fertilised · ~100,000'),
-        () => pick('浮浪幼虫 · 约 10,000', 'Planulae · ~10,000'),
-        () => pick('找到基底 · 约 1,000', 'Settled · ~1,000'),
-        () => pick('长成小珊瑚 · 也许 30', 'Young corals · maybe 30')
+        {
+          label: () => pick('释放 · 1,000,000 颗卵', 'Released · 1,000,000 eggs'),
+          why: () => pick('先把一百万颗卵一起放进海里。', 'Start with a million eggs released together.')
+        },
+        {
+          label: () => pick('受精 · 约 100,000', 'Fertilised · ~100,000'),
+          why: () => pick('只有约十分之一遇到同种精子并受精。', 'Only about one in ten meets sperm of the same species.')
+        },
+        {
+          label: () => pick('浮浪幼虫 · 约 10,000', 'Planulae · ~10,000'),
+          why: () => pick('胚胎长成会游的幼虫；途中被吃掉、被水流带走。', 'Embryos become swimming larvae; many are eaten or swept away.')
+        },
+        {
+          label: () => pick('找到基底 · 约 1,000', 'Settled · ~1,000'),
+          why: () => pick('大约十分之一找到干净、合适的礁面附着。', 'About one in ten finds a clean, suitable reef surface.')
+        },
+        {
+          label: () => pick('长成小珊瑚 · 示意约 30', 'Young corals · ~30 (illustrative)'),
+          why: () => pick('附着后还要继续发育，并躲过捕食和病害；能长成小珊瑚的通常只剩几十颗。30 是示意值，不同礁区差别很大。', 'After settlement they still have to grow and avoid predators and disease; usually only a few dozen reach this stage. 30 is an illustrative figure and varies between reefs.')
+        }
       ];
       const out = document.getElementById('kmDropOut');
       let timer = null;
+      const render = (current) => {
+        out.innerHTML = stages.slice(0, current + 1).map((s, i) => `
+          <div class="km-step${i === current ? ' now' : ''}">
+            <b>${s.label()}</b>
+            <p>${s.why()}</p>
+          </div>`).join('') + (current === stages.length - 1
+          ? `<p class="km-sum">${pick('从 100 万到几十颗（示意）：每一步都在筛，不是一下子消失。', 'From 1,000,000 to a few dozen (illustrative): every step filters; nothing vanishes at once.')}</p>`
+          : '');
+      };
       document.getElementById('kmDrop').addEventListener('click', () => {
         if (timer) clearInterval(timer);
         let i = 0;
-        out.innerHTML = `<b>${stages[0]()}</b>`;
+        render(i);
         timer = setInterval(() => {
           i++;
           if (i >= stages.length) { clearInterval(timer); timer = null; return; }
-          out.innerHTML = `<b>${stages[i]()}</b>`;
-        }, 700);
+          render(i);
+        }, 1500);
       });
     }
   },
@@ -163,7 +187,7 @@ const KNOW = {
       <p>${pick('实验室里，高浓度防晒剂确实会干扰珊瑚；但海水里的实际浓度低得多。就全球范围看，升温、污染和过度捕捞带来的压力更大。珊瑚自己的防晒办法，是体内的 MAA 这类紫外吸收物质。',
         'In the lab, high concentrations of sunscreen chemicals do harm corals — but real seawater concentrations are far lower. Globally, heat, pollution and overfishing are heavier pressures. The coral’s own sunscreen is a group of UV-absorbing compounds called MAA.')}</p>
       <h3 style="margin-top:14px">${pick('动手试：把紫外线推高', 'Try it: push the UV up')}</h3>
-      <p class="small muted">${pick('对比有 MAA 和没有 MAA 时的白化风险。', 'Compare bleaching risk with and without MAA.')}</p>
+      <p class="small muted">${pick('拖动滑杆调紫外线强弱，看看珊瑚白化（失去颜色）的风险怎么变。', 'Drag the slider to change UV strength and see how the risk of bleaching (losing colour) changes.')}</p>
       <input type="range" id="kmUV" min="1" max="12" step="1" value="5" style="width:100%">
       <div class="km-bars" id="kmUVOut"></div>
       <div class="modal-actions"><button class="btn primary" data-close>${pick('知道了', 'Got it')}</button></div>`,
@@ -175,9 +199,9 @@ const KNOW = {
         const bare = Math.min(100, uv * 8);
         const maa = Math.min(100, Math.max(3, uv * 8 - 34));
         out.innerHTML =
-          `<div class="km-row"><span>${pick('没有 MAA', 'No MAA')}</span><i><b style="width:${bare}%"></b></i><em>${bare}</em></div>` +
-          `<div class="km-row"><span>MAA ${pick('保护', 'shield')}</span><i><b style="width:${maa}%"></b></i><em>${maa}</em></div>` +
-          `<p class="small muted" style="margin-top:10px">${pick('UV 指数 ', 'UV index ')}${uv} · ${pick('数字只是示意，用来看趋势，不是实测值。', 'Illustrative numbers — a trend, not field data.')}</p>`;
+          `<div class="km-row"><span>${pick('没有 MAA', 'No MAA')}</span><i><b style="width:${bare}%"></b></i><em>${bare}%</em></div>` +
+          `<div class="km-row"><span>MAA ${pick('保护', 'shield')}</span><i><b style="width:${maa}%"></b></i><em>${maa}%</em></div>` +
+          `<p class="small muted" style="margin-top:10px">${pick('UV 就是紫外线。数字 1–12 表示强弱，越大越强；现在是 ', 'UV means ultraviolet light. The 1–12 scale shows its strength — higher is stronger. Now: ')}${uv}${pick(' 级。这只是示意，看趋势用，不是实测值。', '. Illustrative only — a trend, not a real measurement.')}</p>`;
       };
       slider.addEventListener('input', update);
       update();

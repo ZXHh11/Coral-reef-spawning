@@ -79,7 +79,7 @@ const RULES = [
   [/^第 (\d+) 晚$/, m => `Night ${m[1]}`],
   [/^日落后 (\d+) 小时(?: (\d+) 分)?$/, m => `Sunset +${m[1]}h${m[2] ? ' ' + m[2] + 'm' : ''}`],
   [/^日落后 (\d+) 小时$/, m => `Sunset +${m[1]}h`],
-  [/^(\d+) 题 · 全部答对才拿奖励$/, m => `${m[1]} questions · all correct for the reward`],
+  [/^(\d+) 题 · 全部答对才拿奖励$/, m => `${m[1]} ${m[1] === '1' ? 'question' : 'questions'} · all correct for the reward`],
   [/^\+([\d,]+)亿$/, m => `+${M(+m[1].replace(/,/g, ''))}`],
   [/^([\d,]+)亿$/, m => M(+m[1].replace(/,/g, ''))],
   [/^第 (\d+) 天$/, m => `Day ${m[1]}`],
@@ -257,11 +257,14 @@ function watch() {
 }
 
 /* ---------------- 切换 ---------------- */
-/* 三态循环：简体 → EN → 繁體 → 简体；按钮显示「点击后将切换到」的那一态 */
+/* 三个并列按钮，各自对应一种语言；当前语言高亮，点击直接切换 */
 const LANGS = ['zh', 'en', 'zh-hk'];
-function nextLang(cur) { return LANGS[(LANGS.indexOf(cur) + 1) % LANGS.length]; }
-function langBtnLabel(cur) {
-  return cur === 'zh' ? 'EN' : (cur === 'en' ? '繁體' : '简体');
+function syncLangButtons() {
+  document.querySelectorAll('.lang-switch [data-lang]').forEach(btn => {
+    const on = btn.getAttribute('data-lang') === CUR_LANG;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 function normalizeLang(v) {
   if (v === 'en' || v === 'zh-hk' || v === 'hk' || v === 'zh-tw' || v === 'zh-TW') {
@@ -291,8 +294,7 @@ function setLang(lang) {
   document.body.classList.toggle('lang-en', CUR_LANG === 'en');
   document.body.classList.toggle('lang-hk', CUR_LANG === 'zh-hk');
   applyLang();
-  const btn = $('#btnLang');
-  if (btn) btn.textContent = langBtnLabel(CUR_LANG);
+  syncLangButtons();
   if (CUR_LANG !== 'zh') watch();
 }
 
@@ -304,10 +306,12 @@ function initLang() {
   document.documentElement.lang = CUR_LANG === 'en' ? 'en' : (CUR_LANG === 'zh-hk' ? 'zh-HK' : 'zh-CN');
   document.body.classList.toggle('lang-en', CUR_LANG === 'en');
   document.body.classList.toggle('lang-hk', CUR_LANG === 'zh-hk');
-  const btn = $('#btnLang');
-  if (btn) {
-    btn.textContent = langBtnLabel(CUR_LANG);
-    btn.addEventListener('click', () => setLang(nextLang(CUR_LANG)));
-  }
+  document.querySelectorAll('.lang-switch [data-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-lang');
+      if (target !== CUR_LANG) setLang(target);
+    });
+  });
+  syncLangButtons();
   if (CUR_LANG !== 'zh') { applyLang(); watch(); }
 }

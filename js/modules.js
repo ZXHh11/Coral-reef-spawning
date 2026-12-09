@@ -331,20 +331,25 @@ const LAB = {
     };
     const nm = k => pick(names[k][0], names[k][1]);
     const nmT = k => pick(timeNames[k][0], timeNames[k][1]);
+    const logTimeLabel = k => pick(timeNames[k][0], ({ day: 'daytime', dusk: 'dusk', night: 'after dark', deep: 'late at night' })[k] || timeNames[k][1]);
 
     const seasonPool = ['spring', 'summer', 'autumn', 'winter'];
-    const st = {
-      season: seasonPool[Math.floor(Math.random() * 4)],
-      temp: 22 + Math.round(Math.random() * 14) / 2,
-      moon: Math.floor(Math.random() * 13),
-      time: ['day', 'dusk', 'night', 'deep'][Math.floor(Math.random() * 4)]
-    };
+    if (!State.labSt || typeof State.labSt !== 'object') {
+      State.labSt = {
+        season: seasonPool[Math.floor(Math.random() * 4)],
+        temp: 22 + Math.round(Math.random() * 14) / 2,
+        moon: Math.floor(Math.random() * 13),
+        time: ['day', 'dusk', 'night', 'deep'][Math.floor(Math.random() * 4)]
+      };
+    }
+    const st = State.labSt;
     let spawnLock = false;
     let attemptCount = 0;
     let archiveSeen = false;
 
     if (new URLSearchParams(location.search).get('spawn')) {
       st.season = 'summer'; st.temp = 27; st.moon = 3; st.time = 'night';
+      saveState();
     }
 
     /* ---- 判定（内部用，界面上不出现） ---- */
@@ -632,7 +637,8 @@ const LAB = {
             <p>成千上万个珊瑚虫在同一时刻释放精卵束。它们向上升，像一场倒着下的雪。</p>
             <p>到海面后束膜破裂，精卵混合，形成一条粉褐色的<b>卵带</b>，可以长达几公里——卫星都拍得到。</p>
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
-            <p style="margin-top:12px;color:#ffd166"><b>🔓 另外 5 个板块已解锁</b>——结构、卵细胞、地图、旅程、防晒霜都在等着。</p>
+            <p style="margin-top:12px;color:#ffd166">${pick('🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。', '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.')}</p>
+            <p class="small muted">${pick('想接着刚才的发现？推荐先看「精卵束剖面」——你看到的卵带，就是由无数个这样的精卵束组成的。', 'Want to follow up on what you just saw? Start with the bundle cross-section — the slick you witnessed is made of countless bundles like this one.')}</p>
             <p><a href="https://www.bilibili.com/video/BV1f54y1L7wT/" target="_blank" rel="noopener">▶ 看真实的大产卵视频（B 站）</a></p>
             <div class="modal-actions">
               <button class="btn primary" data-home>去看看解锁的板块</button>
@@ -690,7 +696,7 @@ const LAB = {
         <p class="kicker">观测记录</p>
         <h2>别人守过的夜</h2>
         <p style="margin-bottom:14px">这些是各地观测员留下的记录，不是规则。规律要你自己找。</p>
-        <p class="small muted" style="margin:-8px 0 12px">${pick('手机上表格按记录逐条显示，左右滑动可看更多列。', 'On phones each record appears as a card; swipe to see the rest.')}</p>
+        <p class="small muted" style="margin:-8px 0 12px">${pick('手机上按记录逐条显示，点开一条查看那晚的条件。', 'On phones each record appears as a card — tap one to see that night.')}</p>
         <div class="log-wrap">
           <table class="log-table">
             <thead><tr><th>礁区</th><th>日期</th><th>满月后</th><th>水温</th><th>潮差（cm）</th><th>开始时间</th><th>结果</th></tr></thead>
@@ -770,6 +776,7 @@ const LAB = {
         result
       });
       if (State.logs.length > 12) State.logs.shift();
+      State.logs.forEach((l, i) => { l.n = i + 1; });
       saveState();
     }
     function openLog() {
@@ -779,7 +786,7 @@ const LAB = {
             <label class="log-row">
               <input type="checkbox" data-log="${i}">
               <b>#${l.n}</b>
-              <span>${nm(l.season)} · ${l.temp.toFixed(1)}°C · ${moonLabelFor(l.moon)} · ${nmT(l.time)}</span>
+              <span>${nm(l.season)} · ${l.temp.toFixed(1)}°C · ${moonLabelFor(l.moon)} · ${logTimeLabel(l.time)}</span>
               <em class="${l.result === 'ok' ? 'pos' : 'neg'}">${l.result === 'ok' ? pick('产卵', 'spawned') : pick('无', 'none')}</em>
             </label>`).join('')
         : `<p class="small muted">${pick('还没有记录。去守一夜，回来就能比较。', 'No nights logged yet. Wait one out, then compare.')}</p>`;
@@ -803,7 +810,7 @@ const LAB = {
           [pick('水温', 'Water'), a => a.temp.toFixed(1) + '°C'],
           [pick('月相', 'Moon'), a => moonLabelFor(a.moon)],
           [pick('潮差', 'Range'), a => Math.round(TIDE[a.moon] * 100) + ' cm'],
-          [pick('时间', 'Time'), a => nmT(a.time)]
+          [pick('时间', 'Time'), a => logTimeLabel(a.time)]
         ];
         out.innerHTML = keys.map(([name, get]) => {
           const a = get(picked[0]), b = get(picked[1]);
@@ -812,7 +819,11 @@ const LAB = {
       };
       boxes.forEach(b => b.addEventListener('change', () => {
         const on = boxes.filter(x => x.checked);
-        if (on.length > 2) { b.checked = false; return; }
+        if (on.length > 2) {
+          b.checked = false;
+          toast(pick('最多只能勾选两条记录哦。', 'You can tick up to two nights.'));
+          return;
+        }
         compare();
       }));
     }
@@ -834,30 +845,30 @@ const LAB = {
           <div><b>${tideType()}</b><span>${pick('今天的潮型', 'tide type today')}</span></div>
         </div>
         <div class="tide-chart">${bars}</div>
-        <p class="small muted" style="text-align:center;margin:-4px 0 0">${pick('横轴：满月后第几天，柱高＝当天潮差', 'x: nights after full moon; bar height = range')}</p>
-        <p style="margin-top:14px">${pick('潮差每天都不一样。满月和新月时，太阳、月亮和地球排成一条线，两股引力叠加，涨落最大，叫<b>大潮</b>；到了上弦、下弦，两者互相抵消，涨落最小，叫<b>小潮</b>——大约在满月后第 7 天。',
+        <p class="small muted" style="text-align:center;margin:-4px 0 0">${pick('横轴：满月后第几晚，柱高＝当晚潮差', 'x: nights after full moon; bar height = range')}</p>
+        <p style="margin-top:14px">${pick('潮差每天都不一样。满月和新月时，太阳、月亮和地球排成一条线，两股引力叠加，涨落最大，叫<b>大潮</b>；到了上弦、下弦，两者互相抵消，涨落最小，叫<b>小潮</b>——大约在满月后第 7 晚。',
           'The range changes daily. At full and new moon the sun and moon pull in line, adding up to the biggest <b>spring tides</b>. At the quarters they partly cancel — the smallest <b>neap tides</b>, about 7 nights after full moon.')}</p>
         <p>${pick('产卵偏偏挑小潮：水流慢，精卵束能在海面停留几十分钟，而不是一升上去就被冲散。卵带能连成一片，受精率才高。所以「满月后」不是看月亮好看，是等潮水安静下来。',
           'Spawning waits for neap tides: slow water lets bundles linger on the surface for tens of minutes instead of being swept apart at once — that is how a slick forms and fertilisation succeeds.')}</p>
         <div class="modal-actions"><button class="btn primary" data-close>${pick('知道了', 'Got it')}</button></div>
       `, { wide: true });
       discover('tide-cycle', pick('潮汐的节奏', 'The tidal rhythm'),
-        pick('满月后第 7 天左右潮差最小、水流最缓，正是产卵窗口。',
-          'Around 7 nights after full moon the range is smallest and the water calmest.'), 50);
+        pick('满月后第 2–6 晚是产卵窗口；第 7 晚潮差最小，但窗口已经过去。',
+          'Nights 2–6 after full moon are the spawning window; night 7 has the smallest range, but the window has passed.'), 50);
     }
 
     /* ---- 事件 ---- */
     $$('#seasonSeg button', root).forEach(b => b.addEventListener('click', () => {
-      st.season = b.dataset.v; paint();
+      st.season = b.dataset.v; saveState(); paint();
     }));
     $$('#timeSeg button', root).forEach(b => b.addEventListener('click', () => {
-      st.time = b.dataset.v; paint();
+      st.time = b.dataset.v; saveState(); paint();
     }));
     $('#tempRange', root).addEventListener('input', e => {
-      st.temp = Number(e.target.value); paint();
+      st.temp = Number(e.target.value); saveState(); paint();
     });
     $('#moonRange', root).addEventListener('input', e => {
-      st.moon = Number(e.target.value); paint();
+      st.moon = Number(e.target.value); saveState(); paint();
     });
     $('#btnObserve', root).addEventListener('click', observe);
     $('#btnSpawn', root).addEventListener('click', attempt);
@@ -915,6 +926,14 @@ const BUNDLE = {
 
   render() {
     return `
+    <div class="scene-note" id="bundleNoteGuide">
+      <div class="sn-head">
+        <span class="sn-badge" id="bundleGuideBadge">${pick('第 1 步', 'Step 1')}</span>
+        <span class="sn-lead" id="bundleGuideLead">${pick('先切开精卵束', 'Cut the bundle open first')}</span>
+      </div>
+      <p class="sn-text" id="bundleGuideText">${pick('海面漂着一个小粉球。<b>点「切开看看」</b>，瞧瞧里面有什么。', 'A small pink ball drifts at the surface. <b>Tap "Cut it open"</b> to see what is inside.')}</p>
+    </div>
+
     <div class="bundle-wrap">
       <div class="stage-box" id="bundleStage">
         <div class="cover" id="bundleCover">
@@ -974,6 +993,40 @@ const BUNDLE = {
     const opened = new Set();
     let cut = false;
     let raceTimer = null;
+    const guideNote = $('#bundleNoteGuide', root);
+
+    /* ---- 引导：切开 → 逐层点开 → 答题 ---- */
+    function setGuide(step, lead, html, attn) {
+      $('#bundleGuideBadge', root).textContent = pick('第 ' + step + ' 步', 'Step ' + step);
+      $('#bundleGuideLead', root).textContent = lead;
+      $('#bundleGuideText', root).innerHTML = html;
+      const b = $('#btnCut', root);
+      if (b) b.classList.toggle('attention', attn === 'btnCut');
+      guideNote.classList.remove('flash'); void guideNote.offsetWidth; guideNote.classList.add('flash');
+    }
+    function allParts() {
+      const need = ['bundle-mucus', 'bundle-egg', 'bundle-sperm',
+        'sperm-head', 'sperm-mid', 'sperm-tail', 'sperm-acrosome'];
+      return need.every(k => State.parts && State.parts[k]);
+    }
+    function guide() {
+      if (allParts()) {
+        setGuide(3,
+          pick('看完了，去答题', 'All seen — take the quiz'),
+          pick('三层结构和精子的四个部位都看过了。想巩固，就点下面的<b>「结构看懂了？来答题」</b>。', 'You have seen all three layers and all four sperm parts. To consolidate, tap <b>"take the quiz"</b> below.'),
+          null);
+      } else if (cut) {
+        setGuide(2,
+          pick('逐层点开', 'Explore layer by layer'),
+          pick('从外到内<b>点黏液膜、卵细胞、中央精子团</b>；再点<b>「放大看一个精子」</b>，观察<b>头、中段、鞭毛、顶体和囊泡</b>。', 'From outside in, <b>tap the mucus coat, the egg and the central sperm mass</b>. Then tap <b>"Zoom in on one sperm"</b> and observe its <b>head, midpiece, flagellum, acrosome and vesicles</b>.'),
+          null);
+      } else {
+        setGuide(1,
+          pick('先切开精卵束', 'Cut the bundle open first'),
+          pick('海面漂着一个小粉球。<b>点「切开看看」</b>，瞧瞧里面有什么。', 'A small pink ball drifts at the surface. <b>Tap "Cut it open"</b> to see what is inside.'),
+          'btnCut');
+      }
+    }
 
     // 生成卵环
     const ring = $('#eggRing', root);
@@ -1016,6 +1069,7 @@ const BUNDLE = {
           <button data-jump="sperm">精子团</button>
         </div>`;
       $$('[data-jump]', info).forEach(b => b.addEventListener('click', () => showPart(b.dataset.jump)));
+      guide();
     }
 
     function showPart(part) {
@@ -1070,6 +1124,7 @@ const BUNDLE = {
         $('#btnRace', info).addEventListener('click', raceEgg);
         checkDone();
       }
+      guide();
     }
 
     function showSperm() {
@@ -1114,6 +1169,7 @@ const BUNDLE = {
         $('#spermInfo', info).innerHTML = SPERM_PARTS[key].html;
         collect('sperm-' + key, 300, SPERM_PARTS[key].name);
         checkDone();
+        guide();
       }));
     }
 
@@ -1282,6 +1338,7 @@ const BUNDLE = {
       if (!cut) return cutOpen();
       showPart(h.dataset.part);
     }));
+    guide();
   }
 };
 

@@ -14,7 +14,7 @@
 
 <header class="hud hidden" id="hud" data-page-node-id="SN5fsNwWVGGUE7kpWJDDVv">
   <button class="hud-back" id="btnHome" data-page-node-id="CdAwxfBcFNDaq83WsFTs4A">← 地图</button>
-  <div class="bank" data-page-node-id="JiA8GSghprQOovp6vGZttl">
+  <button class="bank" id="btnBankInfo" title="点开看目标说明" aria-label="目标说明" data-page-node-id="JiA8GSghprQOovp6vGZttl">
     <div class="bank-row" data-page-node-id="yRy5KmASoC9NQzsEAdVVFB">
       <span class="bank-ico" data-page-node-id="xxhyKvU3rSHjgFcuulEPfB">🪸</span>
       <span class="bank-label" data-page-node-id="8yttUv20nysBBtnuTxG5Z1">精卵束银行</span>
@@ -22,9 +22,13 @@
       <span class="bank-goal" data-no-i18n data-page-node-id="WfiEntLJggre64pBuiVgyo">/ 100,000亿</span>
     </div>
     <div class="bank-bar" data-page-node-id="JAhxwKMomcPtr3H6AACd2F"><i id="moneyBar" data-page-node-id="hDrPS4tesrIyQOj7IqPXzx"></i></div>
-  </div>
+  </button>
   <div class="hud-right" data-page-node-id="YjpSkASDKeKLO8lywsse18">
-    <button class="hud-chip lang" id="btnLang" aria-label="切换语言 / Switch language" title="切换语言：简体 / English / 繁體">EN</button>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="hud-chip lang" data-lang="zh" data-no-i18n title="简体中文 / Simplified Chinese">简体</button>
+      <button class="hud-chip lang" data-lang="zh-hk" data-no-i18n title="繁體中文 / Traditional Chinese (HK)">繁體</button>
+      <button class="hud-chip lang" data-lang="en" data-no-i18n title="English / 英文">EN</button>
+    </div>
     <button class="hud-chip" id="btnDex" data-page-node-id="hbrJkjHzy1C6Gjf7Y8CclA">🏅 发现 <b id="dexCount" data-page-node-id="EwVYQdFwpkk0Q2rme6NJoB">0</b></button>
     <button class="hud-chip ghost" id="btnReset" data-page-node-id="fbA7RdSJQNWaC7zhEYqqtJ">重置</button>
   </div>
@@ -68,6 +72,7 @@
       </div>
     </div>
     <div class="home-grid" id="homeGrid" data-page-node-id="obSPVquvTW406YWsqO4NkE"></div>
+    <p class="next-hint" id="nextHint" role="status">下一步：去「四个条件实验室」，守到一次大产卵。</p>
     <p class="home-foot" data-page-node-id="pWCsI1Xzus6DgpN8L2C60E">主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。</p>
   </section>
 

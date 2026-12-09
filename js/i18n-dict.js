@@ -200,8 +200,8 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水深水、月相、防晒霜都在等着。':
-    '🔓 The other 5 sections are open — structure, eggs, map, journey, sunscreen, all waiting.',
+  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。':
+    '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.',
   '▶ 看真实的大产卵视频（B 站）': '▶ Watch a real mass spawn (Bilibili)',
   '去看看解锁的板块': 'See what just unlocked',
   '留在实验室继续守': 'Stay and wait again',
@@ -371,6 +371,6 @@ const I18N_EN = {
   '珊瑚的太阳能板：给它糖和颜色，也决定它什么时候白化。':
     'The coral\'s solar panels: they supply sugar and colour, and decide when it bleaches.',
   '潮汐的节奏': 'The tidal rhythm',
-  '满月后第 7 天左右潮差最小、水流最缓，正是产卵窗口。':
-    'About 7 days after the full moon the tidal range is smallest and the water calmest — the spawning window.',
+  '满月后第 2–6 晚是产卵窗口；第 7 晚潮差最小，但窗口已经过去。':
+    'Nights 2–6 after full moon are the spawning window; night 7 has the smallest range, but the window has passed.',
 };

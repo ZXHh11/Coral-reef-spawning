@@ -36,8 +36,8 @@ Object.assign(I18N_EN, {
   '以蜡酯为主的油滴。它比水轻，把卵托向海面；也是幼虫后期的重要燃料。':
     'An oil droplet of wax esters. Lighter than water, it lifts the egg to the surface — and later fuels the larva.',
   '提供浮力': 'Provides buoyancy',
-  'A. millepora 的卵和幼虫干重里近 70% 是脂质':
-    'Nearly 70% of the dry weight of A. millepora eggs and larvae is lipid',
+  '鹿角珊瑚的卵和幼虫，干重里近 70% 都是脂质':
+    'Nearly 70% of the dry weight of staghorn coral eggs and larvae is lipid',
   '脂滴越大，漂得越久': 'Bigger droplets drift longer',
   '皮层颗粒': 'Cortical granules',
   '锁门装置': 'Door lock',
@@ -64,18 +64,18 @@ Object.assign(I18N_EN, {
   '卵浮在海面，正值热带夏季，紫外线最强。更麻烦的是，胚胎此时正在高速分裂、复制 DNA，损伤风险成倍放大。':
     'The egg floats at the surface in tropical summer, where UV peaks. Worse, the embryo is dividing fast and copying DNA — damage risk multiplies.',
   '珊瑚给卵装了两道防线：': 'The coral installs two lines of defence:',
-  'MAA：水溶性小分子，专门吸收 UVB':
-    '<b>MAA</b>: a water-soluble molecule that absorbs UVB',
+  'MAA：珊瑚自带的防晒物质，专门挡住最伤 DNA 的那段紫外线':
+    '<b>MAA</b>: the coral’s own sunscreen, blocking the UV that damages DNA most',
   '荧光蛋白：像一层光学屏蔽，挡住多余的光':
     '<b>Fluorescent proteins</b>: an optical shield that blocks excess light',
   '共生藻合成 MAA': '<b>Algae</b> make MAA',
   '母体组织转运': '<b>Mother\'s tissue</b> transports it',
   '卵细胞存起来': '<b>The egg</b> stores it',
-  '关键：动物自己没有合成 MAA 的莽草酸途径。所以防晒物质的原料，只能由共生藻提供。':
-    'Key point: animals <strong style="color:#ffd166">cannot</strong> make MAA — they lack the shikimate pathway. The raw material can only come from the algae.',
+  '关键：动物自己造不出这种防晒物质，只能靠共生藻合成，再由母体转运进卵。':
+    'Key point: animals <strong style="color:#ffd166">cannot</strong> make this sunscreen — only the algae can. The mother then passes it into the egg.',
   '这条链说明了什么？': 'So what does this chain tell us?',
-  '证据：浅水（3 米）母体的卵，MAA 浓度高，在 UVB 下存活率也高；深水（24 米）母体的卵，MAA 少、死亡率明显更高。卵里的 MAA 浓度和母体一致——说明这是母体提前存进去的。':
-    '<b>Evidence:</b> eggs from shallow (3 m) mothers carry more MAA and survive UVB better; eggs from deep (24 m) mothers carry less and die far more often. Egg MAA matches the mother — proof she stockpiled it in advance.',
+  '证据：浅水（3 米）母体的卵，MAA 浓度高，在强紫外下存活率也高；深水（24 米）母体的卵，MAA 少、死亡率明显更高。卵里的 MAA 浓度和母体一致——说明这是母体提前存进去的。':
+    '<b>Evidence:</b> eggs from shallow (3 m) mothers carry more MAA and survive strong UV better; eggs from deep (24 m) mothers carry less and die far more often. Egg MAA matches the mother — proof she stockpiled it in advance.',
   '为什么带共生藻': 'Why carry algae',
   '多数珊瑚的卵，其实是"空"的': 'Most coral eggs are actually "empty"',
   '水平传递 · 大多数造礁珊瑚': 'Horizontal transmission · most reef corals',
@@ -84,11 +84,11 @@ Object.assign(I18N_EN, {
   '好处：子代能挑选适合新环境的藻株。':
     'Upside: offspring can choose algae suited to their new home.',
   '垂直传递 · 少数种类': 'Vertical transmission · a few species',
-  '母体直接把藻打包进卵，比如 Montipora incrassata。':
-    'The mother packs algae into the egg, as in Montipora incrassata.',
+  '母体直接把藻打包进卵，比如表孔珊瑚。':
+    'The mother packs algae into the egg, as in table corals.',
   '好处：一出生自带太阳能板；代价：脂滴更小。':
     'Upside: solar panels from birth. Cost: smaller lipid droplets.',
-  '装备认全了？来答题': 'Know the kit? Try the quiz',
+  '装备看过了？来答题': 'Seen the kit? Try the quiz',
   '浮力从哪来': 'Where the buoyancy comes from',
   '卵里的蜡酯脂滴比水轻，把卵托到海面。': 'Wax-ester droplets are lighter than water and lift the egg to the surface.',
   '自带太阳能板': 'Born with solar panels',
@@ -190,8 +190,8 @@ Object.assign(I18N_EN, {
     'Cilia appear and it can swim. It drifts for days to weeks, barely feeding, running on the lipids packed into the egg.',
   '数天–数周': 'Days to weeks',
   '附着变态': 'Settlement and metamorphosis',
-  '被珊瑚藻（crustose coralline algae）的化学信号"点名"，落到礁石上，变态成一个珊瑚虫，再不断出芽长成群体。':
-    'Chemical cues from crustose coralline algae call it down. It settles on rock, metamorphoses into a polyp, and buds into a colony.',
+  '被珊瑚礁上一种红藻释放的化学信号"点名"，落到礁石上，变成一只珊瑚虫，再不断出芽长成一大片。':
+    'Chemical cues from a red alga on the reef call it down. It settles on rock, becomes one coral polyp, and buds into a colony.',
   '满月后的夜晚 · 礁区水层剖面（示意）': 'Night after full moon · reef water column (schematic)',
   '▶ 自动播放': '▶ Auto-play',
   '⏸ 暂停': '⏸ Pause',
@@ -241,39 +241,39 @@ Object.assign(I18N_EN, {
   '满月不是开关，是时钟': 'The full moon is a clock, not a switch',
   '满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。':
     'Before full moon the moonlight brightens night by night and corals "set their watches" with light-sensitive proteins. After the full moon the light starts to fade and the spawning window opens.',
-  '满月之后第几天': 'Days after the full moon',
-  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。':
+  '满月之后第几晚': 'Nights after the full moon',
+  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几晚。':
     'On the full moon the tide range peaks and currents run hardest, which scatters bundles — so corals wait a few more days.',
-  '第 1 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 1</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 2 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 2</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 3 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 3</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 4 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 4</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 5 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 5</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 6 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
-    '<b>Day 6</b>: still bright, tidal range shrinking. This is the first half of the window.',
-  '第 7 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。':
-    '<b>Day 7</b>: last quarter, smallest tidal range and calmest water — the easiest night for bundles to linger and mix.',
-  '第 8 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。':
-    '<b>Day 8</b>: the tail of the window. Later than this, moonlight is too weak to keep the reef in sync.',
-  '第 9 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。':
-    '<b>Day 9</b>: the tail of the window. Later than this, moonlight is too weak to keep the reef in sync.',
-  '第 10 天：窗口已经过去。下一次，要等下一个满月。':
-    '<b>Day 10</b>: the window has closed. The next chance is the next full moon.',
+  '第 1 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 1</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 2 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 2</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 3 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 3</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 4 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 4</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 5 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 5</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 6 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。':
+    '<b>Night 6</b>: still bright, tidal range shrinking. This is the first half of the window.',
+  '第 7 晚：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。':
+    '<b>Night 7</b>: last quarter, smallest tidal range and calmest water — the easiest night for bundles to linger and mix.',
+  '第 8 晚：窗口的尾巴。再晚，月光太弱，同步信号就散了。':
+    '<b>Night 8</b>: the tail of the window. Later than this, moonlight is too weak to keep the reef in sync.',
+  '第 9 晚：窗口的尾巴。再晚，月光太弱，同步信号就散了。':
+    '<b>Night 9</b>: the tail of the window. Later than this, moonlight is too weak to keep the reef in sync.',
+  '第 10 晚：窗口已经过去。下一次，要等下一个满月。':
+    '<b>Night 10</b>: the window has closed. The next chance is the next full moon.',
   '两个作用': 'Two jobs',
   '光对表，潮水选日子': 'Light sets the clock, tides pick the night',
-  '月光：满月前逐渐增强，作为同步信号，让整片礁区对到同一天。':
-    '<b>Moonlight</b>: brightening towards full moon, the synchronising signal that puts the whole reef on one date.',
+  '月光：满月前逐渐增强，作为同步信号，让整片礁区对到同一晚。':
+    '<b>Moonlight</b>: brightening towards full moon, the synchronising signal that puts the whole reef on the same night.',
   '潮汐：满月后进入小潮期，潮差变小、水流变缓，精卵才能在海面停留、混合。':
     '<b>Tides</b>: after full moon comes the neap phase — smaller range, gentler flow, so gametes can linger and mix.',
   '一个反例': 'A counter-example',
   '新月也会产卵，但不是大爆发': 'New moon spawns exist, but they are not the big one',
-  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。':
-    'A few species spawn around the new moon, but the biggest mass events are anchored to 2–6 days after full moon.',
+  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 晚。':
+    'A few species spawn around the new moon, but the biggest mass events are anchored to 2–6 nights after full moon.',
   '如果改成新月会怎样？': 'What if it were the new moon?',
   '反例': 'Counter-example',
   '新月也能产卵，但规模不同': 'New moon works too — at a different scale',
@@ -288,14 +288,14 @@ Object.assign(I18N_EN, {
   '小潮': 'Neap tide',
   '满月后约一周是下弦，潮差最小、水流最缓。':
     'About a week after full moon comes last quarter: smallest tidal range, calmest flow.',
-  '窗口边缘': 'Edge of the window',
-  '满月后 9 天左右，产卵窗口逐渐关闭。':
-    'Around nine days after full moon the window closes.',
+  '窗口已过': 'Window passed',
+  '满月后第 9 晚，产卵窗口（第 2–6 晚）早已关闭。':
+    'Night 9 after full moon — the spawning window (nights 2–6) closed long ago.',
   '新月的例外': 'The new-moon exception',
   '少数珊瑚在新月产卵，但大爆发通常在满月后。':
     'A few corals spawn at new moon, but mass events follow the full moon.',
-  '满月后第 7 天 · 下弦 · 潮差最小': 'Day 7 after full moon · last quarter · smallest range',
-  '满月后第 7 天 · 下弦，潮差最小': 'Day 7 after full moon · last quarter, smallest range',
+  '满月后第 7 晚 · 下弦 · 潮差最小': 'Night 7 after full moon · last quarter · smallest range',
+  '满月后第 7 晚 · 下弦，潮差最小': 'Night 7 after full moon · last quarter, smallest range',
 
   /* ================= 板块 7：压力模拟 ================= */
   '珊瑚健康度': 'Coral health',
@@ -372,7 +372,7 @@ Object.assign(I18N_EN, {
   '收下': 'Take it',
   '放进档案': 'Add to notes',
   '🔓 主实验完成 · 另外 7 个板块已解锁':
-    '🔓 Main lab complete · the other 5 sections are open',
+    '🔓 Main lab complete · the other 7 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
     'Answer everything correctly to bank the gametes. Retries are fine, but the reward is paid once.',
@@ -432,10 +432,10 @@ Object.assign(I18N_EN, {
 });
 
 Object.assign(I18N_EN, {
-  '第 11 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 11</b>: the window has closed. The next chance is the next full moon.',
-  '第 12 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 12</b>: the window has closed. The next chance is the next full moon.',
-  '第 13 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 13</b>: the window has closed. The next chance is the next full moon.',
-  '第 14 天：窗口已经过去。下一次，要等下一个满月。': '<b>Day 14</b>: the window has closed. The next chance is the next full moon.',
+  '第 11 晚：窗口已经过去。下一次，要等下一个满月。': '<b>Night 11</b>: the window has closed. The next chance is the next full moon.',
+  '第 12 晚：窗口已经过去。下一次，要等下一个满月。': '<b>Night 12</b>: the window has closed. The next chance is the next full moon.',
+  '第 13 晚：窗口已经过去。下一次，要等下一个满月。': '<b>Night 13</b>: the window has closed. The next chance is the next full moon.',
+  '第 14 晚：窗口已经过去。下一次，要等下一个满月。': '<b>Night 14</b>: the window has closed. The next chance is the next full moon.',
 });
 
 /* ================= 主实验：引导 / 温度分区 / 潮汐卡 ================= */
@@ -496,21 +496,21 @@ Object.assign(I18N_EN, {
   '满月不是开关，是时钟': 'The moon is a clock, not a switch',
   '满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。':
     'Before full moon, moonlight grows night by night and corals set their internal clock with light-sensitive proteins. After full moon, the light fades and the spawning window opens.',
-  '满月之后第几天': 'Days after full moon',
-  '0 天': '0 days',
-  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。':
+  '满月之后第几晚': 'Nights after full moon',
+  '0 晚': '0 nights',
+  '满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几晚。':
     'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.',
   '两个作用': 'Two roles',
   '光对表，潮水选日子': 'Light sets the clock, tides pick the day',
   '月光': 'Moonlight',
-  '满月前逐渐增强，作为同步信号，让整片礁区对到同一天。':
+  '满月前逐渐增强，作为同步信号，让整片礁区对到同一晚。':
     'It grows before full moon as a sync signal, bringing the whole reef to the same night.',
   '潮汐': 'Tides',
   '满月后进入小潮期，潮差变小、水流变缓，精卵才能在海面停留、混合。':
     'After full moon comes neap tides: a smaller range and slower current, so bundles can linger and mix at the surface.',
   '一个反例': 'A counter-example',
   '新月也会产卵，但不是大爆发': 'New moon also brings spawning — just not the big one',
-  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。':
+  '少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 晚。':
     'A few species spawn around new moon. But the biggest mass spawnings sit 2–6 nights after full moon.',
   '如果改成新月会怎样？': 'What if it were new moon?',
   '月相搞懂了？来答题': 'Got the moon? Take the quiz',

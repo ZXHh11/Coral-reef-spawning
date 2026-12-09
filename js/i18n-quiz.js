@@ -5,12 +5,12 @@ Object.assign(I18N_EN, {
   /* 通用选项 / 时间单位 */
   '1 个': '1', '2 个': '2', '4 个': '4', '10 个': '10',
   '1 个月': '1 month',
-  '2–6 天': '2–6 days',
+  '2–6 晚': 'Nights 2–6',
   '2–4 小时': '2–4 hours',
   '24–36 小时': '24–36 hours',
   '10 分钟': '10 minutes',
   '2 小时': '2 hours',
-  '15 天': '15 days',
+  '满月后 15 晚': '15 nights after full moon',
   '全年': 'All year',
   '不确定': 'Not sure',
   '更多': 'More', '更少': 'Less', '一样': 'The same', '没有': 'None',
@@ -44,7 +44,7 @@ Object.assign(I18N_EN, {
   '带，但会排掉': 'Yes, but they expel them', '只有深水种带': 'Only deep-water species do',
   '日照变长': 'Longer daylight', '下大雨': 'Heavy rain',
   '水温回升到 26–29°C': 'Water back to 26–29°C', '刮台风': 'A typhoon',
-  '新月': 'New moon', '满月后 2–6 天': '2–6 days after full moon',
+  '新月': 'New moon', '满月后 2–6 晚': 'Nights 2–6 after full moon',
   '日落后 1–2 小时': '1–2 hours after sunset', '中午时分': 'Midday',
   '满月当天太亮了': 'The full moon is too bright',
   '满月后潮汐更稳定、水流更缓': 'Tides settle and currents calm after full moon',
@@ -73,8 +73,8 @@ Object.assign(I18N_EN, {
   '黑暗能避开白天活跃的捕食者；傍晚水流也相对平缓，利于精卵相遇。':
     'Darkness avoids daytime predators, and evening currents are gentler, which helps gametes meet.',
   '如果只满足 3 个条件，会发生什么？': 'What happens if only 3 of the 4 conditions are met?',
-  '四个条件是"与"的关系，缺一个就不触发。这是珊瑚避免在错误时间浪费配子的策略。':
-    'The four are an AND gate — miss one and nothing fires. It keeps corals from wasting gametes at the wrong time.',
+  '四个条件要同时满足，缺一个就不产卵。这是珊瑚避免在错误时间浪费精卵的办法。':
+    'All four must be met — miss one and nothing happens. It keeps corals from wasting eggs and sperm at the wrong time.',
 
   /* ---- 精卵束题库 ---- */
   '精卵束里，精子团在什么位置？': 'Where is the sperm mass inside a bundle?',
@@ -90,8 +90,8 @@ Object.assign(I18N_EN, {
   '卵细胞里提供浮力的主要是？': 'What mainly provides buoyancy in the egg?',
   '脂滴以蜡酯为主，比水轻，把卵托向海面。': 'Lipid droplets are mostly wax esters, lighter than water, lifting the egg to the surface.',
   'MAA（防晒物质）主要来自？': 'Where does MAA (the sunscreen) come from?',
-  '动物没有合成 MAA 的莽草酸途径，只能靠共生藻合成，再由母体转运。':
-    'Animals lack the shikimate pathway, so the algae make MAA and the mother transports it.',
+  '动物造不出 MAA，只能靠共生藻合成，再由母体转运到卵里。':
+    'Animals cannot make MAA — the algae make it and the mother passes it into the egg.',
   '多数造礁珊瑚的卵带共生藻吗？': 'Do most reef-coral eggs carry symbiotic algae?',
   '多数是水平传递：卵和幼虫都不带藻，附着后才从海水里获取。少数种类才垂直传递。':
     'Most use horizontal transmission: neither eggs nor larvae carry algae; they pick them up after settling. A few species transmit vertically.',
@@ -115,8 +115,8 @@ Object.assign(I18N_EN, {
   '大约 24–36 小时，胚胎发育成有纤毛、能游动的浮浪幼虫。':
     'About 24–36 hours: the embryo becomes a ciliated, swimming planula.',
   '浮浪幼虫靠什么找到落脚点？': 'How does a planula find a place to settle?',
-  '珊瑚藻（crustose coralline algae）释放化学信号，诱导幼虫附着、变态。':
-    'Crustose coralline algae release chemical cues that trigger settlement and metamorphosis.',
+  '珊瑚礁上的一种红藻会释放化学信号，引导幼虫落下、变成珊瑚虫。':
+    'A red alga on the reef releases chemical cues that guide the larva down to become a polyp.',
 
   /* ---- 深浅水题库 ---- */
   '浅水母体的卵，防晒物质通常？': 'Eggs from shallow mothers usually carry…',
@@ -129,13 +129,13 @@ Object.assign(I18N_EN, {
     'Shallow mothers\' eggs are better protected and survive better, so they supply more recruits.',
 
   /* ---- 月相题库 ---- */
-  '大产卵通常在满月后几天？': 'Mass spawning usually happens how many days after full moon?',
-  '满月之后的 2–6 天，是大多数造礁珊瑚的产卵窗口。':
-    'Days 2–6 after full moon are the spawning window for most reef corals.',
+  '大产卵通常在满月后第几晚？': 'On which nights after full moon does mass spawning usually happen?',
+  '满月之后的 2–6 晚，是大多数造礁珊瑚的产卵窗口。':
+    'Nights 2–6 after full moon are the spawning window for most reef corals.',
   '满月后一周左右，潮水有什么特点？': 'About a week after full moon, the tide is…',
   '满月后约一周是下弦，潮差最小，水流最缓，利于精卵停留。':
     'About a week later comes last quarter: smallest tidal range and calmest water, ideal for gametes to linger.',
   '珊瑚怎么"知道"月亮的变化？': 'How do corals "know" the moon is changing?',
-  '珊瑚体内的光敏蛋白（如隐花色素）能感知月光强弱的变化，用来对表。':
-    'Light-sensitive proteins such as cryptochromes detect changes in moonlight and set their clock.'
+  '珊瑚能感知月光一夜夜变亮，就像看着月亮“对时间”，等到满月之后才产卵。':
+    'Corals sense the moonlight growing night by night — like setting a clock by the moon — and spawn only after full moon.'
 });

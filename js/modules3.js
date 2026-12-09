@@ -224,7 +224,7 @@ const MOON = {
         <span class="sn-badge" id="moonGuideBadge">${pick('第 1 步', 'Step 1')}</span>
         <span class="sn-lead" id="moonGuideLead">${pick('拖动滑杆找窗口', 'Drag to find the window')}</span>
       </div>
-      <p class="sn-text" id="moonGuideText">${pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.')}</p>
+      <p class="sn-text" id="moonGuideText">${pick('拖动「满月之后第几晚」的滑杆，看看月光和潮差怎么变。找出<b>产卵窗口是哪几晚</b>（答案和主实验一致：第 2–6 晚）。然后<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "nights after full moon" slider and watch the moonlight and tide. Find <b>which nights are the spawning window</b> — same as the main lab: nights 2–6. Then <b>tap 3, 7 and 9</b> on the calendar for clues.')}</p>
     </div>
 
     <div class="moon-layout">
@@ -241,11 +241,11 @@ const MOON = {
         <h3>满月不是开关，是时钟</h3>
         <p>满月前，月光一夜夜变亮，珊瑚用体内的光敏蛋白"对表"。等到满月之后，月光开始变弱，产卵的窗口打开。</p>
         <div class="ctrl" style="margin-top:14px">
-          <div class="ctrl-head"><label>满月之后第几天</label><span id="moonDay">${pick('0 天', '0 days')}</span></div>
+          <div class="ctrl-head"><label>满月之后第几晚</label><span id="moonDay">${pick('满月当晚', 'Full-moon night')}</span></div>
           <input type="range" id="moonSlider" min="0" max="14" step="1" value="0">
         </div>
         <div class="cal-strip" id="calStrip"></div>
-        <div class="note" id="moonNote">${pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.')}</div>
+        <div class="note" id="moonNote">${pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几晚。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.')}</div>
       </div>
     </div>
 
@@ -254,14 +254,14 @@ const MOON = {
         <p class="kicker">两个作用</p>
         <h3>光对表，潮水选日子</h3>
         <ul style="margin:12px 0 0 18px;font-size:13px;line-height:2;color:#8fb3c4">
-          <li><b style="color:#fff">月光</b>：满月前逐渐增强，作为同步信号，让整片礁区对到同一天。</li>
+          <li><b style="color:#fff">月光</b>：满月前逐渐增强，作为同步信号，让整片礁区对到同一晚。</li>
           <li><b style="color:#fff">潮汐</b>：满月后进入小潮期，潮差变小、水流变缓，精卵才能在海面停留、混合。</li>
         </ul>
       </div>
       <div class="card">
         <p class="kicker">一个反例</p>
         <h3>新月也会产卵，但不是大爆发</h3>
-        <p>少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 天。</p>
+        <p>少数种类会在新月前后产卵。但规模最大的"大产卵"，通常锚定在满月之后的 2–6 晚。</p>
         <button class="btn" style="margin-top:12px" id="btnNewMoon">如果改成新月会怎样？</button>
       </div>
     </div>
@@ -295,11 +295,11 @@ const MOON = {
       } else if (day > 0) {
         setGuide(2,
           pick('点日历上的 3、7、9', 'Tap days 3, 7 and 9'),
-          pick('滑杆已经动了。现在<b>点日历上的 3、7、9</b> 三天，各有线索；把三条都收齐，这个板块就完成了。', 'You have moved the slider. Now <b>tap days 3, 7 and 9</b> on the calendar — each hides a clue. Collect all three to finish.'));
+          pick('滑杆已经动了。现在<b>点日历上的 3、7、9</b> 三晚，各有线索；把三条都收齐，这个板块就完成了。', 'You have moved the slider. Now <b>tap nights 3, 7 and 9</b> on the calendar — each hides a clue. Collect all three to finish.'));
       } else {
         setGuide(1,
           pick('拖动滑杆找窗口', 'Drag to find the window'),
-          pick('把「满月之后第几天」的滑杆，从第 0 天拖到第 9 天，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "days after full moon" slider from day 0 to 9 and watch the moonlight and tide. Then <b>tap days 3, 7 and 9</b> on the calendar — the clues are there.'));
+          pick('把「满月之后第几晚」的滑杆，从第 0 晚拖到第 9 晚，看月光和潮差怎么变。接着<b>点日历上的 3、7、9</b>，那里藏着线索。', 'Drag the "nights after full moon" slider from night 0 to 9 and watch the moonlight and tide. Then <b>tap nights 3, 7 and 9</b> on the calendar — the clues are there.'));
       }
     }
 
@@ -308,19 +308,19 @@ const MOON = {
     }
 
     function label(d) {
-      if (d === 0) return pick('满月当天 · 潮差最大', 'Full moon · largest tidal range');
-      if (d === 7) return pick('满月后第 7 天 · 下弦，潮差最小', 'Day 7 after full moon · last quarter, smallest range');
-      if (d >= 1 && d <= 9) return pick('满月后第 ' + d + ' 天 · 产卵窗口内', 'Day ' + d + ' after full moon · in the spawning window');
-      if (d >= 10) return pick('满月后第 ' + d + ' 天 · 窗口已过', 'Day ' + d + ' after full moon · window passed');
-      return pick('满月后第 ' + d + ' 天', 'Day ' + d + ' after full moon');
+      if (d === 0) return pick('满月当晚 · 潮差最大', 'Full-moon night · largest tidal range');
+      if (d === 1) return pick('满月后第 1 晚 · 窗口还没开', 'Night 1 after full moon · window not open yet');
+      if (d >= 2 && d <= 6) return pick('满月后第 ' + d + ' 晚 · 产卵窗口内', 'Night ' + d + ' after full moon · in the spawning window');
+      if (d === 7) return pick('满月后第 7 晚 · 下弦，潮差最小', 'Night 7 after full moon · last quarter, smallest tidal range');
+      return pick('满月后第 ' + d + ' 晚 · 窗口已过', 'Night ' + d + ' after full moon · window passed');
     }
 
     function paint() {
       $('#bigMoon', root).innerHTML = moonSVG(day);
-      $('#moonDay', root).textContent = day + pick(' 天', ' days');
+      $('#moonDay', root).textContent = day === 0 ? pick('满月当晚', 'Full-moon night') : pick('第 ' + day + ' 晚', 'Night ' + day + ' after full moon');
       $('#tideBar', root).style.width = Math.round(tideValue(day) * 100) + '%';
       let cap = label(day);
-      if (day === 7) cap = pick('满月后第 7 天 · 下弦 · 潮差最小', 'Day 7 after full moon · last quarter · smallest range');
+      if (day === 7) cap = pick('满月后第 7 晚 · 下弦 · 潮差最小，窗口已过', 'Night 7 after full moon · last quarter · smallest range, window passed');
       $('#moonCap', root).textContent = cap;
 
       const clueDay = { 3: 'moon-delay', 7: 'moon-neap', 9: 'moon-edge' };
@@ -334,20 +334,18 @@ const MOON = {
 
       const note = $('#moonNote', root);
       if (day === 0) {
-        note.innerHTML = pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几天。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.');
+        note.innerHTML = pick('满月当天潮差最大、水流最急。精卵束容易被冲散，所以珊瑚会再等几晚。', 'On full moon the tidal range is largest and the current strongest. Bundles get torn apart, so corals wait a few more nights.');
       } else if (day >= 1 && day <= 6) {
-        note.innerHTML = pick('第 <b>' + day + '</b> 天：月光还够亮，潮差在变小。这是产卵窗口的前半段。', 'Day <b>' + day + '</b>: moonlight still bright, the range shrinking. First half of the spawning window.');
+        note.innerHTML = pick('第 <b>' + day + '</b> 晚：月光还够亮，潮差在变小。这是产卵窗口的前半段。', 'Night <b>' + day + '</b>: moonlight still bright, the range shrinking. First half of the spawning window.');
       } else if (day === 7) {
-        note.innerHTML = pick('第 <b>7</b> 天：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。', 'Day <b>7</b>: last quarter, smallest range and slowest current. Bundles linger and mix at the surface.');
-      } else if (day === 8 || day === 9) {
-        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口的尾巴。再晚，月光太弱，同步信号就散了。', 'Day <b>' + day + '</b>: the tail of the window. Any later and the moonlight fades, scattering the signal.');
+        note.innerHTML = pick('第 <b>7</b> 晚：下弦，潮差最小、水流最缓。精卵束最容易在海面停留、混合。', 'Night <b>7</b>: last quarter, smallest range and slowest current. Bundles linger and mix at the surface.');
       } else {
-        note.innerHTML = pick('第 <b>' + day + '</b> 天：窗口已经过去。下一次，要等下一个满月。', 'Day <b>' + day + '</b>: the window has passed. Next time, wait for the next full moon.');
+        note.innerHTML = pick('第 <b>' + day + '</b> 晚：产卵窗口已经过去（窗口是第 2–6 晚）。即使潮水更安静，大多数珊瑚也不会再产卵，下一次要等下一个满月。', 'Night <b>' + day + '</b>: the spawning window has passed (it is nights 2–6). Even if the water calms, most corals will not spawn again — wait for the next full moon.');
       }
 
       if (day === 3) discover('moon-delay', '为什么不选满月当天', '满月当天潮差最大、水流最急，精卵束容易被冲散。', 50);
       if (day === 7) discover('moon-neap', '小潮', '满月后约一周是下弦，潮差最小、水流最缓。', 50);
-      if (day === 9) discover('moon-edge', '窗口边缘', '满月后 9 天左右，产卵窗口逐渐关闭。', 50);
+      if (day === 9) discover('moon-edge', '窗口已过', '满月后第 9 晚，产卵窗口（第 2–6 晚）早已关闭。', 50);
       if (clueKeys.every(k => State.eggs[k]) && !State.parts['moon-all']) {
         State.parts['moon-all'] = true;
         saveState();
@@ -654,7 +652,7 @@ const SUNSCREEN = {
       verdict(s);
 
       if (s.total >= 8) {
-        collect('sun-run1', 300, pick('第一次压力模拟', 'First pressure run'));
+        collect('sun-run1', 200, pick('第一次压力模拟', 'First pressure run'));
         State.parts['sun-runs'] = (State.parts['sun-runs'] || 0) + 1;
         saveState();
       }
@@ -666,14 +664,14 @@ const SUNSCREEN = {
       if (st.temp <= 1 && st.vis >= 600 && st.prep === 'chemical') {
         discover('sun-local', pick('局部放大', 'A local amplifier'),
           pick('半封闭海湾里，防晒成分会累积到伤到幼虫的浓度。',
-            'In a semi-enclosed bay, sunscreen ingredients build up to levels that harm larvae.'), 200);
+            'In a semi-enclosed bay, sunscreen ingredients build up to levels that harm larvae.'), 100);
       }
       if (s.total >= 8 && (st.prep === 'shirt' || st.prep === 'mineral') && !State.parts['sun-good']) {
         State.parts['sun-good'] = true;
         saveState();
         discover('sun-ready', pick('不下水的防晒', 'Sun protection that stays out of the water'),
           pick('物理遮挡不给海水增加任何东西，是礁区最友好的方案。',
-            'Covering up adds nothing to the water — the reef-friendliest option.'), 200);
+            'Covering up adds nothing to the water — the reef-friendliest option.'), 100);
       }
       if ((State.parts['sun-runs'] || 0) >= 2 && !State.modules.sunscreen) markDone('sunscreen');
     }
@@ -743,7 +741,7 @@ const QUIZZES = {
     }, {
       q: '下面哪些属于"对的时间"？',
       multi: true,
-      options: ['新月', '满月后 2–6 天', '日落后 1–2 小时', '中午时分'],
+      options: ['新月', '满月后 2–6 晚', '日落后 1–2 小时', '中午时分'],
       answer: [1, 2],
       why: '大产卵发生在满月之后的几个夜晚，具体时刻是日落后 1–2 小时。'
     }],
@@ -762,7 +760,7 @@ const QUIZZES = {
       q: '如果只满足 3 个条件，会发生什么？',
       options: ['珊瑚会产卵，但数量少', '珊瑚不会产卵', '珊瑚会死亡', '没有影响'],
       answer: [1],
-      why: '四个条件是"与"的关系，缺一个就不触发。这是珊瑚避免在错误时间浪费配子的策略。'
+      why: '四个条件要同时满足，缺一个就不产卵。这是珊瑚避免在错误时间浪费精卵的办法。'
     }]
   },
 
@@ -798,7 +796,7 @@ const QUIZZES = {
       q: 'MAA（防晒物质）主要来自？',
       options: ['珊瑚自己合成', '共生藻', '海水', '食物'],
       answer: [1],
-      why: '动物没有合成 MAA 的莽草酸途径，只能靠共生藻合成，再由母体转运。'
+      why: '动物造不出 MAA，只能靠共生藻合成，再由母体转运到卵里。'
     }],
     hard: [{
       q: '多数造礁珊瑚的卵带共生藻吗？',
@@ -846,7 +844,7 @@ const QUIZZES = {
       q: '浮浪幼虫靠什么找到落脚点？',
       options: ['阳光', '珊瑚藻的化学信号', '磁场', '同伴叫声'],
       answer: [1],
-      why: '珊瑚藻（crustose coralline algae）释放化学信号，诱导幼虫附着、变态。'
+      why: '珊瑚礁上的一种红藻会释放化学信号，引导幼虫落下、变成珊瑚虫。'
     }]
   },
 
@@ -873,10 +871,10 @@ const QUIZZES = {
 
   moon: {
     easy: [{
-      q: '大产卵通常在满月后几天？',
-      options: ['0 天', '2–6 天', '15 天', '不确定'],
+      q: '大产卵通常在满月后第几晚？',
+      options: ['满月当晚', '满月后 2–6 晚', '满月后 15 晚', '不确定'],
       answer: [1],
-      why: '满月之后的 2–6 天，是大多数造礁珊瑚的产卵窗口。'
+      why: '满月之后的 2–6 晚，是大多数造礁珊瑚的产卵窗口。'
     }],
     medium: [{
       q: '满月后一周左右，潮水有什么特点？',
@@ -888,7 +886,7 @@ const QUIZZES = {
       q: '珊瑚怎么"知道"月亮的变化？',
       options: ['看日历', '光敏蛋白感知月光', '听声音', '靠水温'],
       answer: [1],
-      why: '珊瑚体内的光敏蛋白（如隐花色素）能感知月光强弱的变化，用来对表。'
+      why: '珊瑚能感知月光一夜夜变亮，就像看着月亮"对时间"，等到满月之后才产卵。'
     }]
   }
 };

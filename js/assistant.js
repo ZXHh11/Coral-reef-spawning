@@ -79,7 +79,7 @@ const QA_KB = [
     kw: ['卵细胞', '卵子', '脂滴', '防晒', 'MAA', 'egg cell', 'lipid', 'yolk', 'sunblock in egg', 'uv'],
     q: { zh: '卵细胞为什么自带防晒和浮力？', en: 'Why do eggs carry their own sunscreen and buoyancy?' },
     a: {
-      zh: '卵要浮到海面，而海面正是紫外线最强的地方，胚胎又正在高速复制 DNA，最怕损伤。脂滴（蜡酯）比水轻，负责浮力；MAA 吸收 UVB，是母体提前存进去的。动物自己造不出 MAA，原料只能来自共生藻。',
+      zh: '卵要浮到海面，而海面正是紫外线最强的地方，胚胎又正在高速复制 DNA，最怕损伤。脂滴（蜡酯）比水轻，负责浮力；MAA 能挡住最伤 DNA 的那段紫外线，是母体提前存进去的。动物自己造不出 MAA，原料只能来自共生藻。',
       en: 'Eggs rise to the surface, where UV is strongest, exactly while the embryo is copying DNA fast. Lipid droplets (wax esters) are lighter than water and provide buoyancy; MAA absorbs UVB and is stockpiled by the mother. Animals cannot make MAA — the raw material comes from their symbiotic algae.'
     }
   },

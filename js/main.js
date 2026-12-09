@@ -4,7 +4,7 @@
 
 function showFinal() {
   closeModal();
-  const all = ['lab', 'bundle', 'egg', 'map', 'journey', 'sunscreen'];
+  const all = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
   const left = all.filter(id => !State.modules[id]);
   const el = $('#finalLeft');
   if (el) {

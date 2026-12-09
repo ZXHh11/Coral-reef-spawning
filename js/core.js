@@ -33,6 +33,7 @@ function loadState() {
   if (!State.eggs || typeof State.eggs !== 'object') State.eggs = {};
   if (!State.modules || typeof State.modules !== 'object') State.modules = {};
   if (!State.quizzes || typeof State.quizzes !== 'object') State.quizzes = {};
+  if (!State.labSt || typeof State.labSt !== 'object') State.labSt = null;
 }
 
 /* ---------------- 数字 ---------------- */
@@ -45,6 +46,29 @@ function unit(n) {
 }
 
 /* ---------------- HUD ---------------- */
+/* ---------------- 目标说明 & 下一步提示 ---------------- */
+function openBankInfo() {
+  openModal(`
+    <p class="kicker">${pick('这个数字是什么', 'What is this number')}</p>
+    <h2>${pick('精卵束银行 · 目标 10 万亿', 'Bundle bank · goal 10 trillion')}</h2>
+    <p>${pick('你每一次<b>看见珊瑚产卵</b>、每收集一份精卵束、每答对一组题，都会往银行里存一笔。它不是考试分数，是这一季里你观测到的珊瑚繁殖总量。', 'Every time you <b>witness a spawn</b>, collect a bundle, or answer a quiz, you add to this bank. It is not a test score — it is the amount of coral reproduction you have observed this season.')}</p>
+    <p>${pick('存到 <b>10 万亿</b>，你就完整走完了一季：从守到产卵，到看懂精卵怎么变成新珊瑚。', 'Reach <b>10 trillion</b> and you have followed a whole season — from the spawn itself to how eggs become new corals.')}</p>
+    <p class="small muted">${pick('想快一点？先守到一次大产卵（4 万亿），再去做支线板块的题和发现。', 'Want to move faster? Witness one mass spawn first (4 trillion), then do the side-section quizzes and discoveries.')}</p>
+    <div class="modal-actions"><button class="btn primary" data-close>${pick('明白了', 'Got it')}</button></div>
+  `);
+}
+
+function nextHintText() {
+  if (!State.modules.lab) return pick('下一步：去「四个条件实验室」，守到一次大产卵。', 'Next: open the four-condition lab and witness one mass spawn.');
+  const left = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].filter(id => !State.modules[id]);
+  if (!left.length) return pick('七个板块都走完了，去答题和收彩蛋，把银行填满 10 万亿。', 'All seven sections explored — take quizzes and find eggs to fill the bank to 10 trillion.');
+  const remain = GOAL - State.money;
+  if (remain > 0) return pick(
+    '下一步：去做还没探索的板块与题目，还差 ' + M(remain) + ' 存满银行。',
+    'Next: explore the remaining sections and quizzes — ' + M(remain) + ' to fill the bank.');
+  return pick('银行已满，去收齐彩蛋或回看守夜日志。', 'Bank is full — collect the remaining eggs or revisit your field notes.');
+}
+
 function renderHud() {
   const money = $('#moneyText');
   if (money) money.textContent = M(State.money);
@@ -69,6 +93,8 @@ function renderHud() {
       ? pick('🔒 完成主实验后解锁', '🔒 Finish the main lab')
       : (done ? pick('✓ 已探索', '✓ Explored') : pick('未探索', 'Not yet'));
   });
+  const nh = $('#nextHint');
+  if (nh) nh.textContent = nextHintText();
 }
 
 /* ---------------- 解锁：先主实验，后其他板块 ---------------- */
@@ -108,14 +134,20 @@ function addMoney(n, silent) {
   if (State.money >= GOAL && !State.finalSeen) {
     State.finalSeen = true;
     saveState();
-    // 首次大产卵可能正好顶到目标：等庆祝弹窗关掉再切结算页，别把它顶掉
-    let tries = 0;
-    const go = () => {
-      const m = $('#modal');
-      if (m && m.classList.contains('open') && tries++ < 240) return setTimeout(go, 700);
-      showFinal();
-    };
-    setTimeout(go, 3000);
+    // 首次大产卵可能正好顶到目标：等庆祝弹窗关掉再切结算页，别把它顶掉。
+    // 用 MutationObserver 监听弹窗关闭，关掉立刻结算；不再每 700ms 空等 2.8 分钟。
+    let settled = false;
+    const finish = () => { if (!settled) { settled = true; showFinal(); } };
+    const m = $('#modal');
+    if (m && m.classList.contains('open')) {
+      const ob = new MutationObserver(() => {
+        if (!m.classList.contains('open')) { ob.disconnect(); finish(); }
+      });
+      ob.observe(m, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(() => { ob.disconnect(); finish(); }, 12000); // 兜底
+    } else {
+      setTimeout(finish, 3000);
+    }
   }
 }
 
@@ -267,16 +299,18 @@ function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
   const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
+  const suggest = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].find(id => !State.modules[id]);
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
     const locked = !isUnlocked(id);
-    return `<button class="module-card ${id === 'lab' ? 'main' : ''} ${done ? 'done' : ''} ${locked ? 'locked' : ''}" data-module="${id}">
+    const next = id === suggest && State.modules.lab;
+    return `<button class="module-card ${id === 'lab' ? 'main' : ''} ${done ? 'done' : ''} ${locked ? 'locked' : ''} ${next ? 'suggest' : ''}" data-module="${id}">
       <span class="mc-icon">${m.icon}</span>
       <h3>${m.title}</h3>
       <p>${m.desc}</p>
-      <span class="mc-tag">${id === 'lab' ? '主实验' : '板块 ' + i}</span>
-      <span class="mc-state">${locked ? '🔒 完成主实验后解锁' : (done ? '✓ 已探索' : '未探索')}</span>
+      <span class="mc-tag">${id === 'lab' ? '主实验' : (next ? '👉 建议先来' : '板块 ' + i)}</span>
+      <span class="mc-state">${locked ? '🔒 完成主实验后解锁' : (done ? '✓ 已探索' : (next ? '下一步' : '未探索'))}</span>
     </button>`;
   }).join('');
 }
@@ -286,7 +320,7 @@ function lockedHint() {
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
     <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
-    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。</p>
+    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
       <button class="btn ghost" data-close>再看看</button>
@@ -545,6 +579,7 @@ const FX = (() => {
 function bindGlobal() {
   $('#btnHome').addEventListener('click', goHome);
   $('#btnDex').addEventListener('click', openDex);
+  if ($('#btnBankInfo')) $('#btnBankInfo').addEventListener('click', openBankInfo);
   $('#btnReset').addEventListener('click', () => {
     openModal(`
       <h2>重置进度？</h2>
