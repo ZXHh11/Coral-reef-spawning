@@ -5,7 +5,7 @@
 const I18N_EN = {
 
   /* ================= HUD / 通用 ================= */
-  '← 地图': '← Map',
+  '← 潜点': '← Dive site',
   '精卵束银行': 'Gamete bank',
   '🏅 发现': '🏅 Found',
   '重置': 'Reset',
@@ -30,8 +30,17 @@ const I18N_EN = {
     'No discoveries yet. Click around, tweak the controls — the lab hides plenty of surprises.',
 
   /* ================= 开场 ================= */
-  '海洋生命奇迹 · 交互探索': 'A wonder of ocean life · interactive',
+  '海洋生命奇迹 · 交互探索 · 2.0': 'A wonder of ocean life · interactive · 2.0',
   '珊瑚礁产卵': 'Coral Spawning',
+  '一次潜水 · 三项任务 · 2.0': 'One dive · three missions · 2.0',
+  '下潜，去看珊瑚产卵': 'Dive in, see the coral spawn',
+  '你是今天的珊瑚礁监测潜水员': 'You are today’s reef survey diver',
+  '背好气瓶，下潜到大鹏湾的礁区。': 'Tank on. Dive into the reef at Dapeng Bay.',
+  '先观察珊瑚产卵，再种下珊瑚苗，最后把海底垃圾带走。': 'First watch the spawn, then plant coral, then take the litter out.',
+  '背上气瓶，下潜 →': 'Tank on, dive in →',
+  '🤿 第一人称潜水': '🤿 First-person dive',
+  '🪸 种珊瑚': '🪸 Plant coral',
+  '♻️ 海底清洁': '♻️ Reef clean-up',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
   '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
     'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
@@ -44,6 +53,7 @@ const I18N_EN = {
   '🪸 8 个互动板块': '🪸 8 interactive sections',
   '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
+  '🌊 真实礁区影像': '🌊 Real reef imagery',
   '↓ 向下滚动也能进入': '↓ or just scroll down',
 
   /* ================= 主页 ================= */

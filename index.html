@@ -3,7 +3,8 @@
 <head data-page-node-id="zTKiXIWaXApjQyNRTwCkkh">
 <meta charset="UTF-8" data-page-node-id="0dCWixnrScwPWI4CLjbEvT">
 <meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="K9eXgCkTWtT2rfgQgtqXLd">
-<title>珊瑚礁产卵 · 交互实验室</title>
+<title>珊瑚礁产卵实验室 2.0 · 第一人称潜水</title>
+<meta name="description" content="下潜到大鹏湾礁区：守一次珊瑚大产卵，种下 5 株珊瑚苗，带走 8 件海底垃圾，再进研究站看 8 个互动板块。">
 <link rel="stylesheet" href="styles.css" data-page-node-id="KF6M4cIM50Oz1V8oreQChE">
 <link rel="stylesheet" href="extra.css" data-page-node-id="AgZrUR8YySCBm9qaJKyhTg">
 </head>
@@ -13,7 +14,7 @@
 <canvas id="fx" aria-hidden="true" data-page-node-id="UO1fDLKfg47QZKiTfTySZI"></canvas>
 
 <header class="hud hidden" id="hud" data-page-node-id="SN5fsNwWVGGUE7kpWJDDVv">
-  <button class="hud-back" id="btnHome" data-page-node-id="CdAwxfBcFNDaq83WsFTs4A">← 地图</button>
+  <button class="hud-back" id="btnHome" data-page-node-id="CdAwxfBcFNDaq83WsFTs4A">← 潜点</button>
   <button class="bank" id="btnBankInfo" title="点开看目标说明" aria-label="目标说明" data-page-node-id="JiA8GSghprQOovp6vGZttl">
     <div class="bank-row" data-page-node-id="yRy5KmASoC9NQzsEAdVVFB">
       <span class="bank-ico" data-page-node-id="xxhyKvU3rSHjgFcuulEPfB">🪸</span>
@@ -29,6 +30,10 @@
       <button class="hud-chip lang" data-lang="zh-hk" data-no-i18n title="繁體中文 / Traditional Chinese (HK)">繁體</button>
       <button class="hud-chip lang" data-lang="en" data-no-i18n title="English / 英文">EN</button>
     </div>
+    <button class="hud-chip video-chip" id="btnVideoChip" data-no-i18n title="真实影像 · 大鹏湾珊瑚产卵">
+      <span class="vc-thumb" aria-hidden="true"></span>
+      <span class="vc-label">影像</span>
+    </button>
     <button class="hud-chip" id="btnDex" data-page-node-id="hbrJkjHzy1C6Gjf7Y8CclA">🏅 发现 <b id="dexCount" data-page-node-id="EwVYQdFwpkk0Q2rme6NJoB">0</b></button>
     <button class="hud-chip ghost" id="btnReset" data-page-node-id="fbA7RdSJQNWaC7zhEYqqtJ">重置</button>
   </div>
@@ -40,25 +45,34 @@
   <section class="screen active" id="screen-intro" data-page-node-id="rJx8RFNeTx13vL7NIgIaAD">
     <div class="intro-bg" id="introBg" data-page-node-id="nnIg8iORh6z3SaNHue1hsn"></div>
     <div class="intro-copy" data-page-node-id="9b9RMqHq1ZioDWbaubrR6P">
-      <p class="eyebrow" data-page-node-id="fZ2NqW18ObaY5zK1cPOMkx">海洋生命奇迹 · 交互探索</p>
-      <h1 data-page-node-id="kCNe8T3AdCWSY105wyBq0k">珊瑚礁产卵</h1>
-      <p class="intro-sub" data-page-node-id="FlJAqh8my6EnUBu46u54p9">一年只发生几晚的「海底暴风雪」</p>
+      <p class="eyebrow" data-page-node-id="fZ2NqW18ObaY5zK1cPOMkx">一次潜水 · 三项任务 · 2.0</p>
+      <h1 data-page-node-id="kCNe8T3AdCWSY105wyBq0k">下潜，去看珊瑚产卵</h1>
+      <p class="intro-sub" data-page-node-id="FlJAqh8my6EnUBu46u54p9">你是今天的珊瑚礁监测潜水员</p>
       <p class="intro-desc" data-page-node-id="zHGU1BjiNVbZXDGs4nDqQX">
-        调节四个条件，让整片珊瑚礁在同一晚产卵。<br data-page-node-id="u2sZBSjSsZP8Bpg8RBHa4E">
-        <b style="color:#ffd166">先守到一次大产卵，另外 7 个板块才会解锁。</b>
+        背好气瓶，下潜到大鹏湾的礁区。<br data-page-node-id="u2sZBSjSsZP8Bpg8RBHa4E">
+        <b style="color:#ffd166">先观察珊瑚产卵，再种下珊瑚苗，最后把海底垃圾带走。</b>
       </p>
-      <button class="btn primary big" id="btnStart" data-page-node-id="ulLaYdBbHfxiOPfxaLpZpx">进入实验室 →</button>
+      <button class="btn primary big" id="btnStart" data-page-node-id="ulLaYdBbHfxiOPfxaLpZpx">背上气瓶，下潜 →</button>
       <button class="btn ghost" id="btnResume" hidden>继续上次 →</button>
       <div class="intro-chips" data-page-node-id="oz8YUYFbEWlme3vIKBr8Ev">
-        <span data-page-node-id="5STUKiW13jWnRR0UXMEomZ">🪸 8 个互动板块</span>
-        <span data-page-node-id="wd3FuTIOhUg9B7aNCe3dr8">🧪 10+ 个小实验</span>
+        <span>🤿 第一人称潜水</span>
+        <span>🪸 种珊瑚</span>
+        <span>♻️ 海底清洁</span>
         <span data-page-node-id="o6KgvtmWYVvsyck8XwYw4z">🏅 隐藏彩蛋</span>
       </div>
     </div>
     <div class="scroll-hint" data-page-node-id="XTp18riGzuPaylZvmzjFL0">↓ 向下滚动也能进入</div>
   </section>
 
-  <!-- ============ 主页地图 ============ -->
+  <!-- ============ 潜水任务 ============ -->
+  <section class="screen" id="screen-dive">
+    <div class="dive-wrap">
+      <div id="diveBody"></div>
+      <div id="fieldNote"></div>
+    </div>
+  </section>
+
+  <!-- ============ 研究站 ============ -->
   <section class="screen" id="screen-home" data-page-node-id="6kgX4Z7OGcuRnJixDIYBQg">
     <div class="home-head" data-page-node-id="tvJE1luuf0G2eMraUxFzr1">
       <div data-page-node-id="CoDC2IpojYXXj6J4EfGmTs">
@@ -125,6 +139,7 @@
 <script src="js/modules2.js"></script>
 <script src="js/modules3.js"></script>
 <script src="js/knowmore.js"></script>
+<script src="js/story.js"></script>
 <script src="js/assistant.js"></script>
 <script src="js/main.js"></script>
 </body>

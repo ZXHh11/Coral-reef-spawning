@@ -6,6 +6,32 @@ const HK_DICT = {"p":{"一出生":"一出生","一分钟":"一分鐘","一只":"
 
 // 补充：项目新增文案用到的词组（由 OpenCC s2hk 核定）
 HK_DICT.p['归零'] = '歸零';
+HK_DICT.p['抢空间'] = '搶空間';
+HK_DICT.p['抢'] = '搶';
+HK_DICT.c['网'] = '網';
+HK_DICT.c['龟'] = '龜';
+HK_DICT.c['缠'] = '纏';
+HK_DICT.c['贪'] = '貪';
+HK_DICT.c['币'] = '幣';
+HK_DICT.c['碍'] = '礙';
+HK_DICT.c['渊'] = '淵';
+HK_DICT.c['喷'] = '噴';
+HK_DICT.c['烧'] = '燒';
+HK_DICT.p['触须'] = '觸鬚';
+HK_DICT.p['游戏'] = '遊戲';
+HK_DICT.p['附着'] = '附著';
+HK_DICT.p['吃'] = '吃';
+HK_DICT.c['戏'] = '戲';
+HK_DICT.c['蓝'] = '藍';
+HK_DICT.c['胶'] = '膠';
+HK_DICT.c['齐'] = '齊';
+HK_DICT.c['挂'] = '掛';
+HK_DICT.c['丛'] = '叢';
+HK_DICT.c['归'] = '歸';
+HK_DICT.c['铁'] = '鐵';
+HK_DICT.c['群'] = '群';
+HK_DICT.c['迟'] = '遲';
+HK_DICT.c['着'] = '著';
 const HK_KEYS = Object.keys(HK_DICT.p).sort((a, b) => b.length - a.length);
 const HK_CACHE = new Map();
 

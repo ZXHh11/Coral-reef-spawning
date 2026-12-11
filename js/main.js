@@ -20,6 +20,11 @@ function showFinal() {
 
 }
 
+function labelVideoChip() {
+  const el = document.querySelector('#btnVideoChip .vc-label');
+  if (el) el.textContent = pick('影像', 'Video');
+}
+
 (function boot() {
   loadState();
   initLang();
@@ -28,9 +33,9 @@ function showFinal() {
   renderHud();
   renderHome();
   // 银行数字自己按语言渲染（M()），切语言要重画一次
-  document.addEventListener('lang:change', () => renderHud());
-  const introBg = $('#introBg');
-  if (introBg && typeof reefSVG === 'function') introBg.innerHTML = reefSVG();
+  document.addEventListener('lang:change', () => { renderHud(); labelVideoChip(); });
+  labelVideoChip();
+  // 2.0：开场用真实礁区照片（CSS 背景），不再叠 SVG 场景
   showScreen('intro');
 
   const resume = $('#btnResume');
@@ -47,31 +52,45 @@ function showFinal() {
       resume.hidden = false;
     }
   }
-  // 开场页 → 主实验：点击按钮、触摸下滑、鼠标滚轮三种方式都直达 lab。
+  // 开场页 → 潜点：点击按钮、触摸下滑、鼠标滚轮三种方式都进入潜水任务。
   // 幂等：切出开场页后 intro 不再 active，重复事件直接忽略。
-  function enterLab() {
+  function enterDive() {
     if (!$('#screen-intro').classList.contains('active')) return;
-    showScreen('home');
+    ensureStory();
+    State.story.view = 'hub';
+    renderDive();
+    showScreen('dive');
     renderHud();
-    openModule('lab');
-    if (!State.money) {
-      setTimeout(() => toast(pick('试试三步：调条件、下水看、守一夜', 'Try three steps: set conditions, dive in, wait out the night'), 4200), 600);
+    if (!State.story.briefed) {
+      State.story.briefed = true;
+      saveState();
+      setTimeout(() => openModal(`
+        <p class="kicker">${pick('下潜简报', 'Dive briefing')}</p>
+        <h2>${pick('今天有三件事', 'Three things to do today')}</h2>
+        <ol class="dive-brief-list">
+          <li><b>${pick('观察', 'Observe')}</b>${pick('：守到一次珊瑚大产卵，先看懂它们为什么挑这一晚。', ': witness one mass spawn and work out why the reef picks that night.')}</li>
+          <li><b>${pick('种植', 'Plant')}</b>${pick('：把 5 株珊瑚苗放到稳定的礁石上。', ': place 5 coral fragments on stable rock.')}</li>
+          <li><b>${pick('清理', 'Clean')}</b>${pick('：带走缠在礁石上的 8 件海底垃圾。', ': remove 8 pieces of litter caught on the reef.')}</li>
+        </ol>
+        <p class="small muted">${pick('氧气够用，不用赶。先观察，再动手。', 'There is enough air. No rush — observe first, then act.')}</p>
+        <div class="modal-actions"><button class="btn primary" data-close>${pick('开始下潜', 'Start the dive')}</button></div>
+      `), 420);
     }
   }
 
   const start = $('#btnStart');
-  if (start) start.addEventListener('click', enterLab);
+  if (start) start.addEventListener('click', enterDive);
 
-  // 下滑提示文字：点它/触摸它也进主实验
+  // 下滑提示文字：点它/触摸它也进入潜水任务
   const hint = $('.scroll-hint');
   if (hint) {
-    hint.addEventListener('click', enterLab);
-    hint.addEventListener('touchend', enterLab);
+    hint.addEventListener('click', enterDive);
+    hint.addEventListener('touchend', enterDive);
   }
 
   // 鼠标滚轮下滑（桌面）
   window.addEventListener('wheel', e => {
-    if (e.deltaY > 24) enterLab();
+    if (e.deltaY > 24) enterDive();
   }, { passive: true });
 
   // 手机触摸下滑：手指上推或下拉超过阈值都进主实验；
@@ -88,7 +107,7 @@ function showFinal() {
       const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
       const dy = endY - startY;
       startY = null;
-      if (Math.abs(dy) > 60) enterLab();
+      if (Math.abs(dy) > 60) enterDive();
     }, { passive: true });
   }
 
@@ -105,6 +124,16 @@ function showFinal() {
     showFinal();
   } else if (params.get('s') === 'home') {
     showScreen('home');
+  } else if (params.get('s') === 'dive') {
+    ensureStory();
+    State.story.view = 'hub';
+    renderDive();
+    showScreen('dive');
+  } else if (params.get('s') === 'plant' || params.get('s') === 'clean') {
+    ensureStory();
+    State.story.view = params.get('s');
+    renderDive();
+    showScreen('dive');
   }
   if (params.get('x')) {
     setTimeout(() => { const b = $('#btnCut'); if (b) b.click(); }, 120);

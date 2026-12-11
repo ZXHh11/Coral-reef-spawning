@@ -143,6 +143,7 @@ const EGG = {
         </div>
         <div class="equip-list" id="eggEquip">
           ${Object.keys(EGG_PARTS).map(k => `<button class="equip" data-part="${k}">
+            <span class="eq-badge" aria-hidden="true"></span>
             <b>${EGG_PARTS[k].name}</b>${EGG_PARTS[k].tag}
           </button>`).join('')}
         </div>
@@ -194,6 +195,7 @@ const EGG = {
         </button>
       </div>
     </div>
+
     ${quizCTA('egg', '装备看过了？来答题')}`;
   },
 
@@ -216,15 +218,28 @@ const EGG = {
       if (seen.size >= DONE_AT) {
         setGuide(2,
           pick('看它怎么传给下一代', 'See how it is passed on'),
-          pick('已经看过 ' + seen.size + ' 件啦。往下看 MAA 的<b>「共生藻 → 母体 → 卵」供应链</b>和共生藻的两种传递方式，然后点<b>「装备看过了？来答题」</b>。剩下没点的装备，随时可以补看。', 'You have seen ' + seen.size + ' parts. Scroll down to the <b>"algae → mother → egg" MAA supply chain</b> and the two ways algae are passed on, then tap <b>"take the quiz"</b>. The rest are there whenever you want.'),
+          pick('已经看过 ' + seen.size + ' 件啦。往下看 MAA 的<b>「共生藻 → 母体 → 卵」供应链</b>和共生藻的两种传递方式，然后点<b>「装备看过了？来答题」</b>。剩下没点的装备标了「可选」，想补看时点开就行。', 'You have seen ' + seen.size + ' parts. Scroll down to the <b>"algae → mother → egg" MAA supply chain</b> and the two ways algae are passed on, then tap <b>"take the quiz"</b>. The rest are marked optional — open them any time.'),
           null);
       } else {
         const next = Object.keys(EGG_PARTS).find(k => !seen.has(k));
         setGuide(1,
           pick('先看 ' + DONE_AT + ' 件装备', 'Inspect ' + DONE_AT + ' parts'),
-          pick('点右边的装备清单，左边会亮起对应的结构。<b>接着点高亮的那件装备</b>；看过 ' + DONE_AT + ' 件就可以往下走，剩下 ' + (7 - DONE_AT) + ' 件想看再看。', 'Tap the equipment list on the right and the matching structure lights up on the left. <b>Next, tap the highlighted item</b>; ' + DONE_AT + ' parts unlock the next step, and the other ' + (7 - DONE_AT) + ' are optional.'),
+          pick('点右边的装备清单，左边会亮起对应的结构。<b>接着点高亮的那件装备</b>；看过 ' + DONE_AT + ' 件就可以往下走，剩下 ' + (7 - DONE_AT) + ' 件之后再看也不迟。', 'Tap the equipment list on the right and the matching structure lights up on the left. <b>Next, tap the highlighted item</b>; ' + DONE_AT + ' parts unlock the next step — the other ' + (7 - DONE_AT) + ' can wait until later.'),
           next);
       }
+    }
+
+    function paintEquip() {
+      $$('.equip', root).forEach(b => {
+        const k = b.dataset.part;
+        const badge = b.querySelector('.eq-badge');
+        const done = seen.has(k);
+        b.classList.toggle('seen', done);
+        b.classList.toggle('optional', !done && seen.size >= DONE_AT);
+        if (badge) badge.textContent = done
+          ? pick('✓ 已看', '✓ Seen')
+          : (seen.size >= DONE_AT ? pick('可选', 'Optional') : '');
+      });
     }
 
     function select(key) {
@@ -249,6 +264,7 @@ const EGG = {
       if (key === 'algae') {
         discover('egg-algae', '自带太阳能板', '少数珊瑚把共生藻直接放进卵里，叫垂直传递。', 50);
       }
+      paintEquip();
       if (seen.size >= DONE_AT && !State.parts['egg-done']) {
         State.parts['egg-done'] = true;
         saveState();
@@ -282,6 +298,8 @@ const EGG = {
       });
     });
 
+
+    paintEquip();
     select('membrane');
   }
 };

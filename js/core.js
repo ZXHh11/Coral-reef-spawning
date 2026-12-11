@@ -12,7 +12,8 @@ const State = {
   quizzes: {},
   parts: {},
   logs: [],
-  finalSeen: false
+  finalSeen: false,
+  story: null
 };
 
 const $  = (sel, root = document) => root.querySelector(sel);
@@ -34,6 +35,7 @@ function loadState() {
   if (!State.modules || typeof State.modules !== 'object') State.modules = {};
   if (!State.quizzes || typeof State.quizzes !== 'object') State.quizzes = {};
   if (!State.labSt || typeof State.labSt !== 'object') State.labSt = null;
+  if (!State.story || typeof State.story !== 'object') State.story = null;
 }
 
 /* ---------------- 数字 ---------------- */
@@ -184,6 +186,34 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
+/* ---------------- 真实影像 ----------------
+   单文件版把视频转成 Blob URL（window.SPAWN_VIDEO_SRC），data URI 在部分
+   浏览器里既不能播放也不能下载；联网版则回退到相对路径。 */
+const SPAWN_VIDEO_FALLBACK = 'assets/video/coral-spawn-web.mp4';
+function videoSrcURL() {
+  return (typeof window !== 'undefined' && window.SPAWN_VIDEO_SRC) || SPAWN_VIDEO_FALLBACK;
+}
+function videoFigureHTML() {
+  const src = videoSrcURL();
+  return `<figure class="spawn-video">
+    <video controls playsinline preload="metadata" poster="assets/video/poster.jpg" src="${src}">
+      ${pick('你的浏览器暂不支持内嵌视频，可点下方链接下载。', 'Your browser cannot play this video inline; use the download link below.')}
+    </video>
+    <figcaption>${pick('真实影像 · 广东卫视《野性广东》：大鹏湾珊瑚产卵', 'Real footage · “Wild Guangdong”, Guangdong TV: coral spawning in Dapeng Bay')} · <a href="${src}" download="大鹏湾珊瑚产卵.mp4">${pick('下载视频', 'Download MP4')}</a></figcaption>
+  </figure>`;
+}
+function openVideoReview() {
+  openModal(`
+    <p class="kicker">${pick('真实影像 · 可反复回看', 'Real footage · rewatch anytime')}</p>
+    <h2>${pick('大鹏湾，珊瑚产卵的那一夜', 'Dapeng Bay, the night the corals spawned')}</h2>
+    <p class="small muted">${pick('广东卫视《野性广东》记录的真实产卵现场。没看清就再看一遍——精卵束是从珊瑚口部一颗颗升起来的。', 'Real spawning footage from “Wild Guangdong”, Guangdong TV. Watch it again — bundles rise one by one from the coral polyps.')}</p>
+    ${videoFigureHTML()}
+    <div class="modal-actions">
+      <button class="btn primary" data-close>${pick('已看完，回到潜点 →', 'Done watching — back to the dive site →')}</button>
+    </div>
+  `, { wide: true });
+}
+
 /* ---------------- 发现 / 彩蛋 ---------------- */
 function discover(id, name, desc, reward = 100) {
   if (State.eggs[id]) return false;
@@ -266,15 +296,25 @@ function showScreen(name) {
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
   const hud = $('#hud');
   if (hud) hud.classList.toggle('hidden', name === 'intro' || name === 'final');
+  const back = $('#btnHome');
+  if (back) back.style.visibility = name === 'dive' ? 'hidden' : '';
+  // 潜点页没有「返回」，让银行条在移动端补上文字标签
+  if (hud) hud.classList.toggle('no-back', name === 'dive');
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 
 function goHome() {
   closeModal();
   currentModule = null;
-  renderHome();
+  // 2.0：潜水任务开始后，「返回」先回潜点；研究站从潜点进入
+  if (State.story && State.story.briefed && typeof renderDive === 'function') {
+    renderDive();
+    showScreen('dive');
+  } else {
+    renderHome();
+    showScreen('home');
+  }
   renderHud();
-  showScreen('home');
 }
 
 function openModule(id) {
@@ -309,10 +349,34 @@ function renderHome() {
       <span class="mc-icon">${m.icon}</span>
       <h3>${m.title}</h3>
       <p>${m.desc}</p>
-      <span class="mc-tag">${id === 'lab' ? '主实验' : (next ? '👉 建议先来' : '板块 ' + i)}</span>
-      <span class="mc-state">${locked ? '🔒 完成主实验后解锁' : (done ? '✓ 已探索' : (next ? '下一步' : '未探索'))}</span>
+      <span class="mc-tag">${id === 'lab' ? pick('主实验', 'Core lab') : (next ? pick('建议先来', 'Start here') : pick('板块 ' + i, 'Module ' + i))}</span>
+      <span class="mc-state">${locked ? pick('🔒 完成主实验后解锁', '🔒 Locked · finish the core lab') : (done ? pick('✓ 已探索', '✓ Explored') : (next ? pick('下一步', 'Next up') : pick('未探索', 'Not explored')))}</span>
     </button>`;
   }).join('');
+}
+
+/* 2.0：真实礁区记录（深圳大鹏鹿角珊瑚产卵） */
+function renderFieldNote() {
+  const host = $('#fieldNote');
+  if (!host) return;
+  host.innerHTML = `
+    <a class="field-note" href="https://hqtime.huanqiu.com/article/4N35mUeP0kj" target="_blank" rel="noopener">
+      <div class="fn-photo">
+        <div class="fn-photo-img" style="background-image:var(--img-acropora)" role="img" aria-label="${pick('鹿角珊瑚礁', 'Acropora reef')}"></div>
+        <span class="fn-credit">${pick('实景照片：Unsplash（示意）', 'Photo: Unsplash (illustrative)')}</span>
+      </div>
+      <div class="fn-copy">
+        <p class="fn-kicker">${pick('真实记录 · 深圳大鹏', 'Field record · Dapeng, Shenzhen')}</p>
+        <h3>${pick('2025 年 6 月，鹿角珊瑚在大鹏湾产卵', 'June 2025: Acropora spawned in Dapeng Bay')}</h3>
+        <p>${pick('蓝蹼生态与深圳市水域搜救志愿者协会连续监测 34 天，125 人次参与，在 6 月 10 日晚记录到当年首次鹿角珊瑚大规模产卵。产卵只持续十几分钟，珊瑚虫同步释放粉红色或橙色生殖细胞，像一场“海底繁星”。', 'Local conservation groups and volunteer divers monitored for 34 days, with 125 volunteer visits. On the night of 10 June they recorded the year’s first mass Acropora spawning. It lasts only about ten minutes, as polyps release pink or orange gametes — a “starry seafloor”.')}</p>
+        <div class="fn-stats">
+          <span><b>34</b>${pick(' 天连续监测', ' days of monitoring')}</span>
+          <span><b>125</b>${pick(' 人次参与', ' volunteer visits')}</span>
+          <span><b>60</b>${pick(' 种珊瑚', ' coral species')}</span>
+        </div>
+        <span class="fn-link">${pick('读报道原文 →', 'Read the original report →')}</span>
+      </div>
+    </a>`;
 }
 
 function lockedHint() {
@@ -331,6 +395,7 @@ function lockedHint() {
 function markDone(id) {
   if (State.modules[id]) return;
   State.modules[id] = true;
+  if (id === 'lab' && typeof markStoryObserve === 'function') markStoryObserve();
   saveState();
   const bonus = id === 'lab' ? 5000 : 2000;
   addMoney(bonus);
@@ -608,6 +673,8 @@ function bindGlobal() {
       openModule(mod.dataset.module);
       return;
     }
+    const videoChip = e.target.closest('#btnVideoChip');
+    if (videoChip) { openVideoReview(); return; }
     const quiz = e.target.closest('[data-quiz]');
     if (quiz) { openQuiz(quiz.dataset.quiz); return; }
     const home = e.target.closest('[data-home]');

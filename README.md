@@ -1,11 +1,12 @@
 # 珊瑚礁产卵 · Coral Reef Spawning
 
-一个面向小学生的珊瑚礁产卵交互实验室，支持简体中文、English、香港繁體三种语言（右上角三个按钮「简体 / 繁體 / EN」直接切换，当前语言高亮，也可用 `?lang=zh|en|zh-hk` 直达）。用操作实验、剖面探索和提问，理解珊瑚为什么要满足四个条件才产卵。
-
-> **在线预览**：https://zxhh11.github.io/Coral-reef-spawning/
+> **在线地址**
+> - **2.0（当前版本）**：https://zxhh11.github.io/Coral-reef-spawning/
+> - **1.0（归档版）**：https://zxhh11.github.io/Coral-reef-spawning/v1/
 >
-> 当前仓库为 **1.0 版本**（8 个互动板块 · 三语 · 离线助教）。
-> 单文件离线版见 [`coral-lab-最终版.html`](coral-lab-最终版.html)，脚本与样式全部内嵌，双击即可打开，无需服务器。
+> 两个版本都提供单文件离线版：`v2/index.html`、`v1/index.html`，脚本、图片、视频全部内嵌，双击即可打开，无需服务器与联网。
+
+一个面向小学生的珊瑚礁产卵交互实验室，支持简体中文、English、香港繁體三种语言（右上角三个按钮「简体 / 繁體 / EN」直接切换，当前语言高亮，也可用 `?lang=zh|en|zh-hk` 直达）。用操作实验、剖面探索和提问，理解珊瑚为什么要满足四个条件才产卵。
 
 ## 板块
 

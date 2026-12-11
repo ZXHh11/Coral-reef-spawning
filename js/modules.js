@@ -205,6 +205,7 @@ const LAB = {
 
   render() {
     return `
+    ${typeof storyMissionRibbon === 'function' ? storyMissionRibbon() : ''}
     <div class="lab-grid">
       <div class="scene-card">
         <div class="scene t-day" id="labScene">
@@ -346,6 +347,29 @@ const LAB = {
     let spawnLock = false;
     let attemptCount = 0;
     let archiveSeen = false;
+    const storyMode = !!(State.story && State.story.view === 'observe');
+    const storyTouched = new Set();
+    let storyObserved = false;
+
+    function storyStep(step) {
+      if (!storyMode) return;
+      const bar = $('#storyMissionRibbon', root);
+      if (!bar) return;
+      const order = ['look', 'tune', 'wait', 'done'];
+      const active = order.indexOf(step);
+      $$('.mr-step', bar).forEach(el => {
+        const i = order.indexOf(el.dataset.mr);
+        el.classList.toggle('on', i === active);
+        el.classList.toggle('done', step === 'done' || i < active);
+      });
+      bar.classList.toggle('is-done', step === 'done');
+    }
+    function touchStory(key) {
+      if (!storyMode) return;
+      storyTouched.add(key);
+      if (storyObserved && storyTouched.size >= 4) storyStep('wait');
+    }
+    storyStep('look');
 
     if (new URLSearchParams(location.search).get('spawn')) {
       st.season = 'summer'; st.temp = 27; st.moon = 3; st.time = 'night';
@@ -435,82 +459,116 @@ const LAB = {
     /* ---- 下潜观察：只说看到什么，不判对错 ----
        规则：季节只讲触手/组织状态；颗粒（配子成熟）只由水温讲，避免「夏季有颗粒 + 低温无颗粒」自相矛盾。
        每个分支准备多条措辞，随机取一条，反复观察也不会每次都同一句。 */
-    const one = arr => arr[Math.floor(Math.random() * arr.length)];
-    function observeText() {
+    /* 每条分支多备几套说法，并记住上一次用过的措辞：
+       同一个分支不会连着两次说同一句，整段也不会和前一次一模一样。 */
+    const lastOne = new Map();
+    const one = (arr, key) => {
+      if (arr.length < 2) return arr[0];
+      const k = key || String(arr.length);
+      let i = Math.floor(Math.random() * arr.length);
+      if (lastOne.get(k) === i) i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+      lastOne.set(k, i);
+      return arr[i];
+    };
+    let lastObserve = '';
+    function observeText(depth) {
       const parts = [];
       if (st.season === 'winter') parts.push(one([
         pick('珊瑚虫缩在骨骼杯里，触手几乎不伸出来。', 'The polyps are pulled into their skeletal cups, tentacles barely showing.'),
-        pick('水温低，珊瑚虫把触手收得很紧，礁面看着有点空。', 'In the cold water the polyps keep their tentacles tucked in; the reef looks sparse.')
-      ]));
+        pick('水温低，珊瑚虫把触手收得很紧，礁面看着有点空。', 'In the cold water the polyps keep their tentacles tucked in; the reef looks sparse.'),
+        pick('礁面安安静静的，珊瑚虫一个个都缩回去了。', 'The reef is quiet — every polyp has withdrawn.')
+      ], 'season-winter'));
       else if (st.season === 'spring') parts.push(one([
         pick('珊瑚虫醒着，但动作很慢，组织还是薄薄一层。', 'The polyps are awake but slow, tissue still thin.'),
-        pick('触手伸出来一点，动作懒洋洋的，组织还没长厚。', 'Tentacles come out a little, movements sluggish, the tissue has not thickened yet.')
-      ]));
+        pick('触手伸出来一点，动作懒洋洋的，组织还没长厚。', 'Tentacles come out a little, movements sluggish, the tissue has not thickened yet.'),
+        pick('有几只先探出触手，其余的还在慢慢醒。', 'A few have put their tentacles out; the rest are still waking up.')
+      ], 'season-spring'));
       else if (st.season === 'summer') parts.push(one([
         pick('珊瑚虫全都伸出了触手，体壁鼓起，看着饱满。', 'Every polyp has its tentacles out; the body wall looks swollen and full.'),
         pick('触手张得很开，一只只珊瑚虫把身体撑得圆鼓鼓的。', 'Tentacles spread wide and each polyp is plump and rounded.'),
-        pick('礁面热闹，触手几乎全都探出来，随水轻轻摆。', 'The reef is busy — nearly every tentacle is out, swaying in the current.')
-      ]));
+        pick('礁面热闹，触手几乎全都探出来，随水轻轻摆。', 'The reef is busy — nearly every tentacle is out, swaying in the current.'),
+        pick('整片礁区舒展开来，水一晃，触手就跟着轻轻摆。', 'The whole patch is open; every swirl sets the tentacles swaying.')
+      ], 'season-summer'));
       else if (st.season === 'autumn') parts.push(one([
         pick('珊瑚虫还在伸展，但组织比上个月薄了些。', 'Polyps are still extended, but the tissue is thinner than last month.'),
-        pick('触手还张着，只是看着没盛夏那么鼓。', 'Tentacles are still open, though not as plump as in high summer.')
-      ]));
+        pick('触手还张着，只是看着没盛夏那么鼓。', 'Tentacles are still open, though not as plump as in high summer.'),
+        pick('触手还在，只是收得比夏天早，组织也有点发紧。', 'Tentacles are still there, but they retract earlier than in summer and the tissue feels tighter.'),
+        pick('礁面看着依旧茂密，凑近才发现组织薄了。', 'The patch still looks dense; up close the tissue is thin.')
+      ], 'season-autumn'));
 
       // 颗粒/配子一律由水温描述；冬季低温时组织未成熟，单独说明
       if (st.season === 'winter' && st.temp < 30) { /* 组织未成熟，不描述颗粒 */ }
       else if (st.temp >= 33) parts.push(one([
         pick('整片礁区几乎全白，只剩骨架。珊瑚虫已经死了——这个温度不是「偏高」，是致死。', 'The patch is bone-white and dead. Not "warm" — lethal.'),
-        pick('白得刺眼，触手全缩了回去，这个温度已经要了珊瑚的命。', 'Blindingly white, tentacles withdrawn — this temperature is killing the coral.')
-      ]));
+        pick('白得刺眼，触手全缩了回去，这个温度已经要了珊瑚的命。', 'Blindingly white, tentacles withdrawn — this temperature is killing the coral.'),
+        pick('整片白得像刚下过雪，没有一只珊瑚虫还活着。', 'White as fresh snow — not a single polyp is still alive.')
+      ], 'temp-33'));
       else if (st.temp >= 30) parts.push(one([
         pick('颜色明显发淡，像被漂白过，体壁薄得能看见骨骼的纹路。', 'The colour has washed out as if bleached; the body wall is thin enough to show skeletal ridges.'),
-        pick('礁区褪了一层色，隔着体壁能隐约看到下面的骨骼。', 'The reef has lost its colour; the skeleton shows faintly through the body wall.')
-      ]));
+        pick('礁区褪了一层色，隔着体壁能隐约看到下面的骨骼。', 'The reef has lost its colour; the skeleton shows faintly through the body wall.'),
+        pick('颜色在退，白的地方已经露出骨架，像被水冲淡了一层。', 'The colour is draining away; where it has gone white the skeleton shows through.')
+      ], 'temp-30'));
       else if (st.temp >= 26) parts.push(one([
         pick('口道下面的组织鼓起来了，隔着半透明的组织能看到密密的小颗粒，一团一团挤在一起。', 'Tissue below the mouth swells — through the translucent tissue you can see dense granules clumped together.'),
         pick('组织饱满，半透明的组织里挤着一粒粒小颗粒，已经成团。', 'The tissue is full, and through it you can see granules packed into little clumps.'),
-        pick('体壁透亮，里面成团的颗粒看得清清楚楚。', 'The body wall is translucent; the clumps of granules inside are easy to see.')
-      ]));
+        pick('体壁透亮，里面成团的颗粒看得清清楚楚。', 'The body wall is translucent; the clumps of granules inside are easy to see.'),
+        pick('颗粒挤得满满当当，隔着组织几乎能数出它们的轮廓。', 'The granules are packed so tight you can almost trace each one through the tissue.')
+      ], 'temp-26'));
       else if (st.temp >= 24) parts.push(one([
         pick('组织里只有零星几粒淡色的东西，聚不成团。', 'Only a few pale specks in the tissue, not yet clumped.'),
-        pick('组织里散着几粒浅色小点，还没成团。', 'A few pale dots scattered in the tissue, still no clumps.')
-      ]));
+        pick('组织里散着几粒浅色小点，还没成团。', 'A few pale dots scattered in the tissue, still no clumps.'),
+        pick('零星几粒，颜色很淡，还看不出要成团的样子。', 'A few faint specks — nothing that looks like a clump yet.')
+      ], 'temp-24'));
       else parts.push(one([
         pick('体壁很薄，什么颗粒都看不到。', 'The body wall is thin; no granules at all.'),
-        pick('组织清透得几乎没有内容，看不到任何颗粒。', 'The tissue is almost clear, with no granules to be seen.')
-      ]));
+        pick('组织清透得几乎没有内容，看不到任何颗粒。', 'The tissue is almost clear, with no granules to be seen.'),
+        pick('组织薄得能透光，里面什么也藏不住。', 'The tissue is thin enough to let light through; nothing is hidden inside.'),
+        pick('几乎是空壳，颗粒一点影子都没有。', 'Almost an empty shell — not a hint of granules.')
+      ], 'temp-cold'));
 
       if (st.moon === 0) parts.push(one([
         pick('海面被满月照得发亮，水里的影子很清楚。', 'The full moon lights the surface; shadows in the water are sharp.'),
-        pick('头顶一轮满月，水面银亮，连礁缝都看得清。', 'A full moon overhead, the surface silver-bright, even the crevices are clear.')
-      ]));
+        pick('头顶一轮满月，水面银亮，连礁缝都看得清。', 'A full moon overhead, the surface silver-bright, even the crevices are clear.'),
+        pick('满月把海面照成一片银，浅处的礁石都看得见。', 'The full moon turns the surface silver; even the shallow rocks are visible.')
+      ], 'moon-full'));
       else if (st.moon <= 6) parts.push(one([
         pick('月亮已经缺了一角，夜里比前几天暗。', 'The moon has lost a corner; nights are darker than a few days ago.'),
-        pick('月牙瘦了一圈，海面上少了些光。', 'The moon has thinned; there is less light on the water.')
-      ]));
+        pick('月牙瘦了一圈，海面上少了些光。', 'The moon has thinned; there is less light on the water.'),
+        pick('月亮缺了一角，海面暗下去一档，手电得开着了。', 'The moon is chipped; the water is a notch darker — time for the torch.'),
+        pick('月升起得晚，缺的那边没光，礁区比前几晚沉。', 'The moon rises late and its missing edge gives no light; the reef feels heavier than the past few nights.')
+      ], 'moon-wane'));
       else parts.push(one([
         pick('月亮缺了大半，海面看不出多少光。', 'The moon is more than half gone; little light reaches the surface.'),
-        pick('只剩一弯残月，夜里基本靠手电。', 'Only a sliver of moon left — the torch does most of the work at night.')
-      ]));
+        pick('只剩一弯残月，夜里基本靠手电。', 'Only a sliver of moon left — the torch does most of the work at night.'),
+        pick('月亮只剩一小弯，海面几乎全黑，只能靠手电照路。', 'A thin crescent is all that is left; the surface is nearly black and the torch lights the way.')
+      ], 'moon-dark'));
 
       if (st.time === 'day') parts.push(one([
         pick('阳光穿过八米海水照下来，珊瑚虫都缩着，鱼在头顶成群地转。', 'Sunlight filters through eight metres of water; polyps stay closed and fish circle overhead.'),
-        pick('水柱里有亮晃晃的光带，鱼群在上方穿梭，珊瑚虫闭着。', 'Bright shafts of light in the water, fish darting above, polyps closed.')
-      ]));
+        pick('水柱里有亮晃晃的光带，鱼群在上方穿梭，珊瑚虫闭着。', 'Bright shafts of light in the water, fish darting above, polyps closed.'),
+        pick('白天的水下很亮，光斑在礁面上晃动，珊瑚虫都收着。', 'Daylight floods the reef; light dapples the surface and every polyp stays closed.')
+      ], 'time-day'));
       if (st.time === 'dusk') parts.push(one([
         pick('光正在退，几条鱼开始往礁缝里钻。', 'Light is fading; a few fish slip into crevices.'),
-        pick('天色暗下来，礁区边缘的鱼游回了缝里。', 'The sky darkens and fish at the reef edge head back into the cracks.')
-      ]));
+        pick('天色暗下来，礁区边缘的鱼游回了缝里。', 'The sky darkens and fish at the reef edge head back into the cracks.'),
+        pick('最后一层光沉下去，礁石的颜色一点点变灰。', 'The last of the light sinks away and the reef fades to grey.')
+      ], 'time-dusk'));
       if (st.time === 'night') parts.push(one([
         pick('手电一关就全黑了，浮游小虫在光柱里乱撞。', 'Switch the torch off and it is pitch black; tiny plankton bump through the beam.'),
-        pick('黑透了，只有手电光柱里能看见小虫子撞来撞去。', 'Pitch dark; only in the torch beam can you see little creatures bumping about.')
-      ]));
+        pick('黑透了，只有手电光柱里能看见小虫子撞来撞去。', 'Pitch dark; only in the torch beam can you see little creatures bumping about.'),
+        pick('夜里礁区静得很，光柱扫过去，小虫一群群散开。', 'At night the reef is still; sweep the beam and clouds of tiny creatures scatter.')
+      ], 'time-night'));
       if (st.time === 'deep') parts.push(one([
         pick('水下很冷，能见度变差，礁区安静得反常。', 'The water is cold, visibility poor, the reef unnaturally quiet.'),
-        pick('越往下越凉，水有点浑，四周安静得让人发毛。', 'It gets colder and murkier as you go down; the silence is unsettling.')
-      ]));
+        pick('越往下越凉，水有点浑，四周安静得让人发毛。', 'It gets colder and murkier as you go down; the silence is unsettling.'),
+        pick('深处的水压顶着耳朵，能见度只剩两三米。', 'The pressure squeezes your ears; visibility is down to two or three metres.'),
+        pick('越往下光越少，只剩一片灰蓝，耳边全是自己的呼吸。', 'Deeper down there is less light — just grey-blue, and your own breathing in your ears.')
+      ], 'time-deep'));
 
-      return parts.join(langIsEn() ? ' ' : '');
+      const out = parts.join(langIsEn() ? ' ' : '');
+      if (out === lastObserve && (depth || 0) < 3) return observeText((depth || 0) + 1);
+      lastObserve = out;
+      return out;
     }
 
     function observe() {
@@ -519,6 +577,8 @@ const LAB = {
           'Now adjust the four conditions, then press "Wait out the night".') + '</span>', 2,
         pick('调条件 · 守一夜', 'Set the dials · wait it out'));
       attn('btnSpawn');
+      storyObserved = true;
+      storyStep(storyTouched.size >= 4 ? 'wait' : 'tune');
       const rect = scene.getBoundingClientRect();
       FX.burst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.55, 10);
       if (st.temp >= 30) discover('bleach', '白化警报', '水温超过 30°C，共生藻离开珊瑚，珊瑚失去颜色。', 50);
@@ -530,6 +590,7 @@ const LAB = {
       setNote(pick('你关掉手电，坐在礁石边等。', 'You switch off the torch and wait by the rock.'), 3,
         pick('守一夜', 'Wait it out'));
       attn(null);
+      storyStep('wait');
       setTimeout(() => {
         if (ripe() && okTime() && st.time !== 'deep') {
           logNight('ok');
@@ -584,6 +645,8 @@ const LAB = {
     function spawn() {
       if (spawnLock) return;
       spawnLock = true;
+      const storyOn = storyMode;
+      storyStep('done');
       const first = !State.modules.lab;
       const n = 34;
       for (let i = 0; i < n; i++) {
@@ -639,18 +702,33 @@ const LAB = {
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
             <p style="margin-top:12px;color:#ffd166">${pick('🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。', '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.')}</p>
             <p class="small muted">${pick('想接着刚才的发现？推荐先看「精卵束剖面」——你看到的卵带，就是由无数个这样的精卵束组成的。', 'Want to follow up on what you just saw? Start with the bundle cross-section — the slick you witnessed is made of countless bundles like this one.')}</p>
-            <figure class="spawn-video">
-              <video controls playsinline preload="metadata" poster="assets/video/poster.jpg">
-                <source src="assets/video/coral-spawn.mp4" type="video/mp4">
-                ${pick('你的浏览器暂不支持内嵌视频，可点下方链接下载。', 'Your browser cannot play this video inline; use the download link below.')}
-              </video>
-              <figcaption>${pick('真实影像 · 广东卫视《野性广东》：大鹏湾珊瑚产卵', 'Real footage · “Wild Guangdong”, Guangdong TV: coral spawning in Dapeng Bay')} · <a href="assets/video/coral-spawn.mp4" download>${pick('下载视频', 'Download MP4')}</a></figcaption>
-            </figure>
+            ${storyOn ? `<p class="story-next">${pick('任务 01 完成 · 回潜点种珊瑚，把观察变成行动。', 'Mission 01 complete · head back to the dive site and turn observation into action.')}</p>` : ''}
+            ${videoFigureHTML()}
             <div class="modal-actions">
-              <button class="btn primary" data-home>去看看解锁的板块</button>
-              <button class="btn" data-close>留在实验室继续守</button>
+              ${storyOn
+                ? `<button class="btn primary" id="btnStoryNext">回潜点 · 种珊瑚 →</button>
+                   <button class="btn" id="btnUnlocked">去看看解锁的板块</button>`
+                : `<button class="btn primary" id="btnUnlocked">去看看解锁的板块</button>`}
+              <button class="btn ghost" data-close>留在实验室继续守</button>
             </div>
           `);
+          const storyNext = $('#btnStoryNext');
+          if (storyNext) storyNext.addEventListener('click', () => {
+            closeModal();
+            State.story.view = 'hub';
+            currentModule = null;
+            renderDive();
+            showScreen('dive');
+            renderHud();
+          });
+          const unlocked = $('#btnUnlocked');
+          if (unlocked) unlocked.addEventListener('click', () => {
+            closeModal();
+            currentModule = null;
+            renderHome();
+            showScreen('home');
+            renderHud();
+          });
         }, 2400);
         discover('lab-spawn', '大产卵现场', '整片珊瑚礁在同一晚释放精卵束，海面形成卵带。', 100);
       } else {
@@ -865,16 +943,16 @@ const LAB = {
 
     /* ---- 事件 ---- */
     $$('#seasonSeg button', root).forEach(b => b.addEventListener('click', () => {
-      st.season = b.dataset.v; saveState(); paint();
+      st.season = b.dataset.v; saveState(); paint(); touchStory('season');
     }));
     $$('#timeSeg button', root).forEach(b => b.addEventListener('click', () => {
-      st.time = b.dataset.v; saveState(); paint();
+      st.time = b.dataset.v; saveState(); paint(); touchStory('time');
     }));
     $('#tempRange', root).addEventListener('input', e => {
-      st.temp = Number(e.target.value); saveState(); paint();
+      st.temp = Number(e.target.value); saveState(); paint(); touchStory('temp');
     });
     $('#moonRange', root).addEventListener('input', e => {
-      st.moon = Number(e.target.value); saveState(); paint();
+      st.moon = Number(e.target.value); saveState(); paint(); touchStory('moon');
     });
     $('#btnObserve', root).addEventListener('click', observe);
     $('#btnSpawn', root).addEventListener('click', attempt);
@@ -913,6 +991,7 @@ const LAB = {
 
     resetHint();
     paint();
+    root.__labSpawn = spawn; // 调试用：直接触发大产卵结算
 
     document.addEventListener('lang:change', () => {
       paint();
