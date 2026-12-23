@@ -149,7 +149,7 @@ function renderDive() {
       </div>` : ''}
 
     <div class="dive-foot">
-      <button class="btn ghost" data-dive-nav="research">${pick('进入研究站 · 8 个板块 →', 'Enter research station · 8 sections →')}</button>
+      <button class="btn ghost" data-dive-nav="research">${pick('进入研究站 · 9 个板块 →', 'Enter research station · 9 sections →')}</button>
       <span>${pick('研究站里有更细的珊瑚生物学与实验。', 'The research station has deeper coral biology and experiments.')}</span>
     </div>`;
 

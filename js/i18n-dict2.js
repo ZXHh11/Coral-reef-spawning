@@ -356,10 +356,10 @@ Object.assign(I18N_EN, {
     'Every section hides discoveries; found ones are recorded automatically.',
   '还没解锁': 'Not unlocked yet',
   '先守到一次大产卵': 'Watch one mass spawn first',
-  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。':
-    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 5 sections open.',
-  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 防晒霜。':
-    'Order: main lab → bundle anatomy → egg → world map → drift journey → sunscreen.',
+  '主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 8 个板块才会打开。':
+    'The main lab is where the line starts: work out the four conditions and watch the whole reef spawn. After that, the other 8 sections open.',
+  '主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜 → VR 体验。':
+    'Order: main lab → bundle anatomy → egg → world map → drift journey → shallow vs deep → why after full moon → sunscreen → VR dive.',
   '去主实验': 'Go to the main lab',
   '重置进度？': 'Reset progress?',
   '已收集的精卵束、彩蛋和答题记录都会被清空，这个操作不能撤销。':
@@ -371,8 +371,8 @@ Object.assign(I18N_EN, {
   '🏅 新发现': '🏅 New discovery',
   '收下': 'Take it',
   '放进档案': 'Add to notes',
-  '🔓 主实验完成 · 另外 7 个板块已解锁':
-    '🔓 Main lab complete · the other 7 sections are open',
+  '🔓 主实验完成 · 另外 8 个板块已解锁':
+    '🔓 Main lab complete · the other 8 sections are open',
   '选择难度': 'Choose a level',
   '答对全部题目就能把精卵束存进银行。答错可以重来，但奖励只发一次。':
     'Answer everything correctly to bank the gametes. Retries are fine, but the reward is paid once.',

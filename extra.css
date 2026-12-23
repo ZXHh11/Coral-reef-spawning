@@ -216,10 +216,6 @@
 .module-card .mc-tag{right:16px;top:16px;font-size:10px;padding:3px 9px;border-color:rgba(95,224,208,.2)}
 .module-card .mc-state{margin-top:16px;font-size:11.5px}
 .module-card.main{min-height:360px;padding:32px}
-@media (min-width:1081px){
-  .home-grid>.module-card:last-child{grid-column:span 2}
-  .home-grid>.module-card:last-child p{max-width:44ch}
-}
 .module-card.suggest .mc-tag{color:#ffd166;font-weight:600;opacity:.92}
 
 /* ===== 目标说明 & 下一步提示 ===== */
@@ -1762,3 +1758,144 @@ body.lang-en .intro-desc br{display:none}
 .equip.seen .eq-badge{color:#8fe6d8}
 .equip.optional{border-color:rgba(255,209,102,.22)}
 .equip.seen b{color:#dff7f2}
+
+/* ============================================================
+   板块 8 · VR 体验：海底种珊瑚
+   ============================================================ */
+.vr-root{max-width:1000px;margin:0 auto}
+.vr-stage{position:relative;width:100%;height:min(64vh,580px);min-height:420px;border-radius:18px;overflow:hidden;
+  background:#04141f;border:1px solid rgba(95,224,208,.2);box-shadow:0 16px 36px rgba(0,0,0,.42);
+  touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-user-select:none}
+.vr-stage:active{cursor:grabbing}
+.vr-stage:focus-visible{box-shadow:0 0 0 2px rgba(95,224,208,.45),0 16px 36px rgba(0,0,0,.42)}
+
+.vr-sky{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;
+  transform:scale(1.06);will-change:transform;transition:filter .45s ease}
+.vr-stage.zone-shallow .vr-sky{background-image:var(--img-acropora)}
+.vr-stage.zone-deep .vr-sky{background-image:var(--img-hero);filter:brightness(.56) saturate(.76) hue-rotate(-8deg)}
+.vr-tint{position:absolute;inset:0;pointer-events:none;transition:background .45s ease}
+.vr-stage.zone-shallow .vr-tint{background:linear-gradient(180deg,rgba(24,120,160,.10),rgba(4,22,34,.32) 68%,rgba(3,14,22,.7))}
+.vr-stage.zone-deep .vr-tint{background:linear-gradient(180deg,rgba(4,34,70,.5),rgba(3,16,34,.64) 58%,rgba(2,10,20,.86))}
+.vr-rays{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:screen;
+  background:
+    linear-gradient(104deg,transparent 16%,rgba(160,235,255,.16) 25%,transparent 34%),
+    linear-gradient(97deg,transparent 52%,rgba(160,235,255,.11) 60%,transparent 68%);
+  animation:vrRays 9s ease-in-out infinite alternate}
+@keyframes vrRays{from{opacity:.26}to{opacity:.6}}
+
+.vr-world{position:absolute;left:0;top:0;height:100%;width:300%;will-change:transform}
+.vr-seabed{position:absolute;left:0;right:0;bottom:0;height:36%;
+  background:linear-gradient(180deg,transparent,rgba(3,16,24,.8) 52%,rgba(2,10,16,.95))}
+
+/* 礁石基座 */
+.vr-spot{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;padding:0;border:0;background:none;
+  cursor:pointer;z-index:2;transition:opacity .4s ease}
+.vr-stage.in-intro .vr-spot{opacity:0;pointer-events:none}
+.vr-rock{position:absolute;left:50%;bottom:8px;width:126px;height:50px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#3f5e6a,#182c38 72%);
+  box-shadow:0 12px 20px rgba(0,0,0,.45),inset 0 2px 3px rgba(180,230,240,.18)}
+.vr-ring{position:absolute;left:50%;top:42%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;
+  border:2px dashed rgba(255,224,140,.95);box-shadow:0 0 22px rgba(255,209,102,.55),inset 0 0 12px rgba(255,209,102,.18);
+  animation:vrRing 2.4s ease-in-out infinite;transition:border-color .15s ease,box-shadow .15s ease}
+@keyframes vrRing{0%,100%{transform:scale(.92);opacity:.62}50%{transform:scale(1.06);opacity:1}}
+.vr-spot .vr-coral{position:absolute;left:50%;bottom:30px;width:136px;height:136px;margin-left:-68px;
+  opacity:0;transform:scale(.08);transform-origin:50% 92%;pointer-events:none;
+  transition:opacity .3s ease,transform .9s cubic-bezier(.2,.9,.25,1.08)}
+.vr-spot .vr-coral .coral-svg{width:100%;height:100%;animation:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.vr-spot.planted .vr-coral{opacity:1;transform:scale(1)}
+.vr-spot.planted .vr-ring{display:none}
+.vr-spot.aim .vr-ring{border-style:solid;border-color:#8ff0e2;box-shadow:0 0 26px rgba(143,240,226,.75)}
+
+/* 准星 */
+.vr-reticle{position:absolute;left:50%;top:57%;width:36px;height:36px;margin:-18px 0 0 -18px;pointer-events:none;
+  opacity:0;transition:opacity .3s ease;z-index:4}
+.vr-stage.playing .vr-reticle{opacity:1}
+.vr-reticle:before,.vr-reticle:after{content:"";position:absolute;background:rgba(233,250,255,.82);box-shadow:0 0 6px rgba(0,0,0,.55)}
+.vr-reticle:before{left:50%;top:0;width:1.5px;height:100%;transform:translateX(-50%)}
+.vr-reticle:after{top:50%;left:0;height:1.5px;width:100%;transform:translateY(-50%)}
+.vr-reticle span{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-8px 0 0 -8px;border-radius:50%;
+  border:1.5px solid rgba(233,250,255,.9);transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.vr-reticle.lock span{border-color:#8ff0e2;box-shadow:0 0 14px rgba(143,240,226,.9);transform:scale(1.3)}
+
+/* HUD */
+.vr-hud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;
+  gap:8px;padding:12px 14px;pointer-events:none}
+.vr-chips{display:flex;gap:6px;flex-wrap:wrap}
+.vr-chip{padding:4px 10px;border-radius:999px;font-size:11px;color:#e6f6fa;background:rgba(4,20,30,.62);
+  border:1px solid rgba(95,224,208,.3);backdrop-filter:blur(6px)}
+.vr-chip b{color:#ffd166;font-variant-numeric:tabular-nums}
+.vr-actions{display:flex;gap:6px;pointer-events:auto}
+.vr-fs{padding:5px 10px;border-radius:999px;font-size:11px;color:#d7f2f8;cursor:pointer;
+  border:1px solid rgba(95,224,208,.3);background:rgba(4,20,30,.6);backdrop-filter:blur(6px);
+  transition:background .18s ease,border-color .18s ease}
+.vr-fs:hover{background:rgba(12,48,62,.85);border-color:rgba(95,224,208,.5)}
+.vr-fs.on{border-color:rgba(255,209,102,.55);color:#ffe6a8}
+
+.vr-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;max-width:86%;
+  padding:7px 14px;border-radius:999px;font-size:12px;line-height:1.5;color:#dff4f9;text-align:center;
+  background:rgba(4,20,30,.72);border:1px solid rgba(95,224,208,.22);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .25s ease;pointer-events:none}
+.vr-stage.playing .vr-tip{opacity:1}
+.vr-tip:empty{display:none}
+
+/* 叙事 / 结算遮罩 */
+.vr-overlay{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;
+  padding:18px 20px 22px;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(2,12,20,.2),rgba(2,12,20,.76) 58%,rgba(2,10,16,.94));
+  transition:opacity .38s ease}
+.vr-overlay.hide{opacity:0;pointer-events:none}
+.vr-card{width:min(660px,100%);text-align:center;padding:4px 2px}
+.vr-zones{display:inline-flex;gap:4px;margin-bottom:12px;padding:3px;border-radius:999px;
+  background:rgba(4,22,32,.62);border:1px solid rgba(95,224,208,.24)}
+.vr-zone{padding:5px 12px;border-radius:999px;font-size:11.5px;color:#bfe6ee;background:none;border:0;cursor:pointer;
+  transition:background .18s ease,color .18s ease}
+.vr-zone:hover{color:#eafffb}
+.vr-zone.on{background:rgba(95,224,208,.2);color:#eafffb;box-shadow:inset 0 0 0 1px rgba(95,224,208,.45)}
+.vr-act{margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#7fe3d2}
+.vr-card h2{margin:0 0 10px;font-size:clamp(20px,3vw,30px);line-height:1.28;color:#f4fcff;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.vr-line{margin:0 0 8px;font-size:clamp(13px,1.45vw,15.5px);line-height:1.78;color:#d6edf4;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.vr-l3 b{color:#ffe08a;font-weight:700}
+.vr-card .vr-hint{margin:10px 0 14px;font-size:11.5px;line-height:1.7;color:#9dbfca;text-shadow:none}
+.vr-card .vr-hint:last-child{margin-bottom:0}
+
+/* 逐行浮现 */
+.vr-intro .vr-line,.vr-intro .vr-zones{opacity:0}
+.vr-intro.play .vr-line,.vr-intro.play .vr-zones{animation:vrLine .7s cubic-bezier(.2,.8,.2,1) both}
+.vr-intro.play .vr-zones{animation-delay:.05s;animation-duration:.5s}
+.vr-intro.play .vr-l1{animation-delay:.15s}
+.vr-intro.play .vr-l2{animation-delay:.95s}
+.vr-intro.play .vr-l3{animation-delay:1.85s}
+.vr-intro.play .vr-l4{animation-delay:2.35s}
+.vr-intro.play .vr-l5{animation-delay:2.95s}
+@keyframes vrLine{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.vr-done-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.vr-done-stats span{padding:6px 14px;border-radius:10px;background:rgba(95,224,208,.1);
+  border:1px solid rgba(95,224,208,.22);font-size:12px;color:#e6f8fb;line-height:1.4}
+.vr-done-stats b{display:block;font-size:17px;color:#ffd166}
+.vr-done .rn-actions{margin-top:14px}
+
+.vr-foot{margin:10px auto 0;font-size:11.5px;line-height:1.7;color:var(--muted, #8aa6b2);text-align:center;max-width:680px}
+
+/* 全屏 */
+.vr-stage:fullscreen,.vr-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:none;border:0;border-radius:0}
+.vr-stage:fullscreen .vr-hud{padding:16px 20px}
+.vr-stage:fullscreen .vr-card{width:min(760px,100%)}
+
+@media (max-width:640px){
+  .vr-stage{height:70vh;min-height:400px;border-radius:14px}
+  .vr-spot{width:112px;height:112px;margin:-56px 0 0 -56px}
+  .vr-rock{width:96px;height:40px}
+  .vr-ring{width:62px;height:62px;margin:-31px 0 0 -31px}
+  .vr-spot .vr-coral{width:100px;height:100px;margin-left:-50px;bottom:24px}
+  .vr-chip{font-size:10px;padding:3px 8px}
+  .vr-fs{font-size:10px;padding:4px 8px}
+  .vr-overlay{padding:12px 14px 16px}
+  .vr-card h2{font-size:20px}
+  .vr-foot{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vr-rays,.vr-ring{animation:none}
+  .vr-intro .vr-line,.vr-intro .vr-zones{opacity:1}
+  .vr-intro.play .vr-line,.vr-intro.play .vr-zones{animation:none}
+}

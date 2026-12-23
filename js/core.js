@@ -62,8 +62,8 @@ function openBankInfo() {
 
 function nextHintText() {
   if (!State.modules.lab) return pick('下一步：去「四个条件实验室」，守到一次大产卵。', 'Next: open the four-condition lab and witness one mass spawn.');
-  const left = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].filter(id => !State.modules[id]);
-  if (!left.length) return pick('七个板块都走完了，去答题和收彩蛋，把银行填满 10 万亿。', 'All seven sections explored — take quizzes and find eggs to fill the bank to 10 trillion.');
+  const left = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'].filter(id => !State.modules[id]);
+  if (!left.length) return pick('八个板块都走完了，去答题和收彩蛋，把银行填满 10 万亿。', 'All eight sections explored — take quizzes and find eggs to fill the bank to 10 trillion.');
   const remain = GOAL - State.money;
   if (remain > 0) return pick(
     '下一步：去做还没探索的板块与题目，还差 ' + M(remain) + ' 存满银行。',
@@ -306,8 +306,11 @@ function showScreen(name) {
 function goHome() {
   closeModal();
   currentModule = null;
-  // 2.0：潜水任务开始后，「返回」先回潜点；研究站从潜点进入
-  if (State.story && State.story.briefed && typeof renderDive === 'function') {
+  // 2.0：顶部「← 潜点」总是回到潜点任务页（是否看过简报只影响首次弹窗，不拦返回）
+  if (typeof renderDive === 'function' && typeof ensureStory === 'function') {
+    ensureStory();
+    State.story.view = 'hub';
+    saveState();
     renderDive();
     showScreen('dive');
   } else {
@@ -338,8 +341,8 @@ function openModule(id) {
 function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
-  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
-  const suggest = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].find(id => !State.modules[id]);
+  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'];
+  const suggest = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'].find(id => !State.modules[id]);
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
@@ -383,8 +386,8 @@ function lockedHint() {
   openModal(`
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
-    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
-    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜。</p>
+    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 8 个板块才会打开。</p>
+    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜 → VR 体验。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
       <button class="btn ghost" data-close>再看看</button>
@@ -406,7 +409,7 @@ function markDone(id) {
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();
-    setTimeout(() => toast('🔓 主实验完成 · 另外 7 个板块已解锁', 4600), 1100);
+    setTimeout(() => toast('🔓 主实验完成 · 另外 8 个板块已解锁', 4600), 1100);
   }
 }
 

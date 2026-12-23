@@ -42,15 +42,15 @@ const I18N_EN = {
   '🪸 种珊瑚': '🪸 Plant coral',
   '♻️ 海底清洁': '♻️ Reef clean-up',
   '一年只发生几晚的「海底暴风雪」': 'A "blizzard" on the reef floor, only a few nights a year',
-  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 7 个板块才会解锁。':
-    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 5 sections unlock after that.</b>',
+  '调节四个条件，让整片珊瑚礁在同一晚产卵。先守到一次大产卵，另外 8 个板块才会解锁。':
+    'Tune four conditions so the whole reef spawns on the same night. <br><b style="color:#ffd166">Watch for one mass spawn first; the other 8 sections unlock after that.</b>',
   // 片段兜底：<br>/<b> 拆开后逐节点翻译用，避免整块替换未命中时残留中文
   '调节四个条件，让整片珊瑚礁在同一晚产卵。':
     'Tune four conditions so the whole reef spawns on the same night.',
-  '先守到一次大产卵，另外 7 个板块才会解锁。':
-    'Watch for one mass spawn first; the other 5 sections unlock after that.',
+  '先守到一次大产卵，另外 8 个板块才会解锁。':
+    'Watch for one mass spawn first; the other 8 sections unlock after that.',
   '进入实验室 →': 'Enter the lab →',
-  '🪸 8 个互动板块': '🪸 8 interactive sections',
+  '🪸 9 个互动板块': '🪸 9 interactive sections',
   '🧪 10+ 个小实验': '🧪 10+ mini experiments',
   '🏅 隐藏彩蛋': '🏅 Hidden discoveries',
   '🌊 真实礁区影像': '🌊 Real reef imagery',
@@ -59,9 +59,9 @@ const I18N_EN = {
   /* ================= 主页 ================= */
   '珊瑚产卵实验室': 'Coral spawning lab',
   '今天想研究什么？': 'What do you want to study today?',
-  '/ 8': '/ 8',
-  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 7 个板块就会解锁。有疑问？右下角「问问助教」。':
-    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 5 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
+  '/ 9': '/ 9',
+  '主线：先做中间的「四个条件实验室」。守到一次大产卵，其余 8 个板块就会解锁。有疑问？右下角「问问助教」。':
+    'Main line: start with the four-condition lab in the middle. Watch one mass spawn and the other 8 sections open. Stuck? Tap "Ask the reef" at the bottom right.',
 
   /* ================= 板块标题 ================= */
   '主实验 · 线索推理': 'Main lab · detective work',
@@ -210,8 +210,8 @@ const I18N_EN = {
     'At the surface the coats rupture, gametes mix, and a pink-brown slick forms — sometimes kilometres long, visible from satellites.',
   '你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。':
     'Those four numbers you picked are not the answer key. Change reef or species and they all shift a little.',
-  '🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜都在等着。':
-    '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen — all waiting.',
+  '🔓 另外 8 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜和 VR 体验都在等着。':
+    '🔓 The other 8 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen and the VR dive — all waiting.',
   '去看看解锁的板块': 'See what just unlocked',
   '留在实验室继续守': 'Stay and wait again',
   '透视模式': 'X-ray mode',
