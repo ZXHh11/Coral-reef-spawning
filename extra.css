@@ -1791,6 +1791,7 @@ body.lang-en .intro-desc br{display:none}
 .vr-spot{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;padding:0;border:0;background:none;
   cursor:pointer;z-index:2;transition:opacity .4s ease}
 .vr-stage.in-intro .vr-spot{opacity:0;pointer-events:none}
+.vr-stage.in-intro #vrAgain{display:none}
 .vr-rock{position:absolute;left:50%;bottom:8px;width:126px;height:50px;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#3f5e6a,#182c38 72%);
   box-shadow:0 12px 20px rgba(0,0,0,.45),inset 0 2px 3px rgba(180,230,240,.18)}
@@ -1818,7 +1819,7 @@ body.lang-en .intro-desc br{display:none}
 .vr-reticle.lock span{border-color:#8ff0e2;box-shadow:0 0 14px rgba(143,240,226,.9);transform:scale(1.3)}
 
 /* HUD */
-.vr-hud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;
+.vr-hud{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;justify-content:space-between;align-items:flex-start;
   gap:8px;padding:12px 14px;pointer-events:none}
 .vr-chips{display:flex;gap:6px;flex-wrap:wrap}
 .vr-chip{padding:4px 10px;border-radius:999px;font-size:11px;color:#e6f6fa;background:rgba(4,20,30,.62);
@@ -1864,9 +1865,11 @@ body.lang-en .intro-desc br{display:none}
 .vr-intro.play .vr-zones{animation-delay:.05s;animation-duration:.5s}
 .vr-intro.play .vr-l1{animation-delay:.15s}
 .vr-intro.play .vr-l2{animation-delay:.95s}
-.vr-intro.play .vr-l3{animation-delay:1.85s}
-.vr-intro.play .vr-l4{animation-delay:2.35s}
-.vr-intro.play .vr-l5{animation-delay:2.95s}
+.vr-intro.play .vr-l3{animation-delay:1.7s}
+.vr-intro.play .vr-l4{animation-delay:2.15s}
+.vr-intro.play .vr-l5{animation-delay:2.65s}
+.vr-intro.skip .vr-line,.vr-intro.skip .vr-zones{animation:none!important;opacity:1!important;transform:none!important}
+.vr-intro.skip .vr-line{transition:none}
 @keyframes vrLine{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .vr-done-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}

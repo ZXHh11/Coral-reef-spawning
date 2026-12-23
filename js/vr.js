@@ -79,7 +79,7 @@ const VR = {
             <h2 class="vr-line vr-l1">${pick('现在你来到了海底下。', 'You are now on the seafloor.')}</h2>
             <p class="vr-line vr-l2" id="vrScene">${pick('这里是浅水区，水深大约 6 米。阳光穿过水面，把礁石照得发亮，鱼群就在头顶打转。', 'You are in the shallow zone, about six metres down. Sunlight pours through the surface, the rock glows, and fish circle overhead.')}</p>
             <p class="vr-line vr-l3"><b>${pick('你现在要在海底种珊瑚。', 'Now you need to plant coral on the seafloor.')}</b></p>
-            <p class="vr-line vr-l4 vr-hint">${pick('拖动画面可以环视四周；把中间的准星对准礁石上的发光圆环，按空格或点一下，就能种下一株珊瑚苗。', 'Drag to look around; line the centre reticle up with a glowing ring on the reef, then press Space or tap to plant a fragment.')}</p>
+            <p class="vr-line vr-l4 vr-hint" id="vrHow">${pick('拖动画面可以环视四周；把中间的准星对准礁石上的发光圆环，按空格或点一下，就能种下一株珊瑚苗。', 'Drag to look around; line the centre reticle up with a glowing ring on the reef, then press Space or tap to plant a fragment.')}</p>
             <button class="btn primary vr-line vr-l5" id="vrStart" type="button">${pick('开始种珊瑚 →', 'Start planting →')}</button>
           </div>
         </div>
@@ -140,6 +140,20 @@ const VR = {
     const zt = arr => pick(arr[0], arr[1]);
     const spotsEls = () => $$('.vr-spot', world);
 
+    /* 触屏设备：换成触屏措辞（没有空格键） */
+    if (TOUCH) {
+      const how = $('#vrHow', root);
+      const foot = $('#vrFoot', root);
+      if (how) how.textContent = pick('左右拖动画面环视四周；把中间的准星对准礁石上的发光圆环，点一下画面，就能种下一株珊瑚苗。', 'Drag to look around; line the centre reticle up with a glowing ring on the reef, then tap the view to plant a fragment.');
+      if (foot) foot.textContent = pick('提示：全屏模式更像戴着面镜，横屏体验更沉浸。', 'Tip: full screen feels more like wearing a mask — landscape works best.');
+    }
+
+    function skipIntro() {
+      if (intro.classList.contains('hide')) return;
+      if (intro.classList.contains('skip')) { startPlay(); return; }
+      intro.classList.add('skip');
+    }
+
     function baseTip() {
       return pick('拖动画面环视四周，找到礁石上的发光圆环。', 'Drag to look around and find the glowing rings on the reef.');
     }
@@ -193,7 +207,7 @@ const VR = {
     }
 
     function replayLines() {
-      intro.classList.remove('play');
+      intro.classList.remove('play', 'skip');
       void intro.offsetWidth;
       intro.classList.add('play');
     }
@@ -293,10 +307,16 @@ const VR = {
     /* ---- 键盘：← → / A D 转头，空格 / 回车 种苗 ---- */
     function onKey(e) {
       if (!stage.isConnected) { cleanup(); return; }
-      if (!stage.classList.contains('playing') || finished) return;
+      if (finished) return;
       const tag = e.target && e.target.tagName ? e.target.tagName : '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
       const k = e.key;
+      /* 叙事阶段：空格 / 回车先显示全部文字，再按一次直接开始 */
+      if (!intro.classList.contains('hide')) {
+        if ((k === ' ' || k === 'Enter') && tag !== 'BUTTON') { e.preventDefault(); skipIntro(); }
+        return;
+      }
+      if (!stage.classList.contains('playing')) return;
       if (k === 'ArrowLeft' || k === 'a' || k === 'A') { panTo = clamp01(panTo - 0.05); e.preventDefault(); }
       else if (k === 'ArrowRight' || k === 'd' || k === 'D') { panTo = clamp01(panTo + 0.05); e.preventDefault(); }
       else if (k === ' ' || k === 'Enter') {
@@ -376,9 +396,16 @@ const VR = {
       focusStage();
     }));
     startBtn.addEventListener('click', startPlay);
+    /* 叙事播放中点击文字区可跳过逐行等待 */
+    intro.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      intro.classList.add('skip');
+    });
     againBtn.addEventListener('click', () => {
-      resetBoard();
+      if (!intro.classList.contains('hide')) { showIntro(); return; }
+      done.classList.add('hide');
       stage.classList.remove('in-intro');
+      resetBoard();
       stage.classList.add('playing');
       setTip(baseTip());
       focusStage();

@@ -28,6 +28,7 @@ HK_DICT.c['齐'] = '齊';
 HK_DICT.c['挂'] = '掛';
 HK_DICT.c['丛'] = '叢';
 HK_DICT.c['归'] = '歸';
+HK_DICT.c['镜'] = '鏡';
 HK_DICT.c['铁'] = '鐵';
 HK_DICT.c['群'] = '群';
 HK_DICT.c['迟'] = '遲';
