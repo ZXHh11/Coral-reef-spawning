@@ -797,7 +797,7 @@ body.lang-en .intro-desc br{display:none}
 .depth-track{height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
 .depth-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5fe0d0,#ffd166);transition:width .5s ease}
 
-.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mission-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .mission-card{
   position:relative;min-height:370px;border-radius:var(--radius);overflow:hidden;
   border:1px solid var(--line);background:#061724;display:flex;flex-direction:column;
@@ -1760,7 +1760,7 @@ body.lang-en .intro-desc br{display:none}
 .equip.seen b{color:#dff7f2}
 
 /* ============================================================
-   板块 8 · VR 体验：海底种珊瑚
+   任务 04 · VR 体验：海底种珊瑚
    ============================================================ */
 .vr-root{max-width:1000px;margin:0 auto}
 .vr-stage{position:relative;width:100%;height:min(64vh,580px);min-height:420px;border-radius:18px;overflow:hidden;

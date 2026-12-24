@@ -700,7 +700,7 @@ const LAB = {
             <p>成千上万个珊瑚虫在同一时刻释放精卵束。它们向上升，像一场倒着下的雪。</p>
             <p>到海面后束膜破裂，精卵混合，形成一条粉褐色的<b>卵带</b>，可以长达几公里——卫星都拍得到。</p>
             <p class="small muted" style="margin-top:12px">你刚才选的那四个数，不是标准答案。换个海区、换个物种，数字都会变一点。</p>
-            <p style="margin-top:12px;color:#ffd166">${pick('🔓 另外 8 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜和 VR 体验都在等着。', '🔓 The other 8 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, sunscreen and the VR dive — all waiting.')}</p>
+            <p style="margin-top:12px;color:#ffd166">${pick('🔓 另外 7 个板块已解锁——结构、卵细胞、地图、旅程、浅水与深水、满月之后和防晒霜都在等着。', '🔓 The other 7 sections are open — structure, eggs, map, journey, shallow vs deep, why after full moon, and sunscreen — all waiting.')}</p>
             <p class="small muted">${pick('想接着刚才的发现？推荐先看「精卵束剖面」——你看到的卵带，就是由无数个这样的精卵束组成的。', 'Want to follow up on what you just saw? Start with the bundle cross-section — the slick you witnessed is made of countless bundles like this one.')}</p>
             ${storyOn ? `<p class="story-next">${pick('任务 01 完成 · 回潜点种珊瑚，把观察变成行动。', 'Mission 01 complete · head back to the dive site and turn observation into action.')}</p>` : ''}
             ${videoFigureHTML()}

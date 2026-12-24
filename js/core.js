@@ -62,7 +62,7 @@ function openBankInfo() {
 
 function nextHintText() {
   if (!State.modules.lab) return pick('下一步：去「四个条件实验室」，守到一次大产卵。', 'Next: open the four-condition lab and witness one mass spawn.');
-  const left = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'].filter(id => !State.modules[id]);
+  const left = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].filter(id => !State.modules[id]);
   if (!left.length) return pick('八个板块都走完了，去答题和收彩蛋，把银行填满 10 万亿。', 'All eight sections explored — take quizzes and find eggs to fill the bank to 10 trillion.');
   const remain = GOAL - State.money;
   if (remain > 0) return pick(
@@ -83,7 +83,7 @@ function renderHud() {
   const eggs = $('#eggCount');
   if (eggs) eggs.textContent = Object.keys(State.eggs).length;
   const ex = $('#exploreCount');
-  if (ex) ex.textContent = Object.keys(State.modules).filter(k => State.modules[k]).length;
+  if (ex) ex.textContent = Object.keys(State.modules).filter(k => State.modules[k] && k !== 'vr').length;
 
   $$('.module-card[data-module]').forEach(card => {
     const done = !!State.modules[card.dataset.module];
@@ -341,8 +341,8 @@ function openModule(id) {
 function renderHome() {
   const grid = $('#homeGrid');
   if (!grid) return;
-  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'];
-  const suggest = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen', 'vr'].find(id => !State.modules[id]);
+  const order = ['lab', 'bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'];
+  const suggest = ['bundle', 'egg', 'map', 'journey', 'depth', 'moon', 'sunscreen'].find(id => !State.modules[id]);
   grid.innerHTML = order.map((id, i) => {
     const m = MODULES[id];
     const done = !!State.modules[id];
@@ -386,8 +386,8 @@ function lockedHint() {
   openModal(`
     <p class="kicker">还没解锁</p>
     <h2>先守到一次大产卵</h2>
-    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 8 个板块才会打开。</p>
-    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜 → VR 体验。</p>
+    <p>主实验是这条线的起点：先弄清楚四个条件、守到整片礁区产卵。那之后，另外 7 个板块才会打开。</p>
+    <p class="small muted" style="margin-top:10px">主线顺序：主实验 → 精卵束结构 → 卵细胞 → 全球地图 → 漂流旅程 → 浅水与深水 → 满月之后 → 防晒霜。</p>
     <div class="modal-actions">
       <button class="btn primary" data-module="lab">去主实验</button>
       <button class="btn ghost" data-close>再看看</button>
@@ -409,7 +409,7 @@ function markDone(id) {
   if (id === 'lab' && !State.unlockNotice) {
     State.unlockNotice = true;
     saveState();
-    setTimeout(() => toast('🔓 主实验完成 · 另外 8 个板块已解锁', 4600), 1100);
+    setTimeout(() => toast('🔓 主实验完成 · 另外 7 个板块已解锁', 4600), 1100);
   }
 }
 

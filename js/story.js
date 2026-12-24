@@ -5,7 +5,7 @@
 
 const STORY_DEFAULT = {
   briefed: false,
-  acts: { observe: false, plant: false, clean: false },
+  acts: { observe: false, plant: false, clean: false, vr: false },
   planted: 0,
   trash: 0,
   certificate: false,
@@ -15,8 +15,8 @@ const STORY_DEFAULT = {
 function ensureStory() {
   if (!State.story || typeof State.story !== 'object') State.story = JSON.parse(JSON.stringify(STORY_DEFAULT));
   const s = State.story;
-  if (!s.acts || typeof s.acts !== 'object') s.acts = { observe: false, plant: false, clean: false };
-  ['observe', 'plant', 'clean'].forEach(k => { if (typeof s.acts[k] !== 'boolean') s.acts[k] = false; });
+  if (!s.acts || typeof s.acts !== 'object') s.acts = { observe: false, plant: false, clean: false, vr: false };
+  ['observe', 'plant', 'clean', 'vr'].forEach(k => { if (typeof s.acts[k] !== 'boolean') s.acts[k] = false; });
   if (typeof s.planted !== 'number') s.planted = 0;
   if (typeof s.trash !== 'number') s.trash = 0;
   if (typeof s.briefed !== 'boolean') s.briefed = false;
@@ -28,7 +28,7 @@ function ensureStory() {
 
 function storyAllDone() {
   ensureStory();
-  return State.story.acts.observe && State.story.acts.plant && State.story.acts.clean;
+  return State.story.acts.observe && State.story.acts.plant && State.story.acts.clean && State.story.acts.vr;
 }
 
 function markStoryObserve() {
@@ -70,9 +70,10 @@ function renderDive() {
   ensureStory();
   if (State.story.view === 'plant') return renderPlantGame(host);
   if (State.story.view === 'clean') return renderCleanGame(host);
+  if (State.story.view === 'vr') return renderVRGame(host);
 
   const acts = State.story.acts;
-  const doneCount = ['observe', 'plant', 'clean'].filter(k => acts[k]).length;
+  const doneCount = ['observe', 'plant', 'clean', 'vr'].filter(k => acts[k]).length;
   const depth = doneCount * 6;
   const missions = [
     {
@@ -98,12 +99,21 @@ function renderDive() {
       title: pick('带走海底垃圾', 'Take the trash out'),
       desc: pick('顺着海流漂一段：切泳道、捞垃圾、躲珊瑚和水母，绕开喷发的热泉火口。捞满 12 件后，深渊之灯会挡住去路——钻进它留出的缺口。', 'Drift with the current: switch lanes, net litter, dodge coral and jellyfish, and stay clear of erupting vent fires. At 12 pieces the Abyss Lantern blocks the way — take the gap it leaves open.'),
       cta: acts.clean ? pick('再漂一次', 'Drift again') : pick('去漂流清理', 'Drift & clean')
+    },
+    {
+      id: 'vr',
+      no: '04',
+      img: 'linear-gradient(180deg,rgba(6,46,78,.34),rgba(2,14,26,.62)),var(--img-acropora)',
+      title: pick('VR 体验：海底种珊瑚', 'VR dive: plant coral'),
+      desc: pick('戴上想象中的面镜，潜入浅水区或深水区，在海底亲手把 4 株珊瑚苗种上礁石。', 'Put on an imaginary mask, drop into the shallow or deep zone, and plant four coral fragments on the reef by hand.'),
+      cta: acts.vr ? pick('再潜一次', 'Dive again') : pick('戴上 VR 面镜', 'Enter the VR dive')
     }
   ];
 
   const cards = missions.map((m, i) => {
     const done = acts[m.id];
-    const unlocked = i === 0 || (i === 1 && acts.observe) || (i === 2 && acts.plant);
+    const prev = i > 0 ? missions[i - 1].id : null;
+    const unlocked = !prev || !!acts[prev];
     return `
       <article class="mission-card ${done ? 'done' : ''} ${unlocked ? '' : 'locked'}" data-mission="${m.id}">
         <div class="mission-photo" style="background-image:${m.img}"></div>
@@ -131,8 +141,8 @@ function renderDive() {
       <div class="depth-box">
         <span>${pick('当前深度', 'Depth')}</span>
         <b>${depth} m</b>
-        <div class="depth-track"><i style="width:${Math.max(3, depth / 18 * 100)}%"></i></div>
-        <em>0 — 18 m</em>
+        <div class="depth-track"><i style="width:${Math.max(3, depth / 24 * 100)}%"></i></div>
+        <em>0 — 24 m</em>
       </div>
     </div>
 
@@ -141,15 +151,15 @@ function renderDive() {
     ${storyAllDone() ? `
       <div class="story-complete">
         <div>
-          <p class="eyebrow">${pick('三项任务完成', 'All three missions complete')}</p>
+          <p class="eyebrow">${pick('四项任务完成', 'All four missions complete')}</p>
           <h3>${pick('你成了一位珊瑚礁守护者', 'You are now a reef guardian')}</h3>
-          <p>${pick('观察、种植、清理，你都做过了。把这张纪念证书带走。', 'You observed, planted and cleaned. Take this keepsake certificate with you.')}</p>
+          <p>${pick('观察、种植、清理、VR 体验，你都做过了。把这张纪念证书带走。', 'You observed, planted, cleaned and dived in VR. Take this keepsake certificate with you.')}</p>
         </div>
         <button class="btn primary" data-cert>${pick('领取公益潜水员证书', 'Get your dive certificate')}</button>
       </div>` : ''}
 
     <div class="dive-foot">
-      <button class="btn ghost" data-dive-nav="research">${pick('进入研究站 · 9 个板块 →', 'Enter research station · 9 sections →')}</button>
+      <button class="btn ghost" data-dive-nav="research">${pick('进入研究站 · 8 个板块 →', 'Enter research station · 8 sections →')}</button>
       <span>${pick('研究站里有更细的珊瑚生物学与实验。', 'The research station has deeper coral biology and experiments.')}</span>
     </div>`;
 
@@ -180,7 +190,40 @@ function startMission(id) {
   } else if (id === 'clean') {
     State.story.view = 'clean';
     renderDive();
+  } else if (id === 'vr') {
+    State.story.view = 'vr';
+    saveState();
+    renderDive();
   }
+}
+
+function markVRDone() {
+  ensureStory();
+  if (!State.story.acts.vr) {
+    State.story.acts.vr = true;
+    saveState();
+  }
+}
+
+/* 任务 04 · VR 体验：复用 vr.js 的第一人称种珊瑚 */
+function renderVRGame(host) {
+  host.innerHTML = `
+    <div class="game-head">
+      <button class="btn ghost" id="storyBack">${pick('← 返回潜点', '← Back to dive')}</button>
+      <div class="game-copy">
+        <p class="eyebrow">${pick('任务 04 · VR 体验', 'Mission 04 · VR dive')}</p>
+        <h2>${pick('海底种珊瑚：浅水区或深水区', 'Plant coral on the seafloor: shallow or deep')}</h2>
+        <p>${pick('先听一段下潜叙事，再第一人称环视海底：把准星对准礁石上的发光圆环，按空格或点一下，种下 4 株珊瑚苗。', 'Listen to the descent, then look around in first person: line the reticle up with a glowing ring on the reef, press Space or tap, and plant four fragments.')}</p>
+      </div>
+    </div>
+    ${VR.render()}`;
+  VR.init(host);
+  const backBtn = $('#storyBack', host);
+  if (backBtn) backBtn.addEventListener('click', () => {
+    State.story.view = 'hub';
+    saveState();
+    renderDive();
+  });
 }
 
 /* ---------------- 种珊瑚 ---------------- */
@@ -1936,11 +1979,12 @@ function openCertificate() {
     <div class="story-cert">
       <p class="kicker">${pick('公益潜水员纪念证书', 'Volunteer diver certificate')}</p>
       <h2>${pick('珊瑚礁守护者', 'Reef Guardian')}</h2>
-      <p>${pick('你完成了今天的三项水下任务：', 'You completed all three underwater missions:')}</p>
+      <p>${pick('你完成了今天的四项水下任务：', 'You completed all four underwater missions:')}</p>
       <ul class="cert-list">
         <li>${pick('观察一次珊瑚大产卵', 'Witnessed a mass coral spawn')}</li>
         <li>${pick('种下 5 株珊瑚苗', 'Planted 5 coral fragments')}</li>
         <li>${pick('带走 12 件海底垃圾', 'Removed 12 pieces of marine litter')}</li>
+        <li>${pick('在 VR 体验里亲手种下 4 株珊瑚苗', 'Planted 4 fragments by hand in the VR dive')}</li>
       </ul>
       <div class="cert-medal"><img src="assets/img/diver.png" alt=""><span>🪸</span></div>
       <p class="small muted">${pick('大鹏湾 · 珊瑚礁产卵实验室 2.0', 'Dapeng Bay · Coral Spawning Lab 2.0')}</p>

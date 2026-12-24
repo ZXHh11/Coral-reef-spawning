@@ -1,5 +1,5 @@
 /* ============================================================
-   vr.js — 板块 8 · VR 体验：海底种珊瑚
+   vr.js — 任务 04（潜点主页第 4 大板块）· VR 体验：海底种珊瑚
    先听一段下潜叙事，再第一人称环视海底：
    拖动 / 方向键转头，把准星对准礁石基座，按空格或点一下种下珊瑚苗。
    ============================================================ */
@@ -253,7 +253,7 @@ const VR = {
       finished = true;
       stage.classList.remove('playing');
       reticle.classList.remove('lock');
-      if (typeof markDone === 'function') markDone('vr');
+      if (typeof markVRDone === 'function') markVRDone();
       if (typeof collect === 'function') {
         collect('vr-plant', 6000, pick('VR 体验 · 亲手种下 4 株珊瑚苗', 'VR dive · planted four fragments by hand'));
       }
@@ -264,6 +264,19 @@ const VR = {
       if (stats) stats.innerHTML = `
         <span><b>${TOTAL}</b>${pick('株珊瑚苗', 'coral fragments')}</span>
         <span><b>${zt(z.name)}</b>${zt(z.depth)}</span>`;
+      /* 四项任务全部完成时，结算页直接给证书入口 */
+      const actions = $('.rn-actions', done);
+      const oldCert = $('#vrDoneCert', done);
+      if (oldCert) oldCert.remove();
+      if (actions && typeof storyAllDone === 'function' && storyAllDone() && typeof openCertificate === 'function') {
+        const certBtn = document.createElement('button');
+        certBtn.className = 'btn ghost';
+        certBtn.id = 'vrDoneCert';
+        certBtn.type = 'button';
+        certBtn.textContent = pick('领取公益潜水员证书', 'Get your dive certificate');
+        certBtn.addEventListener('click', openCertificate);
+        actions.appendChild(certBtn);
+      }
       doneTimer = setTimeout(() => {
         if (!stage.isConnected) return;
         done.classList.remove('hide');
@@ -435,4 +448,4 @@ const VR = {
   }
 };
 
-MODULES.vr = VR;
+/* VR 体验是潜点主页的第 4 个大板块（任务 04），不注册进研究站的 MODULES */
