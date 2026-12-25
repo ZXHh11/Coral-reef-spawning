@@ -33,6 +33,10 @@ HK_DICT.c['铁'] = '鐵';
 HK_DICT.c['群'] = '群';
 HK_DICT.c['迟'] = '遲';
 HK_DICT.c['着'] = '著';
+HK_DICT.c['摄'] = '攝';
+HK_DICT.c['顾'] = '顧';
+HK_DICT.c['领'] = '領';
+HK_DICT.c['叙'] = '敘';
 const HK_KEYS = Object.keys(HK_DICT.p).sort((a, b) => b.length - a.length);
 const HK_CACHE = new Map();
 

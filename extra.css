@@ -1769,27 +1769,70 @@ body.lang-en .intro-desc br{display:none}
 .vr-stage:active{cursor:grabbing}
 .vr-stage:focus-visible{box-shadow:0 0 0 2px rgba(95,224,208,.45),0 16px 36px rgba(0,0,0,.42)}
 
-.vr-sky{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;
+.vr-sky{position:absolute;inset:0;z-index:1;background-position:center;background-size:cover;background-repeat:no-repeat;
   transform:scale(1.06);will-change:transform;transition:filter .45s ease}
 .vr-stage.zone-shallow .vr-sky{background-image:var(--img-acropora)}
 .vr-stage.zone-deep .vr-sky{background-image:var(--img-hero);filter:brightness(.56) saturate(.76) hue-rotate(-8deg)}
-.vr-tint{position:absolute;inset:0;pointer-events:none;transition:background .45s ease}
+/* 摄像头画面：比舞台大 140%，拖动时平移环视真实空间 */
+.vr-cam{position:absolute;left:0;top:0;width:140%;height:140%;object-fit:cover;z-index:2;opacity:0;
+  pointer-events:none;background:#02121c;transition:opacity .5s ease;will-change:transform}
+.vr-stage.cam .vr-cam{opacity:1}
+.vr-stage.cam .vr-sky{display:none}
+.vr-tint{position:absolute;inset:0;z-index:3;pointer-events:none;transition:background .45s ease}
 .vr-stage.zone-shallow .vr-tint{background:linear-gradient(180deg,rgba(24,120,160,.10),rgba(4,22,34,.32) 68%,rgba(3,14,22,.7))}
 .vr-stage.zone-deep .vr-tint{background:linear-gradient(180deg,rgba(4,34,70,.5),rgba(3,16,34,.64) 58%,rgba(2,10,20,.86))}
-.vr-rays{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:screen;
+.vr-stage.cam.zone-shallow .vr-tint{background:linear-gradient(180deg,rgba(18,125,170,.34),rgba(6,52,78,.42) 62%,rgba(3,24,40,.62))}
+.vr-stage.cam.zone-deep .vr-tint{background:linear-gradient(180deg,rgba(6,50,100,.52),rgba(4,30,62,.6) 58%,rgba(2,14,30,.8))}
+.vr-rays{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.5;mix-blend-mode:screen;
   background:
     linear-gradient(104deg,transparent 16%,rgba(160,235,255,.16) 25%,transparent 34%),
     linear-gradient(97deg,transparent 52%,rgba(160,235,255,.11) 60%,transparent 68%);
   animation:vrRays 9s ease-in-out infinite alternate}
+/* 摄像头模式：竖直上浮的气泡 */
+.vr-bubwrap{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .5s ease}
+.vr-stage.cam .vr-bubwrap{opacity:1}
+.vr-bubwrap i{position:absolute;left:var(--x);bottom:-3%;width:11px;height:11px;border-radius:50%;
+  border:1px solid rgba(214,246,255,.6);
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.6),rgba(160,230,255,.1) 62%,transparent);
+  animation:vrBub var(--t,10s) linear var(--d,0s) infinite}
+@keyframes vrBub{0%{transform:translate3d(0,0,0) scale(.65);opacity:0}10%{opacity:.85}100%{transform:translate3d(16px,-94vh,0) scale(1.1);opacity:0}}
 @keyframes vrRays{from{opacity:.26}to{opacity:.6}}
 
-.vr-world{position:absolute;left:0;top:0;height:100%;width:300%;will-change:transform}
+.vr-world{position:absolute;left:0;top:0;height:100%;width:300%;z-index:4;will-change:transform}
+.vr-stage.cam .vr-world{width:140%;height:140%}
 .vr-seabed{position:absolute;left:0;right:0;bottom:0;height:36%;
   background:linear-gradient(180deg,transparent,rgba(3,16,24,.8) 52%,rgba(2,10,16,.95))}
+.vr-stage.cam .vr-seabed{display:none}
+
+/* 摄像头模式：玩家在任意位置种下的珊瑚（长在真实空间里，随画面一起平移） */
+.vr-plant{position:absolute;width:120px;height:120px;transform:translate(-50%,-84%);pointer-events:none}
+.vr-plant .vr-rock{width:98px;height:38px;bottom:10px;opacity:.92}
+.vr-plant-coral{position:absolute;left:50%;bottom:30px;width:116px;height:116px;margin-left:-58px;
+  opacity:0;transform-origin:50% 94%;
+  animation:vrSprout .95s cubic-bezier(.2,.9,.25,1.1) .06s forwards}
+.vr-plant-coral .coral-svg{width:100%;height:100%;animation:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+@keyframes vrSprout{0%{opacity:0;transform:scale(.05)}20%{opacity:1}100%{opacity:1;transform:scale(var(--s,1))}}
+.vr-blip{position:absolute;left:50%;bottom:2px;width:44px;height:20px;margin-left:-22px;border-radius:50%;
+  border:2px solid rgba(160,244,232,.85);box-shadow:0 0 16px rgba(143,240,226,.6);
+  animation:vrBlip .75s ease-out forwards}
+@keyframes vrBlip{0%{transform:scale(.35);opacity:.95}100%{transform:scale(2.3);opacity:0}}
+.vr-bubbles{position:absolute;left:50%;bottom:72px;width:70px;height:130px;margin-left:-35px;pointer-events:none}
+.vr-bubbles i{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;
+  border:1px solid rgba(222,248,255,.75);background:rgba(180,240,255,.2);
+  animation:vrPlantBub 2.3s ease-out .35s infinite}
+.vr-bubbles i:nth-child(1){left:22%;--bx:-12px;animation-delay:.35s}
+.vr-bubbles i:nth-child(2){left:52%;width:9px;height:9px;--bx:10px;animation-delay:.75s}
+.vr-bubbles i:nth-child(3){left:72%;--bx:4px;animation-delay:1.15s}
+.vr-bubbles i:nth-child(4){left:38%;--bx:-6px;animation-delay:1.55s}
+@keyframes vrPlantBub{0%{transform:translate3d(0,0,0) scale(.55);opacity:0}14%{opacity:.9}100%{transform:translate3d(var(--bx,8px),-118px,0) scale(1);opacity:0}}
+
+/* 摄像头模式：隐藏海底场景专属元素 */
+.vr-stage.cam .vr-spot{display:none!important}
+.vr-stage.cam .vr-reticle{display:none}
 
 /* 礁石基座 */
 .vr-spot{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;padding:0;border:0;background:none;
-  cursor:pointer;z-index:2;transition:opacity .4s ease}
+  cursor:pointer;z-index:2;transition:opacity .4s ease;transform:scale(var(--s,1))}
 .vr-stage.in-intro .vr-spot{opacity:0;pointer-events:none}
 .vr-stage.in-intro #vrAgain{display:none}
 .vr-rock{position:absolute;left:50%;bottom:8px;width:126px;height:50px;transform:translateX(-50%);
@@ -1837,7 +1880,29 @@ body.lang-en .intro-desc br{display:none}
   background:rgba(4,20,30,.72);border:1px solid rgba(95,224,208,.22);backdrop-filter:blur(6px);
   opacity:0;transition:opacity .25s ease;pointer-events:none}
 .vr-stage.playing .vr-tip{opacity:1}
+.vr-stage.guiding .vr-tip{opacity:0}
 .vr-tip:empty{display:none}
+
+/* 首次进入的引导卡：明确告诉玩家「拖动环顾 + 点一下种」 */
+.vr-guide{position:absolute;left:50%;bottom:56px;z-index:9;width:min(400px,calc(100% - 28px));
+  transform:translateX(-50%);padding:14px 16px 12px;border-radius:16px;text-align:center;color:#eafcff;
+  background:rgba(4,26,38,.92);border:1px solid rgba(95,224,208,.45);
+  box-shadow:0 14px 30px rgba(0,0,0,.42);backdrop-filter:blur(8px);cursor:pointer;
+  transition:opacity .28s ease,transform .28s ease}
+.vr-guide.hide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+.vr-guide-hand{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;font-size:21px;line-height:1}
+.vr-guide-hand .g-arrow{font-size:17px;color:#8ff0e2;font-weight:700}
+.vr-guide-hand .g-l{animation:vrArrowL 1.8s ease-in-out infinite}
+.vr-guide-hand .g-r{animation:vrArrowR 1.8s ease-in-out infinite}
+.vr-guide-hand .g-hand{display:inline-block;animation:vrHand 1.8s ease-in-out infinite}
+@keyframes vrHand{0%,100%{transform:translateX(-15px)}50%{transform:translateX(15px)}}
+@keyframes vrArrowL{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(-5px)}}
+@keyframes vrArrowR{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(5px)}}
+.vr-guide-t{margin:5px 0 4px;font-size:14.5px;font-weight:700;line-height:1.45;color:#fff}
+.vr-guide-s{margin:0 0 10px;font-size:12px;line-height:1.65;color:#bfe3ec}
+.vr-guide-btn{padding:7px 18px;border-radius:999px;border:0;font-size:12.5px;font-weight:700;color:#04222c;
+  background:linear-gradient(135deg,#8ff0e2,#5fe0d0);cursor:pointer}
+.vr-guide-btn:hover{filter:brightness(1.06)}
 
 /* 叙事 / 结算遮罩 */
 .vr-overlay{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;
@@ -1889,6 +1954,12 @@ body.lang-en .intro-desc br{display:none}
   .vr-stage{height:70vh;min-height:400px;border-radius:14px}
   .vr-spot{width:112px;height:112px;margin:-56px 0 0 -56px}
   .vr-rock{width:96px;height:40px}
+  .vr-plant{width:96px;height:96px}
+  .vr-plant .vr-rock{width:78px;height:30px;bottom:8px}
+  .vr-plant-coral{width:94px;height:94px;margin-left:-47px;bottom:24px}
+  .vr-guide{bottom:46px;padding:12px 12px 10px}
+  .vr-guide-t{font-size:13.5px}
+  .vr-guide-s{font-size:11.5px}
   .vr-ring{width:62px;height:62px;margin:-31px 0 0 -31px}
   .vr-spot .vr-coral{width:100px;height:100px;margin-left:-50px;bottom:24px}
   .vr-chip{font-size:10px;padding:3px 8px}
@@ -1898,7 +1969,8 @@ body.lang-en .intro-desc br{display:none}
   .vr-foot{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){
-  .vr-rays,.vr-ring{animation:none}
+  .vr-rays,.vr-ring,.vr-guide-hand .g-arrow,.vr-guide-hand .g-hand,.vr-bubwrap i,.vr-bubbles i{animation:none}
   .vr-intro .vr-line,.vr-intro .vr-zones{opacity:1}
   .vr-intro.play .vr-line,.vr-intro.play .vr-zones{animation:none}
+  .vr-plant-coral{animation-duration:.01s}
 }

@@ -71,7 +71,7 @@ function labelVideoChip() {
           <li><b>${pick('观察', 'Observe')}</b>${pick('：守到一次珊瑚大产卵，先看懂它们为什么挑这一晚。', ': witness one mass spawn and work out why the reef picks that night.')}</li>
           <li><b>${pick('种植', 'Plant')}</b>${pick('：把 5 株珊瑚苗放到稳定的礁石上。', ': place 5 coral fragments on stable rock.')}</li>
           <li><b>${pick('清理', 'Clean')}</b>${pick('：带走缠在礁石上的 8 件海底垃圾。', ': remove 8 pieces of litter caught on the reef.')}</li>
-          <li><b>${pick('VR 体验', 'VR dive')}</b>${pick('：戴上想象中的面镜，在海底亲手种下 4 株珊瑚苗。', ': put on an imaginary mask and plant four fragments on the seafloor.')}</li>
+          <li><b>${pick('VR 体验', 'VR dive')}</b>${pick('：打开摄像头，把房间变成海底，在任意位置亲手种下 4 株珊瑚苗。', ': open your camera, turn your room into the seafloor and plant four fragments anywhere you like.')}</li>
         </ol>
         <p class="small muted">${pick('氧气够用，不用赶。先观察，再动手。', 'There is enough air. No rush — observe first, then act.')}</p>
         <div class="modal-actions"><button class="btn primary" data-close>${pick('开始下潜', 'Start the dive')}</button></div>

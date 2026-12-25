@@ -1,7 +1,8 @@
 /* ============================================================
    vr.js — 任务 04（潜点主页第 4 大板块）· VR 体验：海底种珊瑚
-   先听一段下潜叙事，再第一人称环视海底：
-   拖动 / 方向键转头，把准星对准礁石基座，按空格或点一下种下珊瑚苗。
+   先听一段下潜叙事，然后打开摄像头，把真实房间变成海底：
+   按住画面拖动环顾四周，在任意位置点一下，就能种下一株珊瑚苗。
+   没有摄像头权限时自动退回海底全景场景。
    ============================================================ */
 
 const VR_ZONES = {
@@ -31,28 +32,42 @@ const VR_ZONES = {
   }
 };
 
-/* 基座坐标：相对 300% 宽的全景世界（x, y 为百分比） */
+/* 无摄像头时的礁石基座：位置、高度、大小都错开（x/y 为 300% 宽全景世界的百分比，s 为大小倍率） */
 const VR_SPOTS = {
-  shallow: [{ x: 20, y: 63 }, { x: 40, y: 68 }, { x: 60, y: 62 }, { x: 80, y: 67 }],
-  deep: [{ x: 22, y: 66 }, { x: 42, y: 62 }, { x: 62, y: 68 }, { x: 82, y: 64 }]
+  shallow: [{ x: 13, y: 34, s: 0.78 }, { x: 33, y: 72, s: 1.08 }, { x: 56, y: 46, s: 0.9 }, { x: 84, y: 68, s: 1.02 }],
+  deep: [{ x: 15, y: 38, s: 0.82 }, { x: 36, y: 70, s: 1.05 }, { x: 59, y: 50, s: 0.88 }, { x: 85, y: 74, s: 1.0 }]
 };
 
 const VR = {
   icon: '🥽',
   get kicker() { return pick('板块 8 · 沉浸体验', 'Section 8 · Immersive'); },
   get title() { return pick('VR 体验：海底种珊瑚', 'VR dive: plant coral'); },
-  get desc() { return pick('戴上想象中的面镜，潜入浅水区或深水区，亲手把珊瑚苗种在礁石上。', 'Put on an imaginary mask, drop into the shallow or deep zone, and plant coral fragments by hand.'); },
+  get desc() { return pick('打开摄像头，把你的房间变成海底：在任意位置点一下，亲手种下珊瑚苗。', 'Open your camera and turn your room into the seafloor: tap anywhere you like and plant coral fragments by hand.'); },
 
   render() {
+    const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const howLine = canCam
+      ? pick('接下来会打开摄像头，把你的房间变成海底：按住画面拖动可以环顾四周，在喜欢的位置点一下，就能种下一株珊瑚苗。', 'Next we will open your camera and turn your room into the seafloor: drag to look around, then tap anywhere you like to plant a coral fragment.')
+      : pick('按住画面拖动可以环顾四周；找到礁石上的发光圆环，点一下就能种下一株珊瑚苗。', 'Drag to look around; find a glowing ring on the reef and tap it to plant a coral fragment.');
+    const startLabel = canCam
+      ? pick('打开摄像头，开始种珊瑚 →', 'Open the camera and start planting →')
+      : pick('开始种珊瑚 →', 'Start planting →');
     return `
     <div class="vr-root" id="vrRoot">
       <div class="vr-stage zone-shallow" id="vrStage" tabindex="0" role="application"
         aria-label="${pick('VR 体验：在海底种珊瑚', 'VR dive: plant coral underwater')}">
+        <video class="vr-cam" id="vrCam" playsinline autoplay muted aria-hidden="true"></video>
         <div class="vr-sky" id="vrSky"></div>
-        <div class="vr-tint"></div>
-        <div class="vr-rays" aria-hidden="true"></div>
         <div class="vr-world" id="vrWorld">
           <div class="vr-seabed" aria-hidden="true"></div>
+        </div>
+        <div class="vr-tint"></div>
+        <div class="vr-rays" aria-hidden="true"></div>
+        <div class="vr-bubwrap" aria-hidden="true">
+          <i style="--x:8%;--d:0s;--t:9s"></i><i style="--x:19%;--d:2.4s;--t:11s"></i>
+          <i style="--x:31%;--d:4.1s;--t:8.5s"></i><i style="--x:44%;--d:1.2s;--t:12s"></i>
+          <i style="--x:57%;--d:5.3s;--t:10s"></i><i style="--x:69%;--d:3.2s;--t:9.5s"></i>
+          <i style="--x:80%;--d:6.1s;--t:11.5s"></i><i style="--x:91%;--d:.6s;--t:8.8s"></i>
         </div>
         <div class="vr-reticle" id="vrReticle" aria-hidden="true"><span></span></div>
 
@@ -62,12 +77,22 @@ const VR = {
             <span class="vr-chip">${pick('已种', 'Planted')} <b id="vrPlanted">0</b> / <b id="vrGoal">4</b></span>
           </div>
           <div class="vr-actions">
+            <button class="vr-fs" id="vrCamBtn" type="button">📷 ${pick('打开摄像头', 'Open camera')}</button>
             <button class="vr-fs" id="vrAgain" type="button">↺ ${pick('重新开始', 'Restart')}</button>
             <button class="vr-fs" id="vrFs" type="button">⛶ ${pick('全屏', 'Full screen')}</button>
           </div>
         </div>
 
         <div class="vr-tip" id="vrTip" aria-live="polite"></div>
+
+        <div class="vr-guide hide" id="vrGuide" role="dialog" aria-live="polite">
+          <div class="vr-guide-hand" aria-hidden="true">
+            <span class="g-arrow g-l">←</span><span class="g-hand">👆</span><span class="g-arrow g-r">→</span>
+          </div>
+          <p class="vr-guide-t" id="vrGuideT"></p>
+          <p class="vr-guide-s" id="vrGuideS"></p>
+          <button class="vr-guide-btn" id="vrGuideOk" type="button">${pick('知道了，开始种', 'Got it — start planting')}</button>
+        </div>
 
         <div class="vr-overlay vr-intro" id="vrIntro">
           <div class="vr-card">
@@ -79,15 +104,15 @@ const VR = {
             <h2 class="vr-line vr-l1">${pick('现在你来到了海底下。', 'You are now on the seafloor.')}</h2>
             <p class="vr-line vr-l2" id="vrScene">${pick('这里是浅水区，水深大约 6 米。阳光穿过水面，把礁石照得发亮，鱼群就在头顶打转。', 'You are in the shallow zone, about six metres down. Sunlight pours through the surface, the rock glows, and fish circle overhead.')}</p>
             <p class="vr-line vr-l3"><b>${pick('你现在要在海底种珊瑚。', 'Now you need to plant coral on the seafloor.')}</b></p>
-            <p class="vr-line vr-l4 vr-hint" id="vrHow">${pick('拖动画面可以环视四周；把中间的准星对准礁石上的发光圆环，按空格或点一下，就能种下一株珊瑚苗。', 'Drag to look around; line the centre reticle up with a glowing ring on the reef, then press Space or tap to plant a fragment.')}</p>
-            <button class="btn primary vr-line vr-l5" id="vrStart" type="button">${pick('开始种珊瑚 →', 'Start planting →')}</button>
+            <p class="vr-line vr-l4 vr-hint" id="vrHow">${howLine}</p>
+            <button class="btn primary vr-line vr-l5" id="vrStart" type="button">${startLabel}</button>
           </div>
         </div>
 
         <div class="vr-overlay vr-done hide" id="vrDone">
           <div class="vr-card">
             <p class="vr-act">${pick('这一潜完成', 'Dive complete')}</p>
-            <h2>${pick('这一小片礁石，被你种活了。', 'This patch of reef is alive again.')}</h2>
+            <h2>${pick('这一小片海底，被你种活了。', 'This patch of seafloor is alive again.')}</h2>
             <p class="vr-line" id="vrDoneText"></p>
             <div class="vr-done-stats" id="vrDoneStats"></div>
             <p class="vr-hint">${pick('珊瑚礁恢复得很慢：一株鹿角珊瑚一年只长 10 厘米左右。你今天种下的，是它十年后的骨架。', 'Reefs recover slowly: a staghorn fragment grows only about 10 cm a year. What you planted today is the framework of this reef ten years from now.')}</p>
@@ -98,17 +123,19 @@ const VR = {
           </div>
         </div>
       </div>
-      <p class="vr-foot">${pick('提示：全屏模式更像戴着面镜；桌面上也可以用 ← → 或 A / D 转头，空格种苗。', 'Tip: full screen feels more like wearing a mask. On desktop you can also turn with ← → or A / D, and plant with Space.')}</p>
+      <p class="vr-foot" id="vrFoot">${pick('提示：允许摄像头后，你的房间就是海底；全屏更像戴着潜水面镜。没有摄像头也能用海底场景体验。', 'Tip: allow the camera and your room becomes the seafloor; full screen feels more like wearing a dive mask. No camera? You can still use the seafloor scene.')}</p>
     </div>`;
   },
 
   init(root) {
     const stage = $('#vrStage', root);
     if (!stage) return;
+    const video = $('#vrCam', root);
     const sky = $('#vrSky', root);
     const world = $('#vrWorld', root);
     const intro = $('#vrIntro', root);
     const done = $('#vrDone', root);
+    const guide = $('#vrGuide', root);
     const tipEl = $('#vrTip', root);
     const reticle = $('#vrReticle', root);
     const plantedEl = $('#vrPlanted', root);
@@ -116,16 +143,24 @@ const VR = {
     const zoneChip = $('#vrZoneChip', root);
     const sceneEl = $('#vrScene', root);
     const fsBtn = $('#vrFs', root);
+    const camBtn = $('#vrCamBtn', root);
     const againBtn = $('#vrAgain', root);
     const startBtn = $('#vrStart', root);
     const doneAgain = $('#vrDoneAgain', root);
     const doneSwitch = $('#vrDoneSwitch', root);
 
     const TOTAL = 4;
+    const HAS_CAM = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     let zoneKey = 'shallow';
+    let mode = 'scene';            /* 'cam' 摄像头 AR / 'scene' 海底全景 */
+    let stream = null;
+    let mirror = true;
+    let camPending = false;
+    let guideSeen = false;
     let planted = new Set();
+    let nextId = 100;
     let target = -1;
-    let pan = 0, panTo = 0;
+    let panX = 0, panXTo = 0, panY = 0, panYTo = 0;
     let drag = null;
     let raf = 0;
     let tipLock = 0;
@@ -135,18 +170,10 @@ const VR = {
     goalEl.textContent = String(TOTAL);
 
     const clamp01 = v => Math.max(0, Math.min(1, v));
-    const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const zone = () => VR_ZONES[zoneKey];
     const zt = arr => pick(arr[0], arr[1]);
     const spotsEls = () => $$('.vr-spot', world);
-
-    /* 触屏设备：换成触屏措辞（没有空格键） */
-    if (TOUCH) {
-      const how = $('#vrHow', root);
-      const foot = $('#vrFoot', root);
-      if (how) how.textContent = pick('左右拖动画面环视四周；把中间的准星对准礁石上的发光圆环，点一下画面，就能种下一株珊瑚苗。', 'Drag to look around; line the centre reticle up with a glowing ring on the reef, then tap the view to plant a fragment.');
-      if (foot) foot.textContent = pick('提示：全屏模式更像戴着面镜，横屏体验更沉浸。', 'Tip: full screen feels more like wearing a mask — landscape works best.');
-    }
 
     function skipIntro() {
       if (intro.classList.contains('hide')) return;
@@ -155,12 +182,12 @@ const VR = {
     }
 
     function baseTip() {
-      return pick('拖动画面环视四周，找到礁石上的发光圆环。', 'Drag to look around and find the glowing rings on the reef.');
+      return mode === 'cam'
+        ? pick('在你房间的任意位置点一下，就能种下一株珊瑚苗；按住画面拖动可以环顾四周。', 'Tap anywhere in your room to plant a coral fragment; drag to look around.')
+        : pick('按住画面拖动，环顾这片海底；点一下发光的圆环，种下珊瑚苗。', 'Drag to look around the reef; tap a glowing ring to plant a coral fragment.');
     }
     function aimTip() {
-      return TOUCH
-        ? pick('准星对上了：点一下画面，种下珊瑚苗。', 'Locked on: tap the view to plant the fragment.')
-        : pick('准星对上了：按空格，或点一下画面，种下珊瑚苗。', 'Locked on: press Space, or click the view to plant the fragment.');
+      return pick('对准圆环了：点一下画面，种下珊瑚苗。', 'On target: click the view to plant the fragment.');
     }
     function setTip(t, holdMs) {
       tipEl.textContent = t;
@@ -170,15 +197,96 @@ const VR = {
       try { stage.focus({ preventScroll: true }); } catch (e) { stage.focus(); }
     }
 
-    function paintCount() {
-      plantedEl.textContent = String(planted.size);
+    function paintCount() { plantedEl.textContent = String(planted.size); }
+
+    /* ---------------- 摄像头 ---------------- */
+    function stopStream() {
+      if (stream) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        stream = null;
+      }
+      try { video.pause(); } catch (e) {}
+      video.srcObject = null;
     }
 
+    function setMode(uiMode) {
+      mode = uiMode;
+      stage.classList.toggle('cam', mode === 'cam');
+      camBtn.textContent = mode === 'cam'
+        ? '🌊 ' + pick('海底场景', 'Seafloor scene')
+        : '📷 ' + pick('打开摄像头', 'Open camera');
+      if (mode === 'scene') buildSpots();
+      reticle.classList.toggle('lock', false);
+    }
+
+    function fallbackScene(msg) {
+      camPending = false;
+      stopStream();
+      setMode('scene');
+      if (msg && stage.classList.contains('playing')) setTip(msg, 3600);
+    }
+
+    function enableCam(fromButton) {
+      if (mode === 'cam' && stream) return Promise.resolve(true);
+      if (!HAS_CAM) {
+        fallbackScene(pick('这个浏览器或页面打不开摄像头，先用海底场景带你体验。', 'The camera is not available here — enjoy the seafloor scene instead.'));
+        return Promise.resolve(false);
+      }
+      if (camPending) return Promise.resolve(false);
+      camPending = true;
+      return navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      }).then(s => {
+        if (!stage.isConnected) { s.getTracks().forEach(t => t.stop()); camPending = false; return false; }
+        stream = s;
+        mirror = true;
+        try {
+          const st = s.getVideoTracks()[0] && s.getVideoTracks()[0].getSettings ? s.getVideoTracks()[0].getSettings() : null;
+          if (st && st.facingMode === 'environment') mirror = false;
+        } catch (e) {}
+        video.srcObject = s;
+        try { video.play().catch(() => {}); } catch (e) {}
+        camPending = false;
+        setMode('cam');
+        if (stage.classList.contains('playing')) {
+          resetBoard();
+          setTip(pick('摄像头已打开：你的房间就是海底。按住画面拖动环顾四周，在任意位置点一下种珊瑚。', 'Camera on: your room is now the seafloor. Drag to look around and tap anywhere to plant.'), 3200);
+        }
+        return true;
+      }).catch(() => {
+        const msg = fromButton
+          ? pick('没有拿到摄像头权限。可以在浏览器地址栏允许摄像头后再点「📷 打开摄像头」，现在先用海底场景。', 'Camera permission was not granted. Allow the camera in the address bar and tap “Open camera” again — using the seafloor scene for now.')
+          : pick('没有打开摄像头权限，先用海底场景带你体验；点右上角「📷 打开摄像头」可以重试。', 'Camera permission was not granted — using the seafloor scene for now. Tap “Open camera” at the top right to retry.');
+        fallbackScene(msg);
+        return false;
+      });
+    }
+
+    /* ---------------- 引导 ---------------- */
+    function showGuide(force) {
+      if (!force && guideSeen) return;
+      if (stage.classList.contains('in-intro') || !stage.classList.contains('playing') || finished) return;
+      guideSeen = true;
+      const t = $('#vrGuideT', guide);
+      const sGuid = $('#vrGuideS', guide);
+      if (t) t.textContent = mode === 'cam'
+        ? pick('按住画面拖动，环顾你的四周', 'Hold and drag to look around your room')
+        : pick('按住画面拖动，环顾这片海底', 'Hold and drag to look around the reef');
+      if (sGuid) sGuid.textContent = mode === 'cam'
+        ? pick('摄像头里的房间就是海底。看到喜欢的位置，点一下，珊瑚苗就会长在那里。', 'Your room through the camera is the seafloor. Tap anywhere you like and a coral fragment will grow right there.')
+        : pick('找到礁石上发光的圆环，点一下，就能把珊瑚苗种上去。', 'Find a glowing ring on the reef and tap it to plant a coral fragment.');
+      guide.classList.remove('hide');
+    }
+    function hideGuide() { guide.classList.add('hide'); }
+
+    /* ---------------- 基座（无摄像头场景） ---------------- */
     function buildSpots() {
       $$('.vr-spot', world).forEach(el => el.remove());
+      if (mode !== 'scene') return;
       const list = VR_SPOTS[zoneKey];
       world.insertAdjacentHTML('beforeend', list.map((p, i) => `
-        <button class="vr-spot" type="button" data-i="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${pick('礁石基座', 'Reef base')} ${i + 1}">
+        <button class="vr-spot" type="button" data-i="${i}" style="left:${p.x}%;top:${p.y}%;--s:${p.s}" aria-label="${pick('礁石基座', 'Reef base')} ${i + 1}">
           <span class="vr-ring" aria-hidden="true"></span>
           <span class="vr-rock" aria-hidden="true"></span>
           <span class="vr-coral" aria-hidden="true">${coralSVG(i)}</span>
@@ -188,12 +296,14 @@ const VR = {
     function resetBoard() {
       planted = new Set();
       target = -1;
-      $$('.vr-spot', world).forEach(el => el.classList.remove('planted', 'aim'));
-      reticle.classList.remove('lock');
       finished = false;
       clearTimeout(doneTimer);
-      pan = 0; panTo = 0;
+      $$('.vr-plant', world).forEach(el => el.remove());
+      $$('.vr-spot', world).forEach(el => el.classList.remove('planted', 'aim'));
+      reticle.classList.remove('lock');
+      panX = panXTo = 0; panY = panYTo = 0;
       paintCount();
+      if (mode === 'scene') buildSpots();
     }
 
     function applyZone() {
@@ -203,7 +313,7 @@ const VR = {
       zoneChip.textContent = zt(z.name) + ' · ' + zt(z.depth);
       sceneEl.textContent = zt(z.scene);
       $$('.vr-zone', root).forEach(b => b.classList.toggle('on', b.dataset.zone === zoneKey));
-      buildSpots();
+      if (mode === 'scene') buildSpots();
     }
 
     function replayLines() {
@@ -216,6 +326,7 @@ const VR = {
       stage.classList.remove('playing');
       stage.classList.add('in-intro');
       done.classList.add('hide');
+      guide.classList.add('hide');
       intro.classList.remove('hide');
       resetBoard();
       applyZone();
@@ -226,24 +337,82 @@ const VR = {
     function startPlay() {
       intro.classList.add('hide');
       done.classList.add('hide');
-      resetBoard();
+      guide.classList.add('hide');
       stage.classList.remove('in-intro');
       stage.classList.add('playing');
-      setTip(baseTip());
+      resetBoard();
       focusStage();
+      if (mode === 'cam' && stream) {
+        setTip(baseTip());
+        showGuide(false);
+      } else if (HAS_CAM) {
+        setTip(pick('正在请求摄像头权限……如果弹出提示，请点「允许」，你的房间就会变成海底。', 'Asking for camera permission… if a prompt appears, tap Allow and your room becomes the seafloor.'), 4000);
+        enableCam(false).then(ok => {
+          if (!stage.isConnected || !stage.classList.contains('playing')) return;
+          if (ok) setTip(baseTip());
+          showGuide(false);
+        });
+      } else {
+        setMode('scene');
+        setTip(baseTip());
+        showGuide(false);
+      }
+    }
+
+    /* ---------------- 种珊瑚 ---------------- */
+    function scheduleFinish() {
+      clearTimeout(doneTimer);
+      doneTimer = setTimeout(() => { if (stage.isConnected) finish(); }, 1100);
     }
 
     function plantAt(i) {
+      if (planted.size >= TOTAL) return false;
       const el = $('.vr-spot[data-i="' + i + '"]', world);
       if (!el || el.classList.contains('planted')) return false;
       el.classList.add('planted');
       el.classList.remove('aim');
       planted.add(i);
       paintCount();
+      hideGuide();
       if (planted.size >= TOTAL) {
-        finish();
+        setTip(pick('4 株都种下了！', 'All four are planted!'), 1200);
+        scheduleFinish();
       } else {
-        setTip(pick('种下了 ' + planted.size + ' 株。继续转视角，找下一块礁石。', 'Planted ' + planted.size + '. Keep looking for the next patch of reef.'), 1700);
+        setTip(pick('种下了 ' + planted.size + ' 株。继续拖动画面，找下一块礁石。', 'Planted ' + planted.size + '. Keep dragging to find the next patch of reef.'), 1800);
+      }
+      return true;
+    }
+
+    /* 摄像头模式：在任意位置种下一株（世界坐标里，跟着画面一起平移） */
+    function plantFree(clientX, clientY) {
+      if (planted.size >= TOTAL || finished) return false;
+      const W = stage.clientWidth || 1, H = stage.clientHeight || 1;
+      const sr = stage.getBoundingClientRect();
+      const wx = clamp((clientX - sr.left + panX * W * 0.4) / (W * 1.4) * 100, 4, 96);
+      const wy = clamp((clientY - sr.top + panY * H * 0.4) / (H * 1.4) * 100, 8, 95);
+      const id = nextId++;
+      const depthScale = 0.56 + 0.68 * (wy / 100);
+      const scale = depthScale * (0.9 + Math.random() * 0.22);
+      const el = document.createElement('div');
+      el.className = 'vr-plant';
+      el.dataset.k = String(id);
+      el.style.left = wx.toFixed(2) + '%';
+      el.style.top = wy.toFixed(2) + '%';
+      el.style.zIndex = String(Math.round(wy) + 3);
+      el.style.setProperty('--s', scale.toFixed(3));
+      el.innerHTML = `<i class="vr-blip" aria-hidden="true"></i>
+        <span class="vr-rock" aria-hidden="true"></span>
+        <span class="vr-plant-coral" aria-hidden="true">${coralSVG(planted.size % 5)}</span>
+        <span class="vr-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+      world.appendChild(el);
+      planted.add(id);
+      paintCount();
+      hideGuide();
+      if (planted.size >= TOTAL) {
+        setTip(pick('4 株都种下了！这片空间被你种活了。', 'All four are planted — this space is alive again!'), 1200);
+        scheduleFinish();
+      } else {
+        setTip(pick('种下了 ' + planted.size + ' 株！在别的位置再点一下，看看能长成什么样。', 'Planted ' + planted.size + '! Tap somewhere else and see what grows.'), 1900);
       }
       return true;
     }
@@ -252,6 +421,7 @@ const VR = {
       if (finished) return;
       finished = true;
       stage.classList.remove('playing');
+      guide.classList.add('hide');
       reticle.classList.remove('lock');
       if (typeof markVRDone === 'function') markVRDone();
       if (typeof collect === 'function') {
@@ -280,19 +450,19 @@ const VR = {
       doneTimer = setTimeout(() => {
         if (!stage.isConnected) return;
         done.classList.remove('hide');
-      }, 900);
+      }, 550);
     }
 
     function noAim() {
-      setTip(pick('还差一点：先把准星转到发光圆环上。', 'Not quite — turn until the reticle sits on a glowing ring.'), 1500);
+      setTip(pick('还差一点：拖动画面，把准星转到发光的圆环上。', 'Not quite — drag until the reticle sits on a glowing ring.'), 1600);
     }
 
     /* ---- 拖动环视 / 轻点种苗 ---- */
     stage.addEventListener('pointerdown', e => {
-      if (!stage.classList.contains('playing')) return;
-      if (e.target.closest('.vr-hud, .vr-overlay')) return;
+      if (!stage.classList.contains('playing') || finished || camPending) return;
+      if (e.target.closest('.vr-hud, .vr-overlay, .vr-guide')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: panTo, moved: 0 };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, panX: panXTo, panY: panYTo, moved: 0 };
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     });
     stage.addEventListener('pointermove', e => {
@@ -300,15 +470,26 @@ const VR = {
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-      const w = (stage.clientWidth || 1) * 2;
-      panTo = clamp01(drag.pan - dx / w);
+      if (drag.moved > 16) hideGuide();
+      if (mode === 'cam') {
+        const W = stage.clientWidth || 1, H = stage.clientHeight || 1;
+        panXTo = clamp01(drag.panX - dx / (W * 0.4));
+        panYTo = clamp01(drag.panY - dy / (H * 0.4));
+      } else {
+        const W = stage.clientWidth || 1;
+        panXTo = clamp01(drag.panX - dx / (W * 2));
+      }
     });
     stage.addEventListener('pointerup', e => {
       if (!drag || e.pointerId !== drag.id) return;
-      const tap = drag.moved < 9;
+      const tap = drag.moved < 10;
       drag = null;
       focusStage();
       if (!tap || !stage.classList.contains('playing') || finished) return;
+      if (mode === 'cam') {
+        plantFree(e.clientX, e.clientY);
+        return;
+      }
       const hit = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null;
       const spotEl = hit && hit.closest ? hit.closest('.vr-spot') : null;
       if (spotEl) plantAt(Number(spotEl.dataset.i));
@@ -317,24 +498,32 @@ const VR = {
     });
     stage.addEventListener('pointercancel', () => { drag = null; });
 
-    /* ---- 键盘：← → / A D 转头，空格 / 回车 种苗 ---- */
+    /* ---- 键盘：方向键 / WASD 环顾，空格 / 回车种苗 ---- */
     function onKey(e) {
       if (!stage.isConnected) { cleanup(); return; }
       if (finished) return;
       const tag = e.target && e.target.tagName ? e.target.tagName : '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
       const k = e.key;
-      /* 叙事阶段：空格 / 回车先显示全部文字，再按一次直接开始 */
       if (!intro.classList.contains('hide')) {
         if ((k === ' ' || k === 'Enter') && tag !== 'BUTTON') { e.preventDefault(); skipIntro(); }
         return;
       }
+      if (!guide.classList.contains('hide')) {
+        if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); hideGuide(); return; }
+      }
       if (!stage.classList.contains('playing')) return;
-      if (k === 'ArrowLeft' || k === 'a' || k === 'A') { panTo = clamp01(panTo - 0.05); e.preventDefault(); }
-      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { panTo = clamp01(panTo + 0.05); e.preventDefault(); }
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') { panXTo = clamp01(panXTo - (mode === 'cam' ? 0.08 : 0.05)); e.preventDefault(); }
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { panXTo = clamp01(panXTo + (mode === 'cam' ? 0.08 : 0.05)); e.preventDefault(); }
+      else if (mode === 'cam' && (k === 'ArrowUp' || k === 'w' || k === 'W')) { panYTo = clamp01(panYTo - 0.08); e.preventDefault(); }
+      else if (mode === 'cam' && (k === 'ArrowDown' || k === 's' || k === 'S')) { panYTo = clamp01(panYTo + 0.08); e.preventDefault(); }
       else if (k === ' ' || k === 'Enter') {
         e.preventDefault();
-        if (target >= 0) plantAt(target);
+        if (camPending) return;
+        if (mode === 'cam') {
+          const sr = stage.getBoundingClientRect();
+          plantFree(sr.left + sr.width * (0.35 + Math.random() * 0.3), sr.top + sr.height * (0.38 + Math.random() * 0.3));
+        } else if (target >= 0) plantAt(target);
         else noAim();
       }
     }
@@ -360,17 +549,27 @@ const VR = {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       clearTimeout(doneTimer);
+      stopStream();
     }
 
-    /* ---- 主循环：平滑环视 + 准星命中检测 ---- */
+    /* ---- 主循环：平滑环视 + 场景模式准星命中 ---- */
     function tick() {
       if (!stage.isConnected) { cleanup(); return; }
-      pan += (panTo - pan) * 0.2;
-      const range = (stage.clientWidth || 1) * 2;
-      world.style.transform = 'translate3d(' + (-pan * range) + 'px,0,0)';
-      sky.style.transform = 'translate3d(' + (-pan * 7) + '%,0,0) scale(1.06)';
+      const W = stage.clientWidth || 1, H = stage.clientHeight || 1;
+      const cam = mode === 'cam';
+      panX += (panXTo - panX) * 0.2;
+      panY += (panYTo - panY) * 0.2;
+      const tx = -panX * W * (cam ? 0.4 : 2);
+      const ty = -panY * H * 0.4;
+      if (cam) {
+        world.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
+        video.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)' + (mirror ? ' scaleX(-1)' : '');
+      } else {
+        world.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+        sky.style.transform = 'translate3d(' + (-panX * 7) + '%,0,0) scale(1.06)';
+      }
 
-      if (stage.classList.contains('playing') && !finished) {
+      if (!cam && stage.classList.contains('playing') && !finished) {
         const sr = stage.getBoundingClientRect();
         const cx = sr.left + sr.width / 2;
         const cy = sr.top + sr.height * 0.57;
@@ -395,6 +594,9 @@ const VR = {
           const want = target >= 0 ? aimTip() : baseTip();
           if (tipEl.textContent !== want) tipEl.textContent = want;
         }
+      } else if (cam && stage.classList.contains('playing') && !finished && performance.now() > tipLock && !camPending) {
+        const want = baseTip();
+        if (tipEl.textContent !== want) tipEl.textContent = want;
       }
       raf = requestAnimationFrame(tick);
     }
@@ -409,28 +611,41 @@ const VR = {
       focusStage();
     }));
     startBtn.addEventListener('click', startPlay);
-    /* 叙事播放中点击文字区可跳过逐行等待 */
     intro.addEventListener('click', e => {
       if (e.target.closest('button')) return;
       intro.classList.add('skip');
     });
+    guide.addEventListener('click', e => {
+      e.preventDefault();
+      hideGuide();
+      focusStage();
+    });
+    camBtn.addEventListener('click', () => {
+      if (camPending) return;
+      if (mode === 'cam') {
+        stopStream();
+        setMode('scene');
+        if (stage.classList.contains('playing')) {
+          resetBoard();
+          setTip(pick('已切回海底场景。想用自己的房间，点右上角「📷 打开摄像头」。', 'Back to the seafloor scene. Tap “Open camera” at the top right to use your own room.'), 2800);
+        }
+      } else {
+        if (stage.classList.contains('in-intro')) {
+          setTip('');
+          camBtn.blur();
+          return;
+        }
+        setTip(pick('正在请求摄像头权限……如果弹出提示，请点「允许」。', 'Asking for camera permission… tap Allow if prompted.'), 3000);
+        enableCam(true).then(ok => {
+          if (ok && stage.classList.contains('playing') && !finished) showGuide(false);
+        });
+      }
+    });
     againBtn.addEventListener('click', () => {
       if (!intro.classList.contains('hide')) { showIntro(); return; }
-      done.classList.add('hide');
-      stage.classList.remove('in-intro');
-      resetBoard();
-      stage.classList.add('playing');
-      setTip(baseTip());
-      focusStage();
+      startPlay();
     });
-    doneAgain.addEventListener('click', () => {
-      done.classList.add('hide');
-      resetBoard();
-      stage.classList.remove('in-intro');
-      stage.classList.add('playing');
-      setTip(baseTip());
-      focusStage();
-    });
+    doneAgain.addEventListener('click', startPlay);
     doneSwitch.addEventListener('click', () => {
       zoneKey = zoneKey === 'shallow' ? 'deep' : 'shallow';
       applyZone();
@@ -443,6 +658,7 @@ const VR = {
       focusStage();
     });
 
+    setMode('scene');
     showIntro();
     raf = requestAnimationFrame(tick);
   }

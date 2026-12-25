@@ -105,8 +105,8 @@ function renderDive() {
       no: '04',
       img: 'linear-gradient(180deg,rgba(6,46,78,.34),rgba(2,14,26,.62)),var(--img-acropora)',
       title: pick('VR 体验：海底种珊瑚', 'VR dive: plant coral'),
-      desc: pick('戴上想象中的面镜，潜入浅水区或深水区，在海底亲手把 4 株珊瑚苗种上礁石。', 'Put on an imaginary mask, drop into the shallow or deep zone, and plant four coral fragments on the reef by hand.'),
-      cta: acts.vr ? pick('再潜一次', 'Dive again') : pick('戴上 VR 面镜', 'Enter the VR dive')
+      desc: pick('打开摄像头，把房间变成海底：在任意位置点一下，就能亲手种下 4 株珊瑚苗。', 'Open your camera and turn your room into the seafloor: tap anywhere to plant four coral fragments by hand.'),
+      cta: acts.vr ? pick('再潜一次', 'Dive again') : pick('打开摄像头潜一次', 'Open camera & dive')
     }
   ];
 
@@ -213,7 +213,7 @@ function renderVRGame(host) {
       <div class="game-copy">
         <p class="eyebrow">${pick('任务 04 · VR 体验', 'Mission 04 · VR dive')}</p>
         <h2>${pick('海底种珊瑚：浅水区或深水区', 'Plant coral on the seafloor: shallow or deep')}</h2>
-        <p>${pick('先听一段下潜叙事，再第一人称环视海底：把准星对准礁石上的发光圆环，按空格或点一下，种下 4 株珊瑚苗。', 'Listen to the descent, then look around in first person: line the reticle up with a glowing ring on the reef, press Space or tap, and plant four fragments.')}</p>
+        <p>${pick('先听一段下潜叙事，再打开摄像头，把你的房间变成海底：按住画面拖动环顾四周，在任意位置点一下，种下 4 株珊瑚苗。', 'Listen to the descent, then open your camera and turn your room into the seafloor: drag to look around and tap anywhere to plant four fragments.')}</p>
       </div>
     </div>
     ${VR.render()}`;
@@ -227,19 +227,22 @@ function renderVRGame(host) {
 }
 
 /* ---------------- 种珊瑚 ---------------- */
+let coralUid = 0;
 function coralSVG(i) {
   const palettes = [
     ['#ff9fb1', '#ffd166'], ['#c6a4ff', '#8fe3ff'], ['#7ef0dc', '#ffd166'],
     ['#ffb37a', '#ffe6a8'], ['#ff8fa3', '#c6a4ff']
   ];
   const [main, tip] = palettes[i % palettes.length];
+  /* 每个 SVG 用独立渐变 id：移除某个节点后，其余珊瑚的描边不会失效 */
+  const gid = 'cg' + (coralUid++);
   return `<svg class="coral-svg" viewBox="0 0 100 100" aria-hidden="true">
-    <defs><linearGradient id="cg${i}" x1="0" y1="1" x2="1" y2="0">
+    <defs><linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="${main}" stop-opacity=".55"/>
       <stop offset="1" stop-color="${main}"/>
     </linearGradient></defs>
     <path d="M50 96 V62 M50 76 C39 72 31 58 28 38 M50 68 C62 64 71 50 74 30 M50 82 C40 78 34 70 31 60 M50 78 C60 74 68 65 71 54"
-      fill="none" stroke="url(#cg${i})" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      fill="none" stroke="url(#${gid})" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="28" cy="38" r="4.5" fill="${tip}"/><circle cx="74" cy="30" r="4.5" fill="${tip}"/>
     <circle cx="31" cy="60" r="3.5" fill="${tip}"/><circle cx="71" cy="54" r="3.5" fill="${tip}"/>
     <circle cx="50" cy="62" r="3" fill="${tip}" opacity=".8"/>
