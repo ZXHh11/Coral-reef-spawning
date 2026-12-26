@@ -2083,7 +2083,7 @@ body.lang-en .intro-desc br{display:none}
 /* ---------- 认一认：部件栏 + 知识卡（参考 AR 部件百科） ---------- */
 .vr-parts{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:22;
   display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 5px 6px;border-radius:16px;
-  background:rgba(4,22,32,.6);border:1px solid rgba(95,224,208,.22);backdrop-filter:blur(8px);
+  background:rgba(4,22,32,.84);border:1px solid rgba(95,224,208,.26);backdrop-filter:blur(10px);
   opacity:0;pointer-events:none;transition:opacity .3s ease}
 .vr-stage.playing .vr-parts{opacity:1;pointer-events:auto}
 .vr-stage.kb-open .vr-parts{opacity:.4;pointer-events:none}
