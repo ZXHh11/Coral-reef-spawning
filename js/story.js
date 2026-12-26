@@ -9,7 +9,8 @@ const STORY_DEFAULT = {
   planted: 0,
   trash: 0,
   certificate: false,
-  view: 'hub'
+  view: 'hub',
+  run: { active: false, done: false, t0: 0, elapsed: 0, idx: 0 }
 };
 
 function ensureStory() {
@@ -22,6 +23,14 @@ function ensureStory() {
   if (typeof s.briefed !== 'boolean') s.briefed = false;
   if (typeof s.certificate !== 'boolean') s.certificate = false;
   if (!s.view) s.view = 'hub';
+  if (!s.run || typeof s.run !== 'object') s.run = { active: false, done: false, t0: 0, elapsed: 0, idx: 0 };
+  const r = s.run;
+  if (typeof r.active !== 'boolean') r.active = false;
+  if (typeof r.done !== 'boolean') r.done = false;
+  if (typeof r.t0 !== 'number') r.t0 = 0;
+  if (typeof r.elapsed !== 'number') r.elapsed = 0;
+  if (typeof r.idx !== 'number') r.idx = 0;
+  if (typeof State.sound !== 'boolean') State.sound = true;
   // 老存档里已经守到过大产卵的，直接算完成第一项
   if (State.modules && State.modules.lab) s.acts.observe = true;
 }
@@ -35,7 +44,7 @@ function markStoryObserve() {
   ensureStory();
   if (!State.story.acts.observe) {
     State.story.acts.observe = true;
-    State.story.view = 'hub';
+    if (!mainlineOn()) State.story.view = 'hub';
     saveState();
   }
 }
@@ -43,22 +52,414 @@ function markStoryObserve() {
 /* 任务 01 进入实验室时的任务条：把「随便玩玩」变成一条明确的观察路线 */
 function storyMissionRibbon() {
   if (!State.story || State.story.view !== 'observe') return '';
+  const MAIN = typeof mainlineOn === 'function' && mainlineOn();
   const steps = [
     ['look', '下潜观察', 'Dive & look'],
     ['tune', '调四个条件', 'Set four conditions'],
     ['wait', '守候今晚', 'Wait it out']
   ];
-  return `<div class="mission-ribbon" id="storyMissionRibbon">
+  return `${MAIN ? diveComputerHTML('observe') : ''}<div class="mission-ribbon${MAIN ? ' mainline' : ''}" id="storyMissionRibbon">
     <div class="mr-copy">
       <span class="mr-kicker">${pick('任务 01 · 大产卵观察', 'Mission 01 · Mass-spawn watch')}</span>
       <b>${pick('先看懂，再守夜', 'Read the reef, then wait')}</b>
-      <span class="mr-sub">${pick('看珊瑚状态 → 调四个条件 → 守到整片礁区产卵', 'Check the polyps → set four conditions → watch the whole reef spawn')}</span>
+      <span class="mr-sub">${MAIN
+        ? pick('潜伴已帮你确认季节和月相——把水温拨到 27°C、时间拨到夜晚，再按「守候今晚」。', 'Your buddy has set season and moon — bring water to 27°C and time to night, then press “Wait it out”.')
+        : pick('看珊瑚状态 → 调四个条件 → 守到整片礁区产卵', 'Check the polyps → set four conditions → watch the whole reef spawn')}</span>
     </div>
-    <div class="mr-steps" aria-label="${pick('任务步骤', 'Mission steps')}">
-      ${steps.map(([k, zh, en], i) => `<span class="mr-step${i === 0 ? ' on' : ''}" data-mr="${k}"><i>${i + 1}</i>${pick(zh, en)}</span>`).join('')}
+    <div class="mr-right">
+      ${MAIN ? `<div class="mr-conds" id="mrConds" aria-live="polite"></div>` : ''}
+      <div class="mr-steps" aria-label="${pick('任务步骤', 'Mission steps')}">
+        ${steps.map(([k, zh, en], i) => `<span class="mr-step${i === 0 ? ' on' : ''}" data-mr="${k}"><i>${i + 1}</i>${pick(zh, en)}</span>`).join('')}
+      </div>
     </div>
   </div>`;
 }
+
+/* ============================================================
+   3 分钟主线下潜：连续三步（观察 → 种珊瑚 → 清理）+ 潜水电脑条 + 水下声
+   ============================================================ */
+const MAIN_ORDER = ['observe', 'plant', 'clean'];
+const MAIN_LIMIT = 180000;
+const MAIN_PLANT = 6;
+const MAIN_CLEAN = 7;
+const MAIN_STEP_INFO = {
+  observe: {
+    no: '01', depth: 8,
+    zh: '观察大产卵', en: 'Watch the spawn',
+    radioZh: '小黄 · 无线电：到 8 米了。把水温拨到 27°C 左右、时间拨到夜晚，再按「守候今晚」。',
+    radioEn: 'Sunny · Radio: Eight metres. Set water to around 27°C and time to night, then hit “Wait it out”.'
+  },
+  plant: {
+    no: '02', depth: 6,
+    zh: '种珊瑚苗', en: 'Plant fragments',
+    radioZh: '小黄：水清了。接满 ' + MAIN_PLANT + ' 株苗，我和紫电帮你看着礁壁。',
+    radioEn: 'Sunny: Water’s clear. Join ' + MAIN_PLANT + ' fragments — Volt and I will watch the reef wall.'
+  },
+  clean: {
+    no: '03', depth: 4,
+    zh: '带走海底垃圾', en: 'Clean the reef',
+    radioZh: '紫电：四米了。海流有点急，捞满 ' + MAIN_CLEAN + ' 件垃圾就上浮。',
+    radioEn: 'Volt: Four metres. The current is strong — net ' + MAIN_CLEAN + ' pieces and we surface.'
+  },
+  done: {
+    no: '✓', depth: 0,
+    zh: '上浮收工', en: 'Surfacing',
+    radioZh: '小黄：活儿干完了，慢慢上浮。',
+    radioEn: 'Sunny: All done. Surface slowly.'
+  }
+};
+
+function mainRun() {
+  ensureStory();
+  return State.story.run;
+}
+function mainlineOn() {
+  const r = State.story.run;
+  return !!(r && r.active && !r.done);
+}
+function mainStepId() {
+  const r = mainRun();
+  return MAIN_ORDER[r.idx] || null;
+}
+function mainElapsed() {
+  const r = mainRun();
+  return Math.max(0, r.active ? (Date.now() - (r.t0 || Date.now())) : (r.elapsed || 0));
+}
+function mainFmt(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+}
+function mainSoundLabel() {
+  return State.sound === false ? pick('🔇 静音', '🔇 Muted') : pick('🔊 水下声', '🔊 Ocean');
+}
+
+/* 潜水电脑条：主线下潜时贴在任务顶部（时间环 + 步骤 + 潜伴无线电 + 水下声开关） */
+function diveComputerHTML(stepId) {
+  if (typeof mainlineOn !== 'function' || !mainlineOn()) return '';
+  const info = MAIN_STEP_INFO[stepId] || MAIN_STEP_INFO.observe;
+  const r = mainRun();
+  const pips = MAIN_ORDER.map((id, i) =>
+    `<i class="${i < r.idx ? 'done' : i === r.idx ? 'on' : ''}"></i>`).join('');
+  return `<div class="dive-comp" data-dc="${stepId}">
+    <div class="dc-ring" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><circle class="dc-track" cx="24" cy="24" r="20"/><circle class="dc-prog" cx="24" cy="24" r="20"/></svg>
+      <b data-ds-time>${mainFmt(mainElapsed())}</b>
+    </div>
+    <div class="dc-main">
+      <div class="dc-kicker"><span>${pick('主线下潜', 'Main dive')}</span><span class="dc-pips">${pips}</span><b>${info.no} · ${pick(info.zh, info.en)} · ${info.depth} m</b></div>
+      <p class="dc-radio">${pick(info.radioZh, info.radioEn)}</p>
+    </div>
+    <button class="dc-sound" type="button" data-sound-toggle title="${pick('水下环境音', 'Underwater ambience')}">${mainSoundLabel()}</button>
+  </div>`;
+}
+
+/* 水下环境音：无素材，WebAudio 合成低频水流 + 偶发气泡 + 完成提示音 */
+const DiveAudio = (() => {
+  let ctx = null, master = null, filt = null, started = false, bubbleTimer = 0;
+  const supported = !!(window.AudioContext || window.webkitAudioContext);
+  function ensure() {
+    if (ctx || !supported) return ctx;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = State.sound === false ? 0 : 0.05;
+      master.connect(ctx.destination);
+      const len = Math.floor(ctx.sampleRate * 3);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 2.2; }
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 430; filt.Q.value = 0.6;
+      const g = ctx.createGain(); g.gain.value = 0.9;
+      src.connect(filt); filt.connect(g); g.connect(master);
+      src.start();
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+  function bubble() {
+    if (!ctx || State.sound === false) return;
+    try {
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      const f0 = 420 + Math.random() * 260;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 1.9, t + 0.13);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.02, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.17);
+    } catch (e) {}
+  }
+  function scheduleBubble() {
+    clearTimeout(bubbleTimer);
+    if (!started) return;
+    bubbleTimer = setTimeout(() => { bubble(); scheduleBubble(); }, 2200 + Math.random() * 3200);
+  }
+  function unlock() {
+    const c = ensure();
+    if (!c) return;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    if (!started) { started = true; scheduleBubble(); }
+  }
+  function setEnabled(v) {
+    State.sound = !!v;
+    if (typeof saveState === 'function') saveState();
+    if (State.sound) ensure();
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (master && ctx) master.gain.setTargetAtTime(State.sound ? 0.05 : 0, ctx.currentTime, 0.08);
+    if (State.sound && !started) { started = true; scheduleBubble(); }
+  }
+  function toggle() { setEnabled(State.sound === false); }
+  function setStep(id) {
+    if (!ctx || !filt) return;
+    const hz = { observe: 460, plant: 390, clean: 320, done: 560 }[id] || 430;
+    try { filt.frequency.setTargetAtTime(hz, ctx.currentTime, 0.5); } catch (e) {}
+  }
+  function chime() {
+    const c = ensure();
+    if (!c || State.sound === false) return;
+    try {
+      const t = c.currentTime;
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + i * 0.13);
+        g.gain.exponentialRampToValueAtTime(0.05, t + i * 0.13 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.6);
+        o.connect(g); g.connect(c.destination);
+        o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.65);
+      });
+    } catch (e) {}
+  }
+  return { unlock, toggle, setEnabled, setStep, chime };
+})();
+
+/* 下潜/上浮过场：短促的全屏气泡转场，串起主线三步 */
+function playDiveTransition(nextId, cb) {
+  const info = MAIN_STEP_INFO[nextId] || MAIN_STEP_INFO.observe;
+  const idx = MAIN_ORDER.indexOf(nextId);
+  const from = idx > 0 ? MAIN_STEP_INFO[MAIN_ORDER[idx - 1]].depth : 0;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let veil = document.getElementById('diveVeil');
+  if (!veil) {
+    veil = document.createElement('div');
+    veil.id = 'diveVeil';
+    veil.className = 'dive-veil';
+    veil.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veil);
+  }
+  const move = from
+    ? (info.depth < from ? pick('上浮到', 'Ascending to') : pick('下潜到', 'Descending to'))
+    : pick('正在下潜', 'Descending');
+  veil.innerHTML = `<div class="dv-bubbles">${'<i></i>'.repeat(10)}</div>
+    <div class="dv-copy">
+      <p class="dv-eyebrow">${pick('主线下潜 · 约 3 分钟', 'Main dive · about 3 min')} · ${info.no}</p>
+      <h3>${move} <b>${from ? from + ' m → ' : ''}${info.depth} m</b></h3>
+      <p class="dv-line">${pick(info.radioZh, info.radioEn)}</p>
+    </div>`;
+  veil.classList.remove('on');
+  void veil.offsetWidth;
+  veil.classList.add('on');
+  DiveAudio.unlock();
+  DiveAudio.setStep(nextId);
+  const hold = reduce ? 240 : 1450;
+  setTimeout(() => {
+    veil.classList.remove('on');
+    setTimeout(() => { if (typeof cb === 'function') cb(); }, reduce ? 0 : 260);
+  }, hold);
+}
+
+function startMainRun(opts) {
+  opts = opts || {};
+  ensureStory();
+  const r = mainRun();
+  if (opts.restart) {
+    r.active = true; r.done = false; r.t0 = Date.now(); r.elapsed = 0; r.idx = 0;
+  } else if (!r.active) {
+    if (r.done || !r.t0) {
+      r.t0 = Date.now(); r.elapsed = 0; r.done = false; r.idx = 0;
+      const first = MAIN_ORDER.findIndex(k => !State.story.acts[k]);
+      if (first > 0) r.idx = first;
+    } else if (Date.now() - r.t0 > 6 * 60 * 1000) {
+      r.t0 = Date.now();
+    }
+    r.active = true;
+  }
+  if (r.idx >= MAIN_ORDER.length) { finishMainRun(); return; }
+  const next = MAIN_ORDER[r.idx];
+  if (next === 'observe' && (opts.restart || !State.story.acts.observe)) {
+    State.labSt = { season: 'summer', temp: 23.5, moon: 2, time: 'dusk' };
+  }
+  State.story.view = next;
+  saveState();
+  playDiveTransition(next, () => enterMainStep(next));
+}
+
+function clearEggCards() {
+  const host = document.getElementById('eggCardHost');
+  if (host) host.innerHTML = '';
+  const toasts = document.getElementById('toasts');
+  if (toasts) toasts.innerHTML = '';
+  document.querySelectorAll('.float-money').forEach(el => el.remove());
+}
+
+function enterMainStep(id) {
+  ensureStory();
+  State.story.view = id;
+  saveState();
+  closeModal();
+  clearEggCards();
+  if (id === 'observe') {
+    openModule('lab');
+  } else {
+    currentModule = null;
+    showScreen('dive');
+    renderDive();
+    renderHud();
+  }
+  DiveAudio.setStep(id);
+  updateDiveTimerUI();
+}
+
+function mainStepDone(id) {
+  ensureStory();
+  const r = mainRun();
+  if (!r.active || r.done) return false;
+  const i = MAIN_ORDER.indexOf(id);
+  r.idx = Math.max(r.idx || 0, i + 1);
+  saveState();
+  if (r.idx >= MAIN_ORDER.length) { finishMainRun(); return true; }
+  const next = MAIN_ORDER[r.idx];
+  if (next === 'observe') {
+    State.labSt = { season: 'summer', temp: 23.5, moon: 2, time: 'dusk' };
+    saveState();
+  }
+  playDiveTransition(next, () => enterMainStep(next));
+  return true;
+}
+
+function finishMainRun() {
+  ensureStory();
+  const r = mainRun();
+  r.elapsed = Math.max(0, Date.now() - (r.t0 || Date.now()));
+  r.active = false; r.done = true; r.idx = MAIN_ORDER.length;
+  State.story.view = 'summary';
+  saveState();
+  closeModal();
+  clearEggCards();
+  currentModule = null;
+  showScreen('dive');
+  renderDive();
+  renderHud();
+  DiveAudio.chime();
+  updateDiveTimerUI();
+}
+
+function updateDiveTimerUI() {
+  const ms = mainElapsed();
+  $$('[data-ds-time]').forEach(el => { el.textContent = mainFmt(ms); });
+  $$('.dc-ring').forEach(el => el.classList.toggle('over', ms > MAIN_LIMIT));
+  $$('.dc-prog').forEach(el => {
+    const C = 2 * Math.PI * 20;
+    el.style.strokeDasharray = String(C);
+    el.style.strokeDashoffset = String(C * (1 - Math.min(1, ms / MAIN_LIMIT)));
+  });
+  $$('.main-banner .mb-badge[data-live="1"]').forEach(el => { el.textContent = '⏱ ' + mainFmt(ms) + ' / 3:00'; });
+}
+
+function mainBannerHTML() {
+  ensureStory();
+  const r = mainRun();
+  if (r.active) {
+    const next = MAIN_ORDER[r.idx] || 'observe';
+    const info = MAIN_STEP_INFO[next];
+    return `<div class="main-banner live">
+      <div class="mb-badge" data-live="1">⏱ ${mainFmt(mainElapsed())} / 3:00</div>
+      <div class="mb-copy">
+        <b>${pick('3 分钟主线下潜进行中', '3-minute main dive in progress')}</b>
+        <span>${pick('下一站：' + info.no + ' ' + info.zh, 'Next: ' + info.no + ' ' + info.en)}</span>
+      </div>
+      <button class="btn primary" data-main-start>${pick('继续下潜 →', 'Continue dive →')}</button>
+    </div>`;
+  }
+  if (r.done) {
+    return `<div class="main-banner done">
+      <div class="mb-badge">✓ ${mainFmt(r.elapsed || 0)}</div>
+      <div class="mb-copy">
+        <b>${pick('3 分钟主线下潜已完成', '3-minute main dive complete')}</b>
+        <span>${pick('下面几项是完整版重玩、VR 体验和研究站——随时加时。', 'Below: full-length replays, VR and the research station — stay longer whenever you like.')}</span>
+      </div>
+      <button class="btn ghost" data-main-restart>${pick('再潜一次', 'Dive again')}</button>
+    </div>`;
+  }
+  return `<div class="main-banner">
+    <div class="mb-badge">⏱ ${pick('约 3 分钟', 'About 3 min')}</div>
+    <div class="mb-copy">
+      <b>${pick('3 分钟主线下潜：一次把三件事做完', '3-minute main dive: three stops in one')}</b>
+      <span>${pick('观察大产卵 → 种下 ' + MAIN_PLANT + ' 株珊瑚苗 → 带走 ' + MAIN_CLEAN + ' 件海底垃圾，潜伴一路带着你走完。', 'Witness the spawn → plant ' + MAIN_PLANT + ' fragments → remove ' + MAIN_CLEAN + ' pieces of litter, with your buddy guiding all the way.')}</span>
+    </div>
+    <button class="btn primary" data-main-start>${pick('开始下潜 →', 'Start the dive →')}</button>
+  </div>`;
+}
+
+function renderMainSummary(host) {
+  ensureStory();
+  const r = mainRun();
+  const ms = r.elapsed || 0;
+  const under = ms <= MAIN_LIMIT;
+  const total = Math.round(ms / 1000);
+  const mm = Math.floor(total / 60), ss = total % 60;
+  host.innerHTML = `
+    <div class="main-summary">
+      <p class="eyebrow">${pick('主线下潜完成 · 正在上浮', 'Main dive complete · surfacing')}</p>
+      <div class="ms-head">
+        <div class="ms-time ${under ? 'ok' : 'over'}">
+          <b>${mm}:${String(ss).padStart(2, '0')}</b>
+          <span>${under ? pick('3 分钟内完成', 'Done within 3 minutes') : pick('超过 3 分钟，也算完成', 'Over 3 minutes — still done')}</span>
+        </div>
+        <div class="ms-copy">
+          <h2>${pick('一次下潜，把三件事都做了', 'One dive, three things done')}</h2>
+          <p>${pick('你守到了一次大产卵，种下 ' + MAIN_PLANT + ' 株珊瑚苗，还带走了 ' + MAIN_CLEAN + ' 件海底垃圾。水面就在头顶，气泡慢慢变大。', 'You witnessed a mass spawn, planted ' + MAIN_PLANT + ' fragments and took out ' + MAIN_CLEAN + ' pieces of litter. The surface is just overhead, bubbles growing as they rise.')}</p>
+        </div>
+      </div>
+      <div class="ms-steps">
+        <span class="done"><i>01</i><b>${pick('观察大产卵', 'Witness spawn')}</b><em>${pick('守到整片礁区同夜产卵', 'Whole reef spawned')}</em></span>
+        <span class="done"><i>02</i><b>${pick('种下珊瑚苗', 'Plant coral')}</b><em>${pick(MAIN_PLANT + ' 株安安稳稳', MAIN_PLANT + ' fragments settled')}</em></span>
+        <span class="done"><i>03</i><b>${pick('带走海底垃圾', 'Clean the reef')}</b><em>${pick(MAIN_CLEAN + ' 件带上了水面', MAIN_CLEAN + ' pieces removed')}</em></span>
+      </div>
+      <div class="ms-actions">
+        <button class="btn primary" id="msHub">${pick('回到潜点 · 继续加时探索 →', 'Back to dive site · keep exploring →')}</button>
+        <button class="btn ghost" id="msAgain">${pick('再潜一次（约 3 分钟）', 'Dive again (about 3 min)')}</button>
+      </div>
+      <p class="ms-note">${pick('VR 体验（用摄像头在房间海底种珊瑚）和研究站 8 个板块还开着——想多待一会儿，随时回去。', 'VR (plant coral in your room with the camera) and the 8 research sections are still open whenever you want to stay longer.')}</p>
+    </div>`;
+  $('#msHub', host).addEventListener('click', () => {
+    State.story.view = 'hub';
+    saveState();
+    renderDive();
+    showScreen('dive');
+    renderHud();
+  });
+  $('#msAgain', host).addEventListener('click', () => startMainRun({ restart: true }));
+}
+
+/* 初始化：计时器与水下声开关（全局委托） */
+(function initDiveLayer() {
+  if (State && typeof State.sound !== 'boolean') State.sound = true;
+  setInterval(updateDiveTimerUI, 400);
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-sound-toggle]') : null;
+    if (!t) return;
+    DiveAudio.unlock();
+    DiveAudio.toggle();
+    $$('[data-sound-toggle]').forEach(b => { b.textContent = mainSoundLabel(); });
+  });
+})();
 
 /* ---------------- 潜点主页 ---------------- */
 function renderDive() {
@@ -71,6 +472,7 @@ function renderDive() {
   if (State.story.view === 'plant') return renderPlantGame(host);
   if (State.story.view === 'clean') return renderCleanGame(host);
   if (State.story.view === 'vr') return renderVRGame(host);
+  if (State.story.view === 'summary') return renderMainSummary(host);
 
   const acts = State.story.acts;
   const doneCount = ['observe', 'plant', 'clean', 'vr'].filter(k => acts[k]).length;
@@ -159,6 +561,7 @@ function renderDive() {
       </div>
     </div>
 
+    ${mainBannerHTML()}
     <div class="mission-grid">${cards}${researchCard}</div>
 
     ${storyAllDone() ? `
@@ -182,6 +585,8 @@ function bindDive() {
     renderHud();
   }));
   $$('[data-mission-go]').forEach(b => b.addEventListener('click', () => startMission(b.dataset.missionGo)));
+  $$('[data-main-start]').forEach(b => b.addEventListener('click', () => { DiveAudio.unlock(); startMainRun(); }));
+  $$('[data-main-restart]').forEach(b => b.addEventListener('click', () => { DiveAudio.unlock(); startMainRun({ restart: true }); }));
   const cert = $('[data-cert]');
   if (cert) cert.addEventListener('click', openCertificate);
 }
@@ -291,18 +696,19 @@ function coralSVG(i, variant = 0) {
 function renderPlantGame(host) {
   if (host.__cpStop) { host.__cpStop(); host.__cpStop = null; }
 
+  const MAIN = typeof mainlineOn === 'function' && mainlineOn() && mainStepId() === 'plant';
   const NARROW = window.matchMedia('(max-width: 720px)').matches;
   const CELL = 30;
   const COLS = NARROW ? 21 : 32;
   const ROWS = NARROW ? 16 : 20;
   const W = COLS * CELL, H = ROWS * CELL;
   const DPR = Math.min(2, window.devicePixelRatio || 1);
-  const TOTAL = 10;        // 接满 10 株才算完成
+  const TOTAL = MAIN ? MAIN_PLANT : 10;   // 主线 6 株、完整版 10 株
   const FOOD_KEEP = 5;     // 场上同时漂着 5 株苗
-  const BOT_GOAL = 4;      // 潜伴接满 4 株就先回礁面
+  const BOT_GOAL = MAIN ? 3 : 4; // 潜伴先回礁面的株数
   const LIVES = 3;         // 每局 3 次机会：断枝后保留已接株数
-  const HAZ_START = NARROW ? 3 : 5;
-  const HAZ_MAX = NARROW ? 6 : 9;
+  const HAZ_START = MAIN ? 2 : (NARROW ? 3 : 5);
+  const HAZ_MAX = MAIN ? 4 : (NARROW ? 6 : 9);
 
   let planted = 0, health = 0, coins = 0, finishing = false, lives = LIVES;
 
@@ -324,15 +730,18 @@ function renderPlantGame(host) {
       <i style="background:${color}"></i><b>${name}</b><em data-count>0</em><small data-state>${pick('在场', 'in')}</small></span>`;
 
   host.innerHTML = `
+    ${MAIN ? diveComputerHTML('plant') : ''}
     <div class="game-head">
       <button class="btn ghost" id="storyBack">${pick('← 返回潜点', '← Back to dive')}</button>
       <div class="game-copy">
         <p class="eyebrow">${pick('任务 02 · 珊瑚种植', 'Mission 02 · Coral planting')}</p>
-        <h2>${pick('和两位潜伴并肩，接满 10 株', 'Plant ten fragments alongside your buddies')}</h2>
-        <p>${pick('场上同时漂着 5 株苗。你带着一株，身后拖着已经接好的枝条，吃掉苗就往前长一节。小黄和紫电在同一块礁面上各接各的枝条——撞上枝条、礁壁、藻丛、塑料，或者绕回自己身上，这一串会断，但已接的株数保留，每局有 3 次机会。沿途还有金币、加速鞋和护罩。', 'Five fragments drift at once. You carry one, with the joined pieces trailing behind; eat a fragment and the branch grows. Sunny and Volt are building their own branches on the same patch — touch a branch, the reef wall, algae, plastic, or curl into yourself and the chain breaks, but you keep what you already joined. Three tries per run. Coins, sprint fins and a shield are scattered along the way.')}</p>
+        <h2>${pick('和两位潜伴并肩，接满 ' + TOTAL + ' 株', 'Plant ' + TOTAL + ' fragments alongside your buddies')}</h2>
+        <p>${MAIN
+          ? pick('接满 ' + TOTAL + ' 株就算成片。吃掉漂过来的苗就长一节；撞上枝条、礁壁、藻丛，这一串会断，但已接的保留，有 3 次机会。', 'Join ' + TOTAL + ' fragments to cover the patch. Eat drifting fragments to grow; touch a branch, the reef wall or algae and the chain breaks — you keep what you joined, with three tries.')
+          : pick('场上同时漂着 5 株苗。你带着一株，身后拖着已经接好的枝条，吃掉苗就往前长一节。小黄和紫电在同一块礁面上各接各的枝条——撞上枝条、礁壁、藻丛、塑料，或者绕回自己身上，这一串会断，但已接的株数保留，每局有 3 次机会。沿途还有金币、加速鞋和护罩。', 'Five fragments drift at once. You carry one, with the joined pieces trailing behind; eat a fragment and the branch grows. Sunny and Volt are building their own branches on the same patch — touch a branch, the reef wall, algae, plastic, or curl into yourself and the chain breaks, but you keep what you already joined. Three tries per run. Coins, sprint fins and a shield are scattered along the way.')}</p>
       </div>
       <div class="plant-score">
-        <div class="ps-count"><b id="plantLeft">10</b><span>${pick('株待接', 'to go')}</span></div>
+        <div class="ps-count"><b id="plantLeft">${TOTAL}</b><span>${pick('株待接', 'to go')}</span></div>
         <div class="ps-health"><span>${pick('礁区健康', 'Reef health')}</span><b id="plantHealth">0%</b></div>
         <div class="ps-bar"><i id="plantHealthBar"></i></div>
         <div class="ps-line"><span>${pick('机会', 'Lives')}</span><b id="cpLives">${LIVES}</b></div>
@@ -346,7 +755,7 @@ function renderPlantGame(host) {
 
     <div class="plant-steps" aria-hidden="true">
       <span class="on" data-ps="look"><i>1</i>${pick('下礁', 'Descend')}</span>
-      <span data-ps="plant"><i>2</i>${pick('接满 10 株', 'Join ten')}</span>
+      <span data-ps="plant"><i>2</i>${pick('接满 ' + TOTAL + ' 株', 'Join ' + TOTAL)}</span>
       <span data-ps="done"><i>3</i>${pick('鱼群回归', 'Fish return')}</span>
     </div>
 
@@ -355,7 +764,9 @@ function renderPlantGame(host) {
       <button class="cp-fs" id="cpFs" type="button"><b>⛶</b><span>${pick('全屏', 'Fullscreen')}</span></button>
       <div class="cp-over on" id="cpOver">
         <div class="cp-msg" id="cpMsg">${pick('一株苗，一串枝条。', 'One fragment, one chain.')}</div>
-        <div class="cp-sub" id="cpSub">${pick('场上有 5 株苗，小黄和紫电也在同一片礁面上接枝条。撞上枝条会断一串，但已接的株数保留，每局 3 次机会，护罩还能替你挡一次。', 'Five fragments on the board, and Sunny and Volt are joining branches on the same patch. Contact breaks the chain, but your joined fragments stay — three tries per run, and a shield absorbs one hit.')}</div>
+        <div class="cp-sub" id="cpSub">${MAIN
+          ? pick('接满 ' + TOTAL + ' 株。小黄和紫电也在同一片礁面上接枝条，撞上会断一串，但已接的保留，有 3 次机会。', 'Join ' + TOTAL + ' fragments. Sunny and Volt are on the same patch too — contact breaks a chain, but you keep what you joined. Three tries.')
+          : pick('场上有 5 株苗，小黄和紫电也在同一片礁面上接枝条。撞上枝条会断一串，但已接的株数保留，每局 3 次机会，护罩还能替你挡一次。', 'Five fragments on the board, and Sunny and Volt are joining branches on the same patch. Contact breaks the chain, but your joined fragments stay — three tries per run, and a shield absorbs one hit.')}</div>
         <button class="btn primary" id="cpStart">${pick('下礁种第一株', 'Descend and plant')}</button>
       </div>
     </div>
@@ -1333,10 +1744,11 @@ function renderPlantGame(host) {
   draw(performance.now());
 
   function finishPlant() {
+    const MAIN = typeof mainlineOn === 'function' && mainlineOn() && mainStepId() === 'plant';
     const first = !State.story.acts.plant;
     State.story.acts.plant = true;
     State.story.planted = TOTAL;
-    State.story.view = 'hub';
+    if (!MAIN) State.story.view = 'hub';
     saveState();
     if (first) addMoney(1200);
     if (coins > 0) addMoney(coins * 30);
@@ -1356,11 +1768,12 @@ function renderPlantGame(host) {
         </div>
         ${coins > 0 ? `<p class="rn-reward">${pick(coins + ' 枚金币 ×30 · 已存入精卵束银行 +' + (coins * 30) + ' 亿', coins + ' coins ×30 · banked +' + (coins * 30) + ' M')}</p>` : ''}
         <div class="rn-actions">
-          <button class="btn primary" id="plantBack">${pick('回到潜点 →', 'Back to dive →')}</button>
+          <button class="btn primary" id="plantBack">${MAIN ? pick('继续下潜 · 去带走垃圾 →', 'Keep diving · clean the reef →') : pick('回到潜点 →', 'Back to dive →')}</button>
           <button class="btn ghost" id="plantAgain">${pick('再玩一次', 'Play again')}</button>
         </div>
       </div>`;
     $('#plantBack').addEventListener('click', () => {
+      if (MAIN) { mainStepDone('plant'); return; }
       renderDive();
       if (all) setTimeout(openCertificate, 250);
     });
@@ -1411,13 +1824,14 @@ const RUNNER_POWER = [
 function renderCleanGame(host) {
   if (host.__rnStop) { host.__rnStop(); host.__rnStop = null; }
 
-  const GOAL = 12;
-  const TOTAL = 30;
+  const MAIN = typeof mainlineOn === 'function' && mainlineOn() && mainStepId() === 'clean';
+  const GOAL = MAIN ? MAIN_CLEAN : 12;
+  const TOTAL = MAIN ? 24 : 30;
   const AIR_MAX = 100;
   const HIT_COST = 12;
   const FIRE_COST = 20;
   const BOSS_COST = 28;
-  const BOSS_PASS = 2;
+  const BOSS_PASS = MAIN ? 1 : 2;
   const LANE_POS = [0.27, 0.5, 0.73];
 
   let w = 0, h = 0, diverX = 0;
@@ -1434,12 +1848,15 @@ function renderCleanGame(host) {
   const items = [];
 
   host.innerHTML = `
+    ${MAIN ? diveComputerHTML('clean') : ''}
     <div class="rn-head">
       <button class="btn ghost" id="rnBackTop">${pick('← 返回潜点', '← Back to dive')}</button>
       <div class="rn-copy">
         <p class="eyebrow">${pick('任务 03 · 漂流清理', 'Mission 03 · Drift clean-up')}</p>
         <h2>${pick('顺着海流，把垃圾捞回来', 'Ride the current, catch the litter')}</h2>
-        <p>${pick('海流会一直把你往前推。三条泳道上下切换，用网兜接住垃圾，躲开珊瑚、水母和海龟，绕开喷发的热泉火口。捞满 12 件后，深渊之灯会挡住去路——钻进它没占的那一侧。', 'The current keeps pushing you forward. Switch lanes, net the litter, dodge coral, jellyfish and turtles, and stay clear of erupting vent fires. At 12 pieces the Abyss Lantern blocks the way — slip into the side it leaves open.')}</p>
+        <p>${MAIN
+          ? pick('海流推着你往前。三条泳道：碰到垃圾就捞，珊瑚、水母、海龟、火口要上下换道躲开。捞满 ' + GOAL + ' 件，再从深渊之灯的缺口钻过去。', 'The current carries you forward. Three lanes: swim into litter, switch lanes to dodge coral, jellyfish, turtles and vent fires. At ' + GOAL + ' pieces, slip through the Abyss Lantern’s gap.')
+          : pick('海流会一直把你往前推。三条泳道上下切换，用网兜接住垃圾，躲开珊瑚、水母和海龟，绕开喷发的热泉火口。捞满 12 件后，深渊之灯会挡住去路——钻进它没占的那一侧。', 'The current keeps pushing you forward. Switch lanes, net the litter, dodge coral, jellyfish and turtles, and stay clear of erupting vent fires. At 12 pieces the Abyss Lantern blocks the way — slip into the side it leaves open.')}</p>
       </div>
     </div>
     <div class="rn-hud">
@@ -1448,7 +1865,7 @@ function renderCleanGame(host) {
         <div class="rn-air"><i id="rnAirBar"></i></div>
         <b id="rnAir">100</b>
       </div>
-      <div class="rn-chip"><span class="rn-k">${pick('已捞', 'Bagged')}</span><b id="rnGot">0</b><span class="rn-goal">/12</span></div>
+      <div class="rn-chip"><span class="rn-k">${pick('已捞', 'Bagged')}</span><b id="rnGot">0</b><span class="rn-goal">/${GOAL}</span></div>
       <div class="rn-chip rn-coin"><span class="rn-k">${pick('金币', 'Coins')}</span><b id="rnCoins">0</b></div>
       <div class="rn-chip rn-combo" id="rnComboWrap"><span class="rn-k">${pick('连击', 'Combo')}</span><b id="rnCombo">0</b></div>
       <div class="rn-chip"><span class="rn-k">${pick('漂流', 'Drift')}</span><b id="rnDist">0</b><span class="rn-goal">m</span></div>
@@ -1478,11 +1895,11 @@ function renderCleanGame(host) {
           <p class="eyebrow">${pick('任务 03 · 漂流清理', 'Mission 03 · Drift clean-up')}</p>
           <h3>${pick('垃圾要捞，障碍要躲', 'Net the litter, dodge the rest')}</h3>
           <div class="rn-rules">
-            <span class="ok"><i>🗑️</i><b>${pick('垃圾', 'Litter')}</b><em>${pick('游上去碰到就捞（12 件）', 'swim into it to net it — 12 pieces')}</em></span>
+            <span class="ok"><i>🗑️</i><b>${pick('垃圾', 'Litter')}</b><em>${pick('游上去碰到就捞（' + GOAL + ' 件）', 'swim into it to net it — ' + GOAL + ' pieces')}</em></span>
             <span class="no"><i>⚠️</i><b>${pick('珊瑚 / 水母 / 海龟 / 火口', 'Coral / jellyfish / turtle / vent')}</b><em>${pick('上下换道躲开，撞上掉氧气', 'switch lanes to dodge — hits cost air')}</em></span>
             <span class="gold"><i>🪙</i><b>${pick('金币', 'Coins')}</b><em>${pick('顺手收', 'grab for extra')}</em></span>
           </div>
-          <p class="rn-small">${pick('↑ ↓ 换道（手机上下滑动或点上下半屏）· 捞满 12 件，钻进深渊之灯留出的缺口', '↑ ↓ to switch lanes (swipe or tap upper / lower half on mobile) · at 12 pieces, slip through the Abyss Lantern’s gap')}</p>
+          <p class="rn-small">${pick('↑ ↓ 换道（手机上下滑动或点上下半屏）· 捞满 ' + GOAL + ' 件，钻进深渊之灯留出的缺口', '↑ ↓ to switch lanes (swipe or tap upper / lower half on mobile) · at ' + GOAL + ' pieces, slip through the Abyss Lantern’s gap')}</p>
           <button class="btn primary" id="rnGo">${pick('开始漂流 →', 'Start the drift →')}</button>
         </div>
       </div>
@@ -1492,7 +1909,7 @@ function renderCleanGame(host) {
       <span class="no"><i>⚠️</i>${pick('珊瑚 / 水母 / 海龟 / 火口 · 躲开', 'Coral / jelly / turtle / vent · dodge')}</span>
       <span class="gold"><i>🪙</i>${pick('金币 · 顺手收', 'Coins · grab')}</span>
     </div>
-    <p class="game-tip" id="rnTip">${pick('三条泳道：垃圾要碰到才捞得到；珊瑚、水母、海龟、热泉火口要上下换道躲开；金币顺手捡。捞满 12 件后躲开深渊之灯。', 'Three lanes: swim into litter to net it; switch lanes to dodge coral, jellyfish, turtles and vent fires; scoop coins on the way. At 12 pieces, dodge the Abyss Lantern.')}</p>`;
+    <p class="game-tip" id="rnTip">${pick('三条泳道：垃圾要碰到才捞得到；珊瑚、水母、海龟、热泉火口要上下换道躲开；金币顺手捡。捞满 ' + GOAL + ' 件后躲开深渊之灯。', 'Three lanes: swim into litter to net it; switch lanes to dodge coral, jellyfish, turtles and vent fires; scoop coins on the way. At ' + GOAL + ' pieces, dodge the Abyss Lantern.')}</p>`;
 
   const scene = $('#rnScene');
   const itemsEl = $('#rnItems');
@@ -1910,11 +2327,12 @@ function renderCleanGame(host) {
     started = false;
     stopAll();
 
+    const MAIN = typeof mainlineOn === 'function' && mainlineOn() && mainStepId() === 'clean';
     const first = !State.story.acts.clean;
     if (success) {
       State.story.acts.clean = true;
-      State.story.trash = 8;
-      State.story.view = 'hub';
+      State.story.trash = GOAL;
+      if (!MAIN) State.story.view = 'hub';
       saveState();
       if (first) addMoney(1000);
       if (coins > 0) addMoney(coins * 30);
@@ -1924,13 +2342,14 @@ function renderCleanGame(host) {
       const r = scene.getBoundingClientRect();
       FX.burst(r.left + r.width * 0.3, r.top + r.height * 0.5, 30);
     }
+    if (success && MAIN) { finishMainRun(); return; }
 
     if (success) {
       host.innerHTML = `
         <div class="game-result rn-result">
           <p class="eyebrow">${pick('任务完成', 'Mission complete')}</p>
           <h2>${pick('冲出了深渊之灯', 'You broke past the Abyss Lantern')}</h2>
-          <p>${pick('你捞起 12 件垃圾，绕开热泉火口，最后从深渊之灯的缺口钻了出去。对整片海来说只是一小袋，但这一段礁脊真的少了几处缠绕。', 'You netted 12 pieces, skirted the vent fires, and slipped through the Abyss Lantern\'s gap. One small bag for the ocean — but real relief for this stretch of reef.')}</p>
+          <p>${pick('你捞起 ' + GOAL + ' 件垃圾，绕开热泉火口，最后从深渊之灯的缺口钻了出去。对整片海来说只是一小袋，但这一段礁脊真的少了几处缠绕。', 'You netted ' + GOAL + ' pieces, skirted the vent fires, and slipped through the Abyss Lantern\'s gap. One small bag for the ocean — but real relief for this stretch of reef.')}</p>
           <div class="result-stats">
             <span><b>${got}</b>${pick(' 件垃圾', ' pieces')}</span>
             <span><b>${Math.max(0, Math.round(air))}%</b>${pick(' 剩余氧气', ' air left')}</span>

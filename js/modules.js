@@ -348,8 +348,28 @@ const LAB = {
     let attemptCount = 0;
     let archiveSeen = false;
     const storyMode = !!(State.story && State.story.view === 'observe');
+    const MAIN = typeof mainlineOn === 'function' && mainlineOn() && typeof mainStepId === 'function' && mainStepId() === 'observe';
     const storyTouched = new Set();
     let storyObserved = false;
+
+    /* 主线模式：任务条上的四条件信号灯，实时提示还差哪一项 */
+    function syncMainConds() {
+      if (!MAIN) return;
+      const box = $('#mrConds', root);
+      if (!box) return;
+      const items = [
+        [{ zh: '季节', en: 'Season' }, okSeason()],
+        [{ zh: '水温', en: 'Water' }, okTemp()],
+        [{ zh: '月相', en: 'Moon' }, okMoon()],
+        [{ zh: '时间', en: 'Time' }, okTime()]
+      ];
+      const left = items.filter(x => !x[1]).map(x => pick(x[0].zh, x[0].en));
+      box.innerHTML = items.map(it =>
+        `<span class="${it[1] ? 'ok' : 'off'}"><i></i>${pick(it[0].zh, it[0].en)}</span>`).join('') +
+        `<em>${left.length
+          ? pick('还差：' + left.join('、'), 'Still need: ' + left.join(', '))
+          : pick('四项都对了 → 守候今晚', 'All four set → wait it out')}</em>`;
+    }
 
     function storyStep(step) {
       if (!storyMode) return;
@@ -454,6 +474,7 @@ const LAB = {
         nm(st.season) + ' · ' + nmT(st.time) + ' · ' + st.temp.toFixed(1).replace('.0', '') + '°C';
 
       if (st.temp >= 30) triggerBleach();
+      syncMainConds();
     }
 
     /* ---- 下潜观察：只说看到什么，不判对错 ----
@@ -687,9 +708,29 @@ const LAB = {
           (capped ? pick(' · 记录已满', ' · record full') : ''), 3200);
       }
 
-      if (first) {
-        markDone('lab');
+      const mainline = typeof mainlineOn === 'function' && mainlineOn() && typeof mainStepId === 'function' && mainStepId() === 'observe';
+      const openMainNext = () => {
+        openModal(`
+          <p class="kicker">🎉 ${pick('大产卵成功', 'Mass spawning success')}</p>
+          <h2>${pick('整片礁区，同一夜', 'The whole reef, one night')}</h2>
+          <p>${pick('四个条件都对上了：整片礁区在同一分钟松开，精卵束像倒着下的雪一路升到海面。', 'All four conditions lined up: the whole reef lets go in the same minute and bundles rise like snow falling upwards.')}</p>
+          <p class="spawn-congrats">${pick('这是奖励给你的 ' + M(reward) + '。', 'Here is your reward of ' + M(reward) + '.')}</p>
+          <p class="small muted">${first ? pick('任务 01 完成 · 潜伴在水下等你，接着去种珊瑚。', 'Mission 01 complete · your buddy is waiting below to plant coral.') : pick('又守到一次 · 接着去种珊瑚。', 'Another spawn · on to plant coral.')}</p>
+          <div class="modal-actions">
+            <button class="btn primary" id="btnStoryNext">${pick('继续下潜 · 去种珊瑚 →', 'Keep diving · plant coral →')}</button>
+            <button class="btn ghost" data-close>${pick('先停一下', 'Pause here')}</button>
+          </div>
+        `);
+        const storyNext = $('#btnStoryNext');
+        if (storyNext) storyNext.addEventListener('click', () => {
+          closeModal();
+          if (typeof mainStepDone === 'function') mainStepDone('observe');
+        });
+      };
+      if (first || mainline) {
+        if (first) markDone('lab');
         setTimeout(() => {
+          if (mainline) { openMainNext(); return; }
           openModal(`
             <p class="kicker">🎉 ${pick('大产卵成功', 'Mass spawning success')}</p>
             <h2>整片礁区，同一夜</h2>
@@ -729,8 +770,9 @@ const LAB = {
             showScreen('home');
             renderHud();
           });
-        }, 2400);
-        discover('lab-spawn', '大产卵现场', '整片珊瑚礁在同一晚释放精卵束，海面形成卵带。', 100);
+        }, first ? (mainline ? 1200 : 2400) : 800);
+        if (first) discover('lab-spawn', '大产卵现场', '整片珊瑚礁在同一晚释放精卵束，海面形成卵带。', 100);
+        else discover('lab-spawn-again', '又一次守到', '条件对了，礁区就会再来一次——规模会比上一晚更大。', 50);
       } else {
         discover('lab-spawn-again', '又一次守到', '条件对了，礁区就会再来一次——规模会比上一晚更大。', 50);
       }
@@ -983,6 +1025,13 @@ const LAB = {
     });
 
     function resetHint() {
+      if (MAIN) {
+        setNote(pick('潜伴已经帮你定好季节和月相。把水温拨到 27°C 左右、时间拨到夜晚，再按「🌙 守候今晚」。',
+          'Your buddy has set season and moon. Bring water to about 27°C and time to night, then press “Wait it out”.'), 1,
+          pick('只差两个条件', 'Two dials to set'));
+        attn('btnSpawn');
+        return;
+      }
       setNote(pick('海面很平静。按面板底部的「🔦 下潜观察」，先看看珊瑚现在是什么样子。',
         'The surface is calm. Press "Dive and look" at the bottom of the panel first.'), 1,
         pick('先看看珊瑚', 'Look first'));

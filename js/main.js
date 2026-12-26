@@ -52,31 +52,23 @@ function labelVideoChip() {
       resume.hidden = false;
     }
   }
-  // 开场页 → 潜点：点击按钮、触摸下滑、鼠标滚轮三种方式都进入潜水任务。
-  // 幂等：切出开场页后 intro 不再 active，重复事件直接忽略。
+  // 开场页 → 主线：点击按钮、触摸下滑、鼠标滚轮三种方式都直接进入 3 分钟主线下潜。
+  // 如果三项（观察 / 种植 / 清理）都做完了，就回到潜点自由探索；VR 与研究站随时可在潜点进入。
   function enterDive() {
     if (!$('#screen-intro').classList.contains('active')) return;
     ensureStory();
+    const acts = State.story.acts;
+    const triDone = acts.observe && acts.plant && acts.clean;
+    if (!triDone && typeof startMainRun === 'function') {
+      if (typeof DiveAudio !== 'undefined') DiveAudio.unlock();
+      startMainRun();
+      return;
+    }
     State.story.view = 'hub';
     renderDive();
     showScreen('dive');
     renderHud();
-    if (!State.story.briefed) {
-      State.story.briefed = true;
-      saveState();
-      setTimeout(() => openModal(`
-        <p class="kicker">${pick('下潜简报', 'Dive briefing')}</p>
-        <h2>${pick('今天有四件事', 'Four things to do today')}</h2>
-        <ol class="dive-brief-list">
-          <li><b>${pick('观察', 'Observe')}</b>${pick('：守到一次珊瑚大产卵，先看懂它们为什么挑这一晚。', ': witness one mass spawn and work out why the reef picks that night.')}</li>
-          <li><b>${pick('种植', 'Plant')}</b>${pick('：把 5 株珊瑚苗放到稳定的礁石上。', ': place 5 coral fragments on stable rock.')}</li>
-          <li><b>${pick('清理', 'Clean')}</b>${pick('：带走缠在礁石上的 8 件海底垃圾。', ': remove 8 pieces of litter caught on the reef.')}</li>
-          <li><b>${pick('VR 体验', 'VR dive')}</b>${pick('：打开摄像头，把房间变成海底，在任意位置亲手种下 4 株珊瑚苗。', ': open your camera, turn your room into the seafloor and plant four fragments anywhere you like.')}</li>
-        </ol>
-        <p class="small muted">${pick('氧气够用，不用赶。先观察，再动手。', 'There is enough air. No rush — observe first, then act.')}</p>
-        <div class="modal-actions"><button class="btn primary" data-close>${pick('开始下潜', 'Start the dive')}</button></div>
-      `), 420);
-    }
+    if (!State.story.briefed) State.story.briefed = true;
   }
 
   const start = $('#btnStart');

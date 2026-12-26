@@ -227,6 +227,8 @@ function discover(id, name, desc, reward = 100) {
 
 /* 彩蛋卡：触发即弹到屏幕上，不藏进档案 */
 function showEggCard(name, desc, reward, tries) {
+  // 主线下潜中不弹彩蛋卡：记录和奖励照常入库，但不打断 3 分钟节奏
+  if (typeof mainlineOn === 'function' && mainlineOn()) return;
   // 有弹窗挡着就先排队，等弹窗关掉再冒出来，免得压在正文上
   const m = document.getElementById('modal');
   if (m && m.classList.contains('open')) {
