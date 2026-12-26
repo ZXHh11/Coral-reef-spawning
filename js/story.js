@@ -213,7 +213,7 @@ function renderVRGame(host) {
       <div class="game-copy">
         <p class="eyebrow">${pick('任务 04 · VR 体验', 'Mission 04 · VR dive')}</p>
         <h2>${pick('海底种珊瑚：浅水区或深水区', 'Plant coral on the seafloor: shallow or deep')}</h2>
-        <p>${pick('先听一段下潜叙事，再打开摄像头，把你的房间变成海底：按住画面拖动环顾四周，在任意位置点一下，种下 4 株珊瑚苗。', 'Listen to the descent, then open your camera and turn your room into the seafloor: drag to look around and tap anywhere to plant four fragments.')}</p>
+        <p>${pick('先听一段下潜叙事，再打开摄像头把你的房间变成海底：找对礁面、清掉藻泥、种下 4 株珊瑚苗，还要赶走长棘海星、捞走塑料袋。点左边「认一认」，每个部件都有一张知识卡。', 'Listen to the descent, then open your camera and turn your room into the seafloor: read the reef, clear algae or silt, plant four fragments, and hold off starfish and plastic. Tap “Parts” on the left — every part has a knowledge card.')}</p>
       </div>
     </div>
     ${VR.render()}`;
@@ -228,14 +228,45 @@ function renderVRGame(host) {
 
 /* ---------------- 种珊瑚 ---------------- */
 let coralUid = 0;
-function coralSVG(i) {
+function coralSVG(i, variant = 0) {
   const palettes = [
     ['#ff9fb1', '#ffd166'], ['#c6a4ff', '#8fe3ff'], ['#7ef0dc', '#ffd166'],
     ['#ffb37a', '#ffe6a8'], ['#ff8fa3', '#c6a4ff']
   ];
-  const [main, tip] = palettes[i % palettes.length];
+  const [main, tip] = palettes[Math.abs(i) % palettes.length];
   /* 每个 SVG 用独立渐变 id：移除某个节点后，其余珊瑚的描边不会失效 */
   const gid = 'cg' + (coralUid++);
+  const v = variant % 3;
+  if (v === 1) {
+    /* 丛生型：多枝从基部散开 */
+    return `<svg class="coral-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="${main}" stop-opacity=".55"/>
+      <stop offset="1" stop-color="${main}"/>
+    </linearGradient></defs>
+    <path d="M50 96 V72 M50 86 C44 82 34 72 30 56 M50 86 C56 82 66 72 70 56 M30 66 C24 58 21 44 25 32 M30 66 C36 60 42 52 43 42 M70 66 C76 58 79 44 75 32 M70 66 C64 60 58 52 57 42"
+      fill="none" stroke="url(#${gid})" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="32" r="4" fill="${tip}"/><circle cx="75" cy="32" r="4" fill="${tip}"/>
+    <circle cx="43" cy="42" r="3.4" fill="${tip}"/><circle cx="57" cy="42" r="3.4" fill="${tip}"/>
+    <circle cx="30" cy="56" r="3" fill="${tip}" opacity=".85"/><circle cx="70" cy="56" r="3" fill="${tip}" opacity=".85"/>
+    <circle cx="50" cy="72" r="2.8" fill="${tip}" opacity=".75"/>
+  </svg>`;
+  }
+  if (v === 2) {
+    /* 块状型：圆隆的礁体，表面有沟纹 */
+    return `<svg class="coral-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="${main}" stop-opacity=".6"/>
+      <stop offset="1" stop-color="${main}"/>
+    </linearGradient></defs>
+    <path d="M23 92 C13 72 24 50 38 44 C38 28 58 18 68 34 C84 36 92 62 82 80 C80 90 72 94 64 92 Z"
+      fill="url(#${gid})" opacity=".9"/>
+    <path d="M31 68 C39 54 52 54 59 64 C65 54 75 58 78 68 M28 80 C38 78 45 72 50 76 C57 81 67 78 74 80"
+      fill="none" stroke="${tip}" stroke-width="4.2" stroke-linecap="round" opacity=".62"/>
+    <circle cx="44" cy="58" r="3.6" fill="${tip}"/><circle cx="63" cy="45" r="3.2" fill="${tip}"/>
+    <circle cx="70" cy="70" r="3.4" fill="${tip}"/><circle cx="38" cy="74" r="2.8" fill="${tip}" opacity=".85"/>
+  </svg>`;
+  }
   return `<svg class="coral-svg" viewBox="0 0 100 100" aria-hidden="true">
     <defs><linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="${main}" stop-opacity=".55"/>
