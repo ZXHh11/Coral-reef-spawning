@@ -1468,15 +1468,23 @@ function renderCleanGame(host) {
         <div class="rn-start-card">
           <img class="rn-start-pal" src="assets/img/diver-cartoon.png" alt="">
           <p class="eyebrow">${pick('任务 03 · 漂流清理', 'Mission 03 · Drift clean-up')}</p>
-          <h3>${pick('先学会换道，再贪速度', 'Learn the lanes first')}</h3>
-          <p>${pick('垃圾和金币从右边漂来，第一件就在你正前方。撞珊瑚或水母掉 12% 氧气，撞进热泉火口掉 20%。捞满 12 件后，深渊之灯挡住去路：躲进它留出的那条泳道。', 'Litter and coins drift in from the right — the first piece is straight ahead. Coral or jellyfish cost 12% air, a vent fire costs 20%. At 12 pieces the Abyss Lantern blocks the way: take the one lane it leaves open.')}</p>
-          <div class="rn-keys" aria-hidden="true"><i>↑</i><i>↓</i></div>
-          <p class="rn-small">${pick('键盘 ↑ ↓ / W S；手机上下滑动，或点上半屏、下半屏', 'Keys ↑ ↓ / W S · on mobile, swipe or tap upper / lower half')}</p>
+          <h3>${pick('垃圾要捞，障碍要躲', 'Net the litter, dodge the rest')}</h3>
+          <div class="rn-rules">
+            <span class="ok"><i>🗑️</i><b>${pick('垃圾', 'Litter')}</b><em>${pick('游上去碰到就捞（12 件）', 'swim into it to net it — 12 pieces')}</em></span>
+            <span class="no"><i>⚠️</i><b>${pick('珊瑚 / 水母 / 海龟 / 火口', 'Coral / jellyfish / turtle / vent')}</b><em>${pick('上下换道躲开，撞上掉氧气', 'switch lanes to dodge — hits cost air')}</em></span>
+            <span class="gold"><i>🪙</i><b>${pick('金币', 'Coins')}</b><em>${pick('顺手收', 'grab for extra')}</em></span>
+          </div>
+          <p class="rn-small">${pick('↑ ↓ 换道（手机上下滑动或点上下半屏）· 捞满 12 件，钻进深渊之灯留出的缺口', '↑ ↓ to switch lanes (swipe or tap upper / lower half on mobile) · at 12 pieces, slip through the Abyss Lantern’s gap')}</p>
           <button class="btn primary" id="rnGo">${pick('开始漂流 →', 'Start the drift →')}</button>
         </div>
       </div>
     </div>
-    <p class="game-tip" id="rnTip">${pick('三条泳道：垃圾要捞、障碍要躲、金币顺手捡，火口冒火时别停在那一条。捞满 12 件后躲开深渊之灯。', 'Three lanes: net the litter, dodge the hazards, scoop the coins, and never linger in an erupting vent lane. At 12 pieces, dodge the Abyss Lantern.')}</p>`;
+    <div class="rn-key" id="rnKey">
+      <span class="ok"><i>🗑️</i>${pick('垃圾 · 碰到就捞', 'Litter · swim into it')}</span>
+      <span class="no"><i>⚠️</i>${pick('珊瑚 / 水母 / 海龟 / 火口 · 躲开', 'Coral / jelly / turtle / vent · dodge')}</span>
+      <span class="gold"><i>🪙</i>${pick('金币 · 顺手收', 'Coins · grab')}</span>
+    </div>
+    <p class="game-tip" id="rnTip">${pick('三条泳道：垃圾要碰到才捞得到；珊瑚、水母、海龟、热泉火口要上下换道躲开；金币顺手捡。捞满 12 件后躲开深渊之灯。', 'Three lanes: swim into litter to net it; switch lanes to dodge coral, jellyfish, turtles and vent fires; scoop coins on the way. At 12 pieces, dodge the Abyss Lantern.')}</p>`;
 
   const scene = $('#rnScene');
   const itemsEl = $('#rnItems');
@@ -1486,6 +1494,8 @@ function renderCleanGame(host) {
   const hint = $('#rnHint');
   const flash = $('#rnFlash');
   const tip = $('#rnTip');
+  const keyEl = $('#rnKey');
+  const hideKey = () => { if (keyEl) keyEl.classList.add('hide'); };
   const airEl = $('#rnAir');
   const airBar = $('#rnAirBar');
   const airWrap = $('#rnAirWrap');
@@ -1507,6 +1517,8 @@ function renderCleanGame(host) {
     const r = scene.getBoundingClientRect();
     w = Math.round(r.width);
     h = Math.round(r.height);
+    // 直链进入时场景可能还没显示（宽 0），等下一帧再量，否则物品会卡在屏幕外
+    if (!w || !h) { requestAnimationFrame(measure); return; }
     laneY = LANE_POS.map(p => Math.round(h * p));
     diverX = Math.round(Math.max(58, w * 0.17));
     const dw = diver.offsetWidth || 176;
@@ -1639,6 +1651,7 @@ function renderCleanGame(host) {
     setTimeout(() => it.el.remove(), 320);
     tip.textContent = pick(it.data.fact[0], it.data.fact[1]);
     pop('+1 垃圾', 'teal');
+    if (got === 1) hideKey();
     paintHud();
     if (got >= GOAL && phase === 'run') startBoss();
   }
@@ -1968,9 +1981,10 @@ function renderCleanGame(host) {
     spawnTimer = 0.9;
     buffShield = false; buffMagnet = 0; buffSlow = 0;
     overlay.classList.add('hide');
-    tip.textContent = pick('第一件就在你正前方。之后开始换道。', 'First piece is straight ahead. Then start switching lanes.');
+    tip.textContent = pick('第一件垃圾就在正前方，碰到就收下。看到障碍提前上下换道。', 'The first piece is straight ahead — swim right into it. Switch lanes early for hazards.');
     paintHud();
     setTimeout(() => { if (started) hint.classList.add('hide'); }, 7000);
+    setTimeout(hideKey, 10000);
   }
 
   function onKey(e) {
