@@ -774,6 +774,7 @@ body.lang-en .intro-desc br{display:none}
   --img-hero:image-set(url("assets/img/reef-hero.webp") type("image/webp"), url("assets/img/reef-hero.jpg") type("image/jpeg"));
   --img-acropora:image-set(url("assets/img/reef-acropora.webp") type("image/webp"), url("assets/img/reef-acropora.jpg") type("image/jpeg"));
   --img-fish:image-set(url("assets/img/reef-fish.webp") type("image/webp"), url("assets/img/reef-fish.jpg") type("image/jpeg"));
+  --img-research:url("assets/img/reef-research.jpg");
 }
 .intro-bg{background:var(--img-hero) center 46%/cover no-repeat}
 
@@ -827,8 +828,18 @@ body.lang-en .intro-desc br{display:none}
 }
 .story-complete h3{font-size:20px;margin:3px 0 5px}
 .story-complete p{font-size:12.5px;color:var(--muted)}
-.dive-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:22px 0 26px}
-.dive-foot span{font-size:11px;color:var(--muted-2)}
+/* 研究站入口卡：和任务卡同尺寸，真实珊瑚礁照片作底 */
+.mission-card.research{
+  background:#04182a;
+  border-color:rgba(95,224,208,.32);
+}
+.mission-card.research:hover{border-color:rgba(95,224,208,.62)}
+.mission-card.research .mission-photo{background-position:center 52%}
+.mission-card.research .mission-shade{
+  background:linear-gradient(180deg,rgba(4,22,34,.10) 0%,rgba(4,22,34,.46) 36%,rgba(4,22,34,.88) 72%,rgba(4,22,34,.97) 100%);
+}
+.mission-card.research .mission-no{color:#9ee9dc}
+.mission-card.research .mission-state{color:#8be0d4}
 
 /* 简报 */
 .dive-brief-list{margin:12px 0 6px 20px;font-size:13px;line-height:2;color:var(--muted)}

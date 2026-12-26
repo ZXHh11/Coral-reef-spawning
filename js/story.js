@@ -128,6 +128,19 @@ function renderDive() {
       </article>`;
   }).join('');
 
+  const researchCard = `
+    <article class="mission-card research">
+      <div class="mission-photo" style="background-image:var(--img-research)"></div>
+      <div class="mission-shade"></div>
+      <div class="mission-body">
+        <span class="mission-no">05 · ${pick('研究站', 'Research station')}</span>
+        <h3>${pick('研究站 · 8 个板块', 'Research station · 8 sections')}</h3>
+        <p>${pick('更细的珊瑚生物学与实验：结构、卵细胞、地图、旅程、浅水与深水、满月之后、防晒霜——随时可以进去。', 'Deeper coral biology and experiments: structure, eggs, map, journey, shallow vs deep, after full moon, sunscreen — open anytime.')}</p>
+        <span class="mission-state">${pick('随时可进', 'Open anytime')}</span>
+        <button class="btn primary" data-dive-nav="research">${pick('进入研究站 →', 'Enter research station →')}</button>
+      </div>
+    </article>`;
+
   host.innerHTML = `
     <div class="dive-head">
       <div>
@@ -146,7 +159,7 @@ function renderDive() {
       </div>
     </div>
 
-    <div class="mission-grid">${cards}</div>
+    <div class="mission-grid">${cards}${researchCard}</div>
 
     ${storyAllDone() ? `
       <div class="story-complete">
@@ -156,12 +169,7 @@ function renderDive() {
           <p>${pick('观察、种植、清理、VR 体验，你都做过了。把这张纪念证书带走。', 'You observed, planted, cleaned and dived in VR. Take this keepsake certificate with you.')}</p>
         </div>
         <button class="btn primary" data-cert>${pick('领取公益潜水员证书', 'Get your dive certificate')}</button>
-      </div>` : ''}
-
-    <div class="dive-foot">
-      <button class="btn ghost" data-dive-nav="research">${pick('进入研究站 · 8 个板块 →', 'Enter research station · 8 sections →')}</button>
-      <span>${pick('研究站里有更细的珊瑚生物学与实验。', 'The research station has deeper coral biology and experiments.')}</span>
-    </div>`;
+      </div>` : ''}`;
 
   if (typeof renderFieldNote === 'function') renderFieldNote();
   bindDive();
