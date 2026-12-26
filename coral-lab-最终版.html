@@ -8839,7 +8839,7 @@ function renderDive() {
       no: '02',
       img: 'var(--img-fish)',
       title: pick('和潜伴一起种珊瑚苗', 'Plant coral with your buddies'),
-      desc: pick('三位潜水员在同一块礁面上各接各的枝条：吃苗、绕开礁壁和藻丛、别绕回自己。接满 10 株就算成片。', 'Three divers build branches on the same patch — eat fragments, steer clear of reef and algae, and don’t curl into yourself. Ten joined fragments and the patch is covered.'),
+      desc: pick('三位潜水员在同一块礁面上各接各的枝条：吃苗、绕开礁壁和藻丛、别绕回自己。接满 10 株就算成片，每局 3 次机会，断一次还能接着种。', 'Three divers build branches on the same patch — eat fragments, steer clear of reef and algae, and don’t curl into yourself. Ten joined fragments and the patch is covered; you get three tries per run, and a broken chain keeps what you already joined.'),
       cta: acts.plant ? pick('再种一次', 'Plant again') : pick('去种珊瑚', 'Plant coral')
     },
     {
@@ -9041,11 +9041,12 @@ function renderPlantGame(host) {
   const DPR = Math.min(2, window.devicePixelRatio || 1);
   const TOTAL = 10;        // 接满 10 株才算完成
   const FOOD_KEEP = 5;     // 场上同时漂着 5 株苗
-  const BOT_GOAL = 5;      // 潜伴接满 5 株就先回礁面
-  const HAZ_START = NARROW ? 5 : 9;
-  const HAZ_MAX = NARROW ? 9 : 15;
+  const BOT_GOAL = 4;      // 潜伴接满 4 株就先回礁面
+  const LIVES = 3;         // 每局 3 次机会：断枝后保留已接株数
+  const HAZ_START = NARROW ? 3 : 5;
+  const HAZ_MAX = NARROW ? 6 : 9;
 
-  let planted = 0, health = 0, coins = 0, finishing = false;
+  let planted = 0, health = 0, coins = 0, finishing = false, lives = LIVES;
 
   const PLAYER_TONES = [['#ffe0b0', '#e8a06a'], ['#b8f4ea', '#4fc9b5'], ['#ffc7dd', '#e78bab']];
   const RIVAL_DEFS = [
@@ -9070,12 +9071,13 @@ function renderPlantGame(host) {
       <div class="game-copy">
         <p class="eyebrow">${pick('任务 02 · 珊瑚种植', 'Mission 02 · Coral planting')}</p>
         <h2>${pick('和两位潜伴并肩，接满 10 株', 'Plant ten fragments alongside your buddies')}</h2>
-        <p>${pick('场上同时漂着 5 株苗。你带着一株，身后拖着已经接好的枝条，吃掉苗就往前长一节。小黄和紫电在同一块礁面上各接各的枝条——撞上枝条、礁壁、藻丛、塑料，或者绕回自己身上，这一串就断。沿途还有金币、加速鞋和护罩。', 'Five fragments drift at once. You carry one, with the joined pieces trailing behind; eat a fragment and the branch grows. Sunny and Volt are building their own branches on the same patch — touch a branch, the reef wall, algae, plastic, or curl into yourself and your chain breaks. Coins, sprint fins and a shield are scattered along the way.')}</p>
+        <p>${pick('场上同时漂着 5 株苗。你带着一株，身后拖着已经接好的枝条，吃掉苗就往前长一节。小黄和紫电在同一块礁面上各接各的枝条——撞上枝条、礁壁、藻丛、塑料，或者绕回自己身上，这一串会断，但已接的株数保留，每局有 3 次机会。沿途还有金币、加速鞋和护罩。', 'Five fragments drift at once. You carry one, with the joined pieces trailing behind; eat a fragment and the branch grows. Sunny and Volt are building their own branches on the same patch — touch a branch, the reef wall, algae, plastic, or curl into yourself and the chain breaks, but you keep what you already joined. Three tries per run. Coins, sprint fins and a shield are scattered along the way.')}</p>
       </div>
       <div class="plant-score">
         <div class="ps-count"><b id="plantLeft">10</b><span>${pick('株待接', 'to go')}</span></div>
         <div class="ps-health"><span>${pick('礁区健康', 'Reef health')}</span><b id="plantHealth">0%</b></div>
         <div class="ps-bar"><i id="plantHealthBar"></i></div>
+        <div class="ps-line"><span>${pick('机会', 'Lives')}</span><b id="cpLives">${LIVES}</b></div>
         <div class="ps-line"><span>${pick('金币', 'Coins')}</span><b id="cpCoins">0</b></div>
         <div class="cp-buffs" id="cpBuffs">
           <i data-buff="boost">${pick('加速', 'Sprint')}</i>
@@ -9095,7 +9097,7 @@ function renderPlantGame(host) {
       <button class="cp-fs" id="cpFs" type="button"><b>⛶</b><span>${pick('全屏', 'Fullscreen')}</span></button>
       <div class="cp-over on" id="cpOver">
         <div class="cp-msg" id="cpMsg">${pick('一株苗，一串枝条。', 'One fragment, one chain.')}</div>
-        <div class="cp-sub" id="cpSub">${pick('场上有 5 株苗，小黄和紫电也在同一片礁面上接枝条。撞上任何枝条都会断，护罩能替你挡一次。', 'Five fragments on the board, and Sunny and Volt are joining branches on the same patch. Any branch contact breaks yours — a shield can absorb one hit.')}</div>
+        <div class="cp-sub" id="cpSub">${pick('场上有 5 株苗，小黄和紫电也在同一片礁面上接枝条。撞上枝条会断一串，但已接的株数保留，每局 3 次机会，护罩还能替你挡一次。', 'Five fragments on the board, and Sunny and Volt are joining branches on the same patch. Contact breaks the chain, but your joined fragments stay — three tries per run, and a shield absorbs one hit.')}</div>
         <button class="btn primary" id="cpStart">${pick('下礁种第一株', 'Descend and plant')}</button>
       </div>
     </div>
@@ -9133,6 +9135,7 @@ function renderPlantGame(host) {
   const healthEl = $('#plantHealth');
   const healthBar = $('#plantHealthBar');
   const coinsEl = $('#cpCoins');
+  const livesEl = $('#cpLives');
   const buffsEl = $('#cpBuffs');
   const diverImg = new Image();
   diverImg.onload = () => { if (!running) draw(performance.now()); };
@@ -9335,11 +9338,12 @@ function renderPlantGame(host) {
     for (let i = 0; i < 2; i++) spawnCoin(2);
     while (foods.length < FOOD_KEEP) spawnFood();
 
-    planted = 0; health = 0; coins = 0; finishing = false;
+    planted = 0; health = 0; coins = 0; finishing = false; lives = LIVES;
     shieldOn = false; boostUntil = 0; invulnUntil = 0; hudSig = '';
     leftEl.textContent = String(TOTAL);
     healthEl.textContent = '0%';
     healthBar.style.width = '0%';
+    livesEl.textContent = String(lives);
     syncHud(); syncBoard();
     overlay.classList.remove('on');
     setStep('plant');
@@ -9419,8 +9423,30 @@ function renderPlantGame(host) {
         setTips(pick('护罩碎了一次。枝条还在，接着走。', 'The shield broke instead of you. Keep going.'));
         return;
       }
+      if (lives > 1) {
+        lives -= 1;
+        const hx = sn.body[0].x, hy = sn.body[0].y;
+        scatter(sn);
+        floatText(hx, hy, pick('还剩 ' + lives + ' 次机会', lives + ' ' + (lives === 1 ? 'life' : 'lives') + ' left'), '#9ef2ff');
+        placeSnake(sn, 3, 'left');
+        invulnUntil = now + 1800;
+        sn.nextAt = now + 1100;
+        livesEl.textContent = String(lives);
+        syncBoard();
+        setTips(pick(
+          planted > 0
+            ? reasonText(reason, by) + '。已接的 ' + planted + ' 株还算数，还有 ' + lives + ' 次机会。'
+            : reasonText(reason, by) + '。还有 ' + lives + ' 次机会。',
+          planted > 0
+            ? 'You ' + reasonText(reason, by) + '. Your ' + planted + ' joined still count — ' + lives + ' ' + (lives === 1 ? 'life' : 'lives') + ' left.'
+            : 'You ' + reasonText(reason, by) + '. ' + lives + ' ' + (lives === 1 ? 'life' : 'lives') + ' left.'
+        ));
+        return;
+      }
       scatter(sn);
       sn.alive = false;
+      lives = 0;
+      livesEl.textContent = '0';
       syncBoard();
       finishRun(false, reason, by);
       return;
@@ -9472,7 +9498,6 @@ function renderPlantGame(host) {
         syncBoard();
         if (planted >= TOTAL) { sn.alive = true; return finishRun(true); }
         spawnFood(); spawnFood();
-        if (planted % 2 === 0) spawnHazard();
         if (planted % 3 === 0) spawnHazard();
         setTips(pick('接上 ' + planted + ' 株。枝条变长，转身的空间就少了。', planted + ' joined. The branch is longer — less room to turn.'));
       } else {
@@ -9483,7 +9508,7 @@ function renderPlantGame(host) {
           sn.eaten = 0;
           sn.respawnAt = performance.now() + 3200;
           syncBoard();
-          setTips(pick(sn.name + '接满 5 株，先回礁面了。新的潜伴马上下来。', sn.name + ' finished five and headed up — a fresh buddy is on the way.'));
+          setTips(pick(sn.name + '接满 ' + BOT_GOAL + ' 株，先回礁面了。新的潜伴马上下来。', sn.name + ' finished ' + BOT_GOAL + ' and headed up — a fresh buddy is on the way.'));
           return;
         }
       }
@@ -9514,7 +9539,6 @@ function renderPlantGame(host) {
     const head = sn.body[0];
     const opts = DIRS.filter(d => !(d.x === -sn.dir.x && d.y === -sn.dir.y));
     const food = nearestFood(head);
-    const p = player.alive ? player.body[0] : null;
     let best = opts[0], bestScore = -1e9;
     for (const d of opts) {
       const nx = head.x + d.x, ny = head.y + d.y;
@@ -9523,7 +9547,6 @@ function renderPlantGame(host) {
       const dist = food ? Math.abs(food.x - nx) + Math.abs(food.y - ny) : 10;
       sc += 70 - dist * 3.4;
       sc += freedom(nx, ny, sn) * 6;
-      if (p) sc += 16 - (Math.abs(p.x - nx) + Math.abs(p.y - ny)) * 1.1;
       sc += Math.random() * 8;
       if (sc > bestScore) { bestScore = sc; best = d; }
     }
@@ -9535,7 +9558,7 @@ function renderPlantGame(host) {
   }
 
   function playerStep() {
-    let ms = Math.max(128, 205 - planted * 5);
+    let ms = 190;
     if (performance.now() < boostUntil) ms *= 0.62;
     return ms;
   }
@@ -9682,6 +9705,7 @@ function renderPlantGame(host) {
       ctx.restore();
     }
     ctx.save();
+    if (performance.now() < invulnUntil) ctx.globalAlpha = 0.45 + 0.3 * Math.sin(now / 70);
     ctx.translate(hx, hy + bob);
     if (sn.dir.x < 0) ctx.scale(-1, 1);
     if (diverImg.complete && diverImg.naturalWidth) {
@@ -9952,9 +9976,9 @@ function renderPlantGame(host) {
     } else {
       overlay.classList.add('on');
       draw(performance.now());
-      $('#cpMsg').textContent = pick('这一串断了', 'The chain broke');
-      $('#cpSub').textContent = pick(reasonText(reason, by) + '。已经接上 ' + planted + ' 株，还差 ' + (TOTAL - planted) + ' 株。',
-        'You ' + reasonText(reason, by) + '. ' + planted + ' joined, ' + (TOTAL - planted) + ' to go.');
+      $('#cpMsg').textContent = pick(LIVES + ' 次机会用完了', 'Out of tries');
+      $('#cpSub').textContent = pick(reasonText(reason, by) + '。这一局接上 ' + planted + ' 株，还差 ' + (TOTAL - planted) + ' 株。再来一次。',
+        'You ' + reasonText(reason, by) + '. ' + planted + ' joined this run, ' + (TOTAL - planted) + ' to go. Give it another go.');
       $('#cpStart').textContent = pick('再种一次', 'Plant again');
     }
   }
@@ -10028,13 +10052,14 @@ function renderPlantGame(host) {
   };
 
   cvs.__cpDebug = () => ({
-    planted, coins, health,
+    planted, coins, health, lives,
     len: player.body.length,
+    body: player.body.map(b => ({ x: b.x, y: b.y })),
     head: player.body[0] ? { ...player.body[0] } : null,
     foods: foods.map(f => ({ x: f.x, y: f.y })),
     hazards: hazards.map(h => ({ x: h.x, y: h.y })),
     powers: powers.map(p => ({ x: p.x, y: p.y, kind: p.kind })),
-    rivals: rivals.map(r => ({ id: r.id, len: r.body.length, alive: r.alive, eaten: r.eaten })),
+    rivals: rivals.map(r => ({ id: r.id, len: r.body.length, alive: r.alive, eaten: r.eaten, body: r.body.map(b => ({ x: b.x, y: b.y })) })),
     cols: COLS, rows: ROWS,
     running, over, won
   });
